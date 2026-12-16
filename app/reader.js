@@ -355,9 +355,13 @@ var BIBLIA = (function () {
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
   var GEO_SCRIPTS = [
-    'data/bible_geography_dem.js?v=55',
-    'data/bible_geography_atlas.js?v=55',
-    'data/geography_atlas_renderer.js?v=55'
+    'data/bible_geography_dem.js?v=56',
+    'data/bible_geography_atlas.js?v=56',
+    'data/geography_atlas_renderer.js?v=56'
+  ];
+
+  var WORD_STUDY_SCRIPTS = [
+    'data/word_studies.js?v=56'
   ];
 
   var REF_SCRIPTS = [
@@ -369,13 +373,13 @@ var BIBLIA = (function () {
     'data/book_studies_nt.js',
     'data/book_guide_renderer.js',
     'data/timeline_data.js',
-    'data/bible_chronology.js?v=55',
-    'data/ref_infographics.js?v=55',
+    'data/bible_chronology.js?v=56',
+    'data/ref_infographics.js?v=56',
     'data/reader_tutorial.js',
-    'data/knowledge_base.js?v=55',
+    'data/knowledge_base.js?v=56',
     'data/challenge_data.js',
     'data/hermeneutics_guide.js'
-  ].concat(GEO_SCRIPTS);
+  ].concat(WORD_STUDY_SCRIPTS, GEO_SCRIPTS);
 
   function ensureGeographyData(cb) {
     var remaining = GEO_SCRIPTS.length;
@@ -386,6 +390,71 @@ var BIBLIA = (function () {
 
   function geoDataReady() {
     return GEO_SCRIPTS.every(scriptSettled);
+  }
+
+  function ensureWordStudyData(cb) {
+    var remaining = WORD_STUDY_SCRIPTS.length;
+    WORD_STUDY_SCRIPTS.forEach(function (src) {
+      loadScript(src, function () { if (!--remaining) cb(); }, true);
+    });
+  }
+
+  function wordStudyDataReady() {
+    return !!(window.BIBLIA_WORD_STUDIES && window.BIBLIA_WORD_STUDIES.length) || WORD_STUDY_SCRIPTS.every(scriptSettled);
+  }
+
+  var _wsIndexCache = { len: -1, byStrong: {} };
+  function getWordStudies() {
+    if (window.BIBLIA_WORD_STUDIES && window.BIBLIA_WORD_STUDIES.length) {
+      return window.BIBLIA_WORD_STUDIES;
+    }
+    var kb = window.BIBLIA_KNOWLEDGE_BASE;
+    return (kb && kb.wordStudies && kb.wordStudies.length) ? kb.wordStudies : [];
+  }
+
+  function normalizeStrongCode(raw) {
+    if (!raw) return '';
+    var s = String(raw).trim().toUpperCase();
+    // 若含多碼如 "H3722 / H3727"，取首個有效 Strong 編號
+    var m = s.match(/([HG])0*([1-9]\d*[A-Z]?)/);
+    if (m) return m[1] + m[2];
+    var mNum = s.match(/^0*([1-9]\d*)$/);
+    if (mNum) return mNum[1];
+    return s;
+  }
+
+  function findWordStudyByStrong(code) {
+    var norm = normalizeStrongCode(code);
+    if (!norm) return null;
+    var list = getWordStudies();
+    if (_wsIndexCache.len !== list.length) {
+      var map = {};
+      for (var i = 0; i < list.length; i++) {
+        map[list[i].strong] = list[i];
+      }
+      _wsIndexCache = { len: list.length, byStrong: map };
+    }
+    return _wsIndexCache.byStrong[norm] || null;
+  }
+
+  function normalizeWordSearchText(str) {
+    if (!str) return '';
+    var s = String(str).toLowerCase();
+    try {
+      s = s.normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7]/g, '');
+    } catch (e) {}
+    return s;
+  }
+
+  function openWordStudyByStrong(strongCode) {
+    var norm = normalizeStrongCode(strongCode);
+    if (!norm) return;
+    clearStrong();
+    refState.wordStudyLang = 'all';
+    refState.wordStudyCategory = 'all';
+    refState.wordStudySearch = norm;
+    refState.wordStudyLimit = 36;
+    showRef('word_study');
   }
 
   function ensureRefData(cb) {
@@ -645,7 +714,7 @@ var BIBLIA = (function () {
       'startView', 'readerView', 'planView', 'refView', 'searchView', 'searchBar', 'otBook', 'otChap', 'ntBook', 'ntChap',
       'startVersions', 'startInter', 'startDark', 'bookSelect', 'chapSelect',
       'reader', 'readerBar', 'versionBox', 'origVersionBox', 'interlinearChk', 'strongPanel', 'strongOverlay',
-      'strongNum', 'strongMeta', 'strongHits', 'strongOrig', 'strongDict', 'strongCopyBtn', 'strongMorphBox',
+      'strongNum', 'strongMeta', 'strongHits', 'strongOrig', 'strongDict', 'strongCopyBtn', 'strongMorphBox', 'strongLexiconBox',
       'strongSearchBtn', 'strongEngBtn', 'startSearchBtn', 'searchBarBtn',
       'searchHomeBtn', 'searchReaderBtn', 'searchPlanBtn', 'searchRefBtn', 'searchThemeBtn',
       'searchInput', 'searchClearBtn', 'searchExecBtn', 'searchVersionSelect', 'searchScopeSelect',
@@ -4152,7 +4221,10 @@ var BIBLIA = (function () {
     charCategory: 'all',
     charSearch: '',
     wordStudyLang: 'all',
+    wordStudyCategory: 'all',
+    wordStudySort: 'theme',
     wordStudySearch: '',
+    wordStudyLimit: 36,
     apologeticsCategory: 'all',
     apologeticsSearch: '',
     covTab: 'covenants'
@@ -4283,6 +4355,20 @@ var BIBLIA = (function () {
         return;
       }
       renderRefPanelGeography();
+      return;
+    }
+
+    // 原文神學詞庫採輕量快車道：僅載入校正詞庫（378 筆），無須等候全套 5 MB 參考檔
+    if (refState.activeTab === 'word_study') {
+      if (!wordStudyDataReady()) {
+        if (el.refPanelWordStudy) el.refPanelWordStudy.innerHTML = '<div class="reader-skeleton ref-skeleton" role="status" aria-label="原文詞庫載入中">' +
+          '<div class="sk-line" style="width:55%"></div><div class="sk-line"></div><div class="sk-line" style="width:82%"></div></div>';
+        ensureWordStudyData(function () {
+          if (el.refView && !el.refView.hidden && refState.activeTab === 'word_study') renderRefPanelWordStudy();
+        });
+        return;
+      }
+      renderRefPanelWordStudy();
       return;
     }
 
@@ -5280,7 +5366,7 @@ var BIBLIA = (function () {
   }
 
   /* ===================== 知識網跳轉輔助函式 ===================== */
-  function jumpToScriptureRef(refStr) {
+  function jumpToScriptureRef(refStr, highlightStrong) {
     if (!refStr) return false;
     var m = /^([\u4e00-\u9fa5\w]+)\s*(\d+)[:：](\d+)/.exec(refStr.trim());
     if (!m) {
@@ -5294,6 +5380,7 @@ var BIBLIA = (function () {
         return b.zh === bName || b.ab === bName || (b.en && b.en.toLowerCase() === bName.toLowerCase());
       });
       if (book) {
+        var normStrong = highlightStrong ? normalizeStrongCode(highlightStrong) : '';
         showReader(book.no, chap, function () {
           if (sec) {
             setTimeout(function () {
@@ -5302,6 +5389,10 @@ var BIBLIA = (function () {
                 vRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 vRow.classList.add('verse-flash-highlight');
                 setTimeout(function () { vRow.classList.remove('verse-flash-highlight'); }, 2200);
+              }
+              if (normStrong && state.inter) {
+                state.strong = normStrong;
+                paintStrong();
               }
             }, 250);
           }
@@ -5318,7 +5409,8 @@ var BIBLIA = (function () {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         var ref = btn.getAttribute('data-ref') || btn.textContent;
-        jumpToScriptureRef(ref);
+        var st = btn.getAttribute('data-strong') || '';
+        jumpToScriptureRef(ref, st);
       });
     });
   }
@@ -5710,91 +5802,435 @@ var BIBLIA = (function () {
     if (igP) igP.bind(container, igPCtx);
   }
 
-  /* ===================== 4. 希伯來文與希臘文核心神學字詞庫面板 ===================== */
+  /* ===================== 4. 希伯來文與希臘文核心神學字詞庫面板（378 筆語料校正與即時查考） ===================== */
   function renderRefPanelWordStudy() {
     var container = el.refPanelWordStudy;
     if (!container) return;
 
-    var kb = window.BIBLIA_KNOWLEDGE_BASE || {};
-    var allItems = kb.wordStudies || [];
-
-    var filtered = allItems.filter(function (w) {
-      if (refState.wordStudyLang !== 'all' && w.lang !== refState.wordStudyLang) return false;
-      if (refState.wordStudySearch) {
-        var q = refState.wordStudySearch.toLowerCase().trim();
-        var matchTerm = (w.term + ' ' + w.translit + ' ' + w.strong).toLowerCase().includes(q);
-        var matchMean = (w.meaning || '').toLowerCase().includes(q);
-        var matchCore = (w.theologicalCore || '').toLowerCase().includes(q);
-        if (!matchTerm && !matchMean && !matchCore) return false;
+    var allItems = getWordStudies();
+    var meta = window.BIBLIA_WORD_STUDIES_META || {};
+    var hebrewTotal = 0;
+    var greekTotal = 0;
+    var catOrder = meta.categories && meta.categories.length ? meta.categories.slice() : [];
+    var catSeen = {};
+    catOrder.forEach(function (c) { catSeen[c] = true; });
+    allItems.forEach(function (w) {
+      if (w.lang === 'Hebrew') hebrewTotal++;
+      else if (w.lang === 'Greek') greekTotal++;
+      if (w.category && !catSeen[w.category]) {
+        catSeen[w.category] = true;
+        catOrder.push(w.category);
       }
-      return true;
+      if (!w._searchBlob) {
+        w._searchBlob = normalizeWordSearchText(
+          [w.term, w.translit, w.ascii, w.strong, w.category, w.pos, w.lexRef, w.meaning,
+           (w.cuvRenderings || []).join(' '), w.theologicalCore, w.keyVerses].join(' ')
+        );
+      }
     });
 
-    var html = '<div class="kb-sub-header">' +
-      '<div class="kb-search-row">' +
-        '<input type="search" id="wordSearchInput" class="kb-search-input" placeholder="🔍 搜尋原文字詞（如：Hesed, Shalom, Agape, Grace, H2617, G26, 恩典, 平安）..." value="' + escapeHtml(refState.wordStudySearch) + '">' +
-      '</div>' +
-      '<div class="kb-filter-pills" id="wordFilterPills">' +
-        '<button type="button" class="kb-pill-btn ' + (refState.wordStudyLang === 'all' ? 'active' : '') + '" data-lang="all">全部 (' + allItems.length + ')</button>' +
-        '<button type="button" class="kb-pill-btn ' + (refState.wordStudyLang === 'Hebrew' ? 'active' : '') + '" data-lang="Hebrew">希伯來文 舊約 (Hebrew)</button>' +
-        '<button type="button" class="kb-pill-btn ' + (refState.wordStudyLang === 'Greek' ? 'active' : '') + '" data-lang="Greek">希臘文 新約 (Greek)</button>' +
-      '</div>' +
-    '</div>';
+    // 建立持久外殼（避免打字或中文組字時重建 input 導致焦點遺失）
+    if (!container.querySelector('#wsShellRoot')) {
+      var verifiedVerses = meta.verifiedVerses || 1466;
+      container.innerHTML =
+        '<div id="wsShellRoot" class="ws-shell">' +
+          '<div class="ws-hero-banner">' +
+            '<div class="ws-hero-title-row">' +
+              '<h2 class="ws-hero-title">🔤 原文神學核心詞庫・語料校正查考中心</h2>' +
+              '<span class="ws-verified-badge" title="所有原文字形、Strong 編號、出現節數與代表經節均與內建 WLC/WH 及和合本 1919 逐筆校正">✓ 語料 100% 校正</span>' +
+            '</div>' +
+            '<div class="ws-hero-stats">' +
+              '<span class="ws-stat-chip"><strong>' + allItems.length + '</strong> 核心原文字詞</span>' +
+              '<span class="ws-stat-chip">舊約希伯來文 <strong>' + hebrewTotal + '</strong></span>' +
+              '<span class="ws-stat-chip">新約希臘文 <strong>' + greekTotal + '</strong></span>' +
+              '<span class="ws-stat-chip"><strong>' + catOrder.length + '</strong> 大神學主題</span>' +
+              '<span class="ws-stat-chip"><strong>' + verifiedVerses + '</strong> 處校正代表經節</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kb-sub-header ws-controls">' +
+            '<div class="ws-search-toolbar">' +
+              '<div class="ws-search-input-wrap">' +
+                '<input type="text" id="wordSearchInput" class="kb-search-input" placeholder="🔍 搜尋原文、音譯、Strong 編號、和合本譯詞或主題（如：Hesed, H2617, G26, 恩典, 稱義, 救贖）..." autocomplete="off">' +
+                '<button type="button" id="wordSearchClearBtn" class="ws-clear-btn" title="清除搜尋條件" aria-label="清除搜尋條件" hidden>×</button>' +
+              '</div>' +
+              '<select id="wordSortSelect" class="ws-sort-select" aria-label="詞條排序方式">' +
+                '<option value="theme">排序：神學主題</option>' +
+                '<option value="freq_desc">排序：出現節數（高→低）</option>' +
+                '<option value="freq_asc">排序：出現節數（低→高）</option>' +
+                '<option value="strong">排序：Strong 編號</option>' +
+                '<option value="alpha">排序：音譯字母 A→Z</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="ws-quick-row" id="wordQuickTags">' +
+              '<span class="ws-quick-label">熱門查考：</span>' +
+              '<button type="button" class="ws-quick-chip" data-wq="H2617">חֶסֶד 慈愛</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="H7965">שָׁלוֹם 平安</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="H1285">בְּרִית 聖約</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="H6918">קָדוֹשׁ 聖潔</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="G26">ἀγάπη 神愛</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="G5485">χάρις 恩典</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="G4102">πίστις 信心</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="G1343">δικαιοσύνη 公義</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="G3056">λόγος 道</button>' +
+              '<button type="button" class="ws-quick-chip" data-wq="G4151">πνεῦμα 聖靈</button>' +
+            '</div>' +
+            '<div class="kb-filter-pills" id="wordFilterPills"></div>' +
+            '<div class="kb-filter-pills ws-cat-pills" id="wordCategoryPills"></div>' +
+          '</div>' +
+          '<div class="ws-results-meta" id="wordResultsMeta"></div>' +
+          '<div id="wordStudyGridHost"></div>' +
+          '<div class="ws-pager-bar" id="wordPagerBar" hidden></div>' +
+        '</div>';
 
-    if (!filtered.length) {
-      html += '<p class="placeholder">無符合篩選條件之神學原文字詞。</p>';
-    } else {
-      html += '<div class="word-study-grid">';
-      filtered.forEach(function (w) {
-        html += '<div class="word-study-card">' +
+      var sInput = container.querySelector('#wordSearchInput');
+      var clearBtn = container.querySelector('#wordSearchClearBtn');
+      var sortSel = container.querySelector('#wordSortSelect');
+      var isComposing = false;
+      var wsInputTimer = 0;
+
+      if (sInput) {
+        sInput.addEventListener('compositionstart', function () { isComposing = true; });
+        sInput.addEventListener('compositionend', function () {
+          isComposing = false;
+          clearTimeout(wsInputTimer);
+          refState.wordStudySearch = sInput.value;
+          refState.wordStudyLimit = 36;
+          if (container._wsUpdate) container._wsUpdate();
+        });
+        sInput.addEventListener('input', function () {
+          if (isComposing) return;
+          refState.wordStudySearch = sInput.value;
+          refState.wordStudyLimit = 36;
+          clearTimeout(wsInputTimer);
+          wsInputTimer = setTimeout(function () {
+            if (container._wsUpdate) container._wsUpdate();
+          }, 70);
+        });
+      }
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          clearTimeout(wsInputTimer);
+          refState.wordStudySearch = '';
+          refState.wordStudyLimit = 36;
+          if (sInput) { sInput.value = ''; sInput.focus(); }
+          if (container._wsUpdate) container._wsUpdate();
+        });
+      }
+      if (sortSel) {
+        sortSel.addEventListener('change', function () {
+          refState.wordStudySort = sortSel.value || 'theme';
+          refState.wordStudyLimit = 36;
+          if (container._wsUpdate) container._wsUpdate();
+        });
+      }
+      var quickWrap = container.querySelector('#wordQuickTags');
+      if (quickWrap) {
+        quickWrap.querySelectorAll('.ws-quick-chip').forEach(function (qBtn) {
+          qBtn.addEventListener('click', function () {
+            var qVal = qBtn.getAttribute('data-wq') || '';
+            clearTimeout(wsInputTimer);
+            refState.wordStudyLang = 'all';
+            refState.wordStudyCategory = 'all';
+            refState.wordStudySearch = qVal;
+            refState.wordStudyLimit = 36;
+            if (sInput) sInput.value = qVal;
+            if (container._wsUpdate) container._wsUpdate();
+          });
+        });
+      }
+    }
+
+    // 同步控制項值
+    var inputEl = container.querySelector('#wordSearchInput');
+    if (inputEl && inputEl.value !== refState.wordStudySearch) {
+      inputEl.value = refState.wordStudySearch || '';
+    }
+    var sortEl = container.querySelector('#wordSortSelect');
+    if (sortEl) sortEl.value = refState.wordStudySort || 'theme';
+
+    function updateWordStudyResults() {
+      var rawQ = (refState.wordStudySearch || '').trim();
+      var clearBtnEl = container.querySelector('#wordSearchClearBtn');
+      if (clearBtnEl) clearBtnEl.hidden = !rawQ;
+
+      var normQ = normalizeWordSearchText(rawQ);
+      var qTokens = normQ ? normQ.split(/\s+/).filter(Boolean) : [];
+      var strongQ = normalizeStrongCode(rawQ);
+
+      // 1. 語言與搜尋過濾（供計算主題分類計數）
+      var byLangAndSearch = allItems.filter(function (w) {
+        if (refState.wordStudyLang !== 'all' && w.lang !== refState.wordStudyLang) return false;
+        if (!qTokens.length) return true;
+        if (strongQ && w.strong === strongQ) return true;
+        for (var t = 0; t < qTokens.length; t++) {
+          if (w._searchBlob.indexOf(qTokens[t]) === -1) return false;
+        }
+        return true;
+      });
+
+      // 統計主題計數
+      var catCounts = {};
+      byLangAndSearch.forEach(function (w) {
+        if (w.category) catCounts[w.category] = (catCounts[w.category] || 0) + 1;
+      });
+
+      // 2. 語言篩選列
+      var langPillsEl = container.querySelector('#wordFilterPills');
+      if (langPillsEl) {
+        langPillsEl.innerHTML =
+          '<button type="button" class="kb-pill-btn ' + (refState.wordStudyLang === 'all' ? 'active' : '') + '" data-lang="all">全部 (' + allItems.length + ')</button>' +
+          '<button type="button" class="kb-pill-btn ' + (refState.wordStudyLang === 'Hebrew' ? 'active' : '') + '" data-lang="Hebrew">希伯來文・舊約 (' + hebrewTotal + ')</button>' +
+          '<button type="button" class="kb-pill-btn ' + (refState.wordStudyLang === 'Greek' ? 'active' : '') + '" data-lang="Greek">希臘文・新約 (' + greekTotal + ')</button>';
+        langPillsEl.querySelectorAll('.kb-pill-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            refState.wordStudyLang = btn.getAttribute('data-lang') || 'all';
+            refState.wordStudyLimit = 36;
+            updateWordStudyResults();
+          });
+        });
+      }
+
+      // 3. 十二大神學主題篩選列
+      var catPillsEl = container.querySelector('#wordCategoryPills');
+      if (catPillsEl) {
+        var cHtml = '<button type="button" class="kb-pill-btn ws-cat-pill ' + (refState.wordStudyCategory === 'all' ? 'active' : '') + '" data-cat="all">全部主題 (' + byLangAndSearch.length + ')</button>';
+        catOrder.forEach(function (cat) {
+          var cnt = catCounts[cat] || 0;
+          if (!cnt && refState.wordStudyCategory !== cat) return;
+          cHtml += '<button type="button" class="kb-pill-btn ws-cat-pill ' + (refState.wordStudyCategory === cat ? 'active' : '') + '" data-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + ' (' + cnt + ')</button>';
+        });
+        catPillsEl.innerHTML = cHtml;
+        catPillsEl.querySelectorAll('.ws-cat-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            refState.wordStudyCategory = btn.getAttribute('data-cat') || 'all';
+            refState.wordStudyLimit = 36;
+            updateWordStudyResults();
+          });
+        });
+      }
+
+      // 4. 主題過濾 + 排序
+      var filtered = byLangAndSearch.filter(function (w) {
+        return refState.wordStudyCategory === 'all' || w.category === refState.wordStudyCategory;
+      });
+
+      var sortMode = refState.wordStudySort || 'theme';
+      if (sortMode !== 'theme') {
+        filtered = filtered.slice();
+        if (sortMode === 'freq_desc') {
+          filtered.sort(function (a, b) { return (b.verseCount || 0) - (a.verseCount || 0); });
+        } else if (sortMode === 'freq_asc') {
+          filtered.sort(function (a, b) { return (a.verseCount || 0) - (b.verseCount || 0); });
+        } else if (sortMode === 'strong') {
+          filtered.sort(function (a, b) {
+            if (a.lang !== b.lang) return a.lang === 'Hebrew' ? -1 : 1;
+            return parseInt((a.strong || '').slice(1), 10) - parseInt((b.strong || '').slice(1), 10);
+          });
+        } else if (sortMode === 'alpha') {
+          filtered.sort(function (a, b) {
+            return normalizeWordSearchText(a.ascii || a.translit).localeCompare(normalizeWordSearchText(b.ascii || b.translit));
+          });
+        }
+      }
+
+      // 若精確搜尋 Strong 編號，將精確命中置頂
+      if (strongQ) {
+        filtered = filtered.slice().sort(function (a, b) {
+          var am = a.strong === strongQ ? 0 : 1;
+          var bm = b.strong === strongQ ? 0 : 1;
+          return am - bm;
+        });
+      }
+
+      var limit = refState.wordStudyLimit || 36;
+      var shown = filtered.slice(0, limit);
+
+      var metaEl = container.querySelector('#wordResultsMeta');
+      if (metaEl) {
+        var metaText = '顯示 <strong>' + shown.length + '</strong> / 共符合 <strong>' + filtered.length + '</strong> 筆原文字詞';
+        if (rawQ) metaText += '（關鍵字：「' + escapeHtml(rawQ) + '」）';
+        if (refState.wordStudyCategory !== 'all') metaText += ' · 主題：<strong>' + escapeHtml(refState.wordStudyCategory) + '</strong>';
+        if (rawQ || refState.wordStudyLang !== 'all' || refState.wordStudyCategory !== 'all') {
+          metaText += ' <button type="button" class="ws-reset-inline-btn" id="wsResetFiltersBtn">重置篩選</button>';
+        }
+        metaEl.innerHTML = metaText;
+        var rstBtn = metaEl.querySelector('#wsResetFiltersBtn');
+        if (rstBtn) {
+          rstBtn.addEventListener('click', function () {
+            refState.wordStudyLang = 'all';
+            refState.wordStudyCategory = 'all';
+            refState.wordStudySearch = '';
+            refState.wordStudyLimit = 36;
+            if (inputEl) inputEl.value = '';
+            updateWordStudyResults();
+          });
+        }
+      }
+
+      var gridHost = container.querySelector('#wordStudyGridHost');
+      var pagerBar = container.querySelector('#wordPagerBar');
+      if (!gridHost) return;
+
+      if (!filtered.length) {
+        gridHost.innerHTML = '<p class="placeholder">無符合篩選條件之神學原文字詞。可嘗試輸入 Strong 編號（如 H2617、G26）、中文神學關鍵字或英文音譯。</p>';
+        if (pagerBar) pagerBar.hidden = true;
+        return;
+      }
+
+      var gHtml = '<div class="word-study-grid">';
+      shown.forEach(function (w) {
+        var isHeb = w.lang === 'Hebrew';
+        var metaBits = [];
+        if (w.category) metaBits.push('<span class="word-cat-tag">' + escapeHtml(w.category) + '</span>');
+        if (w.pos) metaBits.push('<span class="word-pos-tag">' + escapeHtml(w.pos) + '</span>');
+        if (w.lexRef) metaBits.push('<span class="word-lexref-tag">' + escapeHtml(w.lexRef) + '</span>');
+
+        var cuvHtml = '';
+        if (w.cuvRenderings && w.cuvRenderings.length) {
+          cuvHtml = '<div class="word-cuv-row"><span class="word-cuv-label">和合本常見譯詞：</span>' +
+            w.cuvRenderings.map(function (c) { return '<span class="word-cuv-chip">' + escapeHtml(c) + '</span>'; }).join('') +
+          '</div>';
+        }
+
+        var versesHtml = '';
+        if (w.keyVerseItems && w.keyVerseItems.length) {
+          versesHtml = '<div class="word-verses-row"><div class="word-verses-title">📖 校正代表經節（點擊直達經文）：</div><div class="word-verses-list">' +
+            w.keyVerseItems.map(function (kv) {
+              return '<div class="word-verse-item">' +
+                '<button type="button" class="ref-scripture-jump word-verse-btn" data-ref="' + escapeHtml(kv.ref) + '" data-strong="' + escapeHtml(w.strong) + '" title="跳轉至 ' + escapeHtml(kv.ref) + ' 閱讀原文對照">' + escapeHtml(kv.ref) + '</button>' +
+                (kv.note ? '<span class="word-verse-quote">「' + escapeHtml(kv.note) + '」</span>' : '') +
+              '</div>';
+            }).join('') +
+          '</div></div>';
+        } else if (w.keyVerses) {
+          versesHtml = '<div class="word-verses-row"><strong>📖 代表經節：</strong>' + escapeHtml(w.keyVerses) + '</div>';
+        }
+
+        var relHtml = '';
+        if (w.related && w.related.length) {
+          relHtml = '<div class="word-related-row"><span class="word-rel-label">🔗 關聯／新舊約對應：</span>' +
+            w.related.map(function (r) {
+              var lbl = r.strong + (r.term ? ' ' + r.term : '');
+              return '<button type="button" class="word-rel-chip' + (r.inLexicon ? ' in-lexicon' : '') + '" data-strong="' + escapeHtml(r.strong) + '" data-inlex="' + (r.inLexicon ? '1' : '0') + '" title="' + (r.inLexicon ? '點擊於原文詞庫查看 ' + escapeHtml(lbl) : '點擊查閱 Strong 字典 ' + escapeHtml(lbl)) + '">' + escapeHtml(lbl) + '</button>';
+            }).join('') +
+          '</div>';
+        }
+
+        var vCntLabel = w.verseCount ? (' (' + w.verseCount + ' 節)') : '';
+        gHtml += '<article class="word-study-card" data-strong="' + escapeHtml(w.strong) + '">' +
           '<div class="word-header-row">' +
             '<div class="word-orig-wrap">' +
-              '<span class="word-orig-text" dir="' + (w.lang === 'Hebrew' ? 'rtl' : 'ltr') + '">' + escapeHtml(w.term) + '</span>' +
-              '<span class="word-translit">(' + escapeHtml(w.translit) + ')</span>' +
+              '<span class="word-orig-text ' + (isHeb ? 'rtl' : 'greek') + '" dir="' + (isHeb ? 'rtl' : 'ltr') + '">' + escapeHtml(w.term) + '</span>' +
+              '<span class="word-translit">' + escapeHtml(w.translit) + '</span>' +
             '</div>' +
-            '<button type="button" class="word-strong-badge open-strong-btn" data-strong="' + escapeHtml(w.strong) + '" title="在字典中查閱此 Strong 編號">' + escapeHtml(w.strong) + '</button>' +
+            '<button type="button" class="word-strong-badge open-strong-btn" data-strong="' + escapeHtml(w.strong) + '" title="開啟 Strong 原文字典釋義">' + escapeHtml(w.strong) + '</button>' +
           '</div>' +
+          '<div class="word-meta-badges">' + metaBits.join('') + '</div>' +
           '<div class="word-definition">' + escapeHtml(w.meaning) + '</div>' +
+          cuvHtml +
           '<div class="word-occurrences">📊 ' + escapeHtml(w.occurrences) + '</div>' +
           '<div class="word-core-text">' + escapeHtml(w.theologicalCore) + '</div>' +
-          '<div class="word-verses-row"><strong>📖 代表經節：</strong>' + escapeHtml(w.keyVerses) + '</div>' +
-        '</div>';
+          versesHtml +
+          relHtml +
+          '<div class="word-card-actions">' +
+            '<button type="button" class="word-action-btn primary open-strong-btn" data-strong="' + escapeHtml(w.strong) + '">📖 Strong 字典</button>' +
+            '<button type="button" class="word-action-btn search-strong-btn" data-strong="' + escapeHtml(w.strong) + '">🔍 查考全書' + escapeHtml(vCntLabel) + '</button>' +
+            '<button type="button" class="word-action-btn copy-word-btn" data-strong="' + escapeHtml(w.strong) + '" title="複製此原文字詞神學筆記">📋 複製</button>' +
+          '</div>' +
+        '</article>';
       });
-      html += '</div>';
-    }
+      gHtml += '</div>';
+      gridHost.innerHTML = gHtml;
 
-    container.innerHTML = html;
-
-    var sInput = container.querySelector('#wordSearchInput');
-    if (sInput) {
-      sInput.addEventListener('input', function () {
-        refState.wordStudySearch = sInput.value;
-        renderRefPanelWordStudy();
-      });
-    }
-
-    var pills = container.querySelector('#wordFilterPills');
-    if (pills) {
-      pills.querySelectorAll('.kb-pill-btn').forEach(function (btn) {
+      // 綁定按鈕事件
+      gridHost.querySelectorAll('.open-strong-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          refState.wordStudyLang = btn.getAttribute('data-lang') || 'all';
-          renderRefPanelWordStudy();
+          var code = btn.getAttribute('data-strong');
+          if (code && typeof showStrong === 'function') showStrong(code);
         });
       });
+
+      gridHost.querySelectorAll('.search-strong-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var code = normalizeStrongCode(btn.getAttribute('data-strong'));
+          if (!code) return;
+          if (el.searchVersionSelect) el.searchVersionSelect.value = 'strong';
+          showSearch(code, 'strong');
+        });
+      });
+
+      gridHost.querySelectorAll('.word-rel-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var code = btn.getAttribute('data-strong');
+          var inLex = btn.getAttribute('data-inlex') === '1';
+          if (inLex) {
+            refState.wordStudyLang = 'all';
+            refState.wordStudyCategory = 'all';
+            refState.wordStudySearch = code;
+            refState.wordStudyLimit = 36;
+            if (inputEl) inputEl.value = code;
+            updateWordStudyResults();
+            if (el.refPanelWordStudy) el.refPanelWordStudy.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (code) {
+            showStrong(code);
+          }
+        });
+      });
+
+      gridHost.querySelectorAll('.copy-word-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var w = findWordStudyByStrong(btn.getAttribute('data-strong'));
+          if (!w) return;
+          var txt = w.term + ' (' + w.translit + ', ' + w.strong + ')\n' +
+            '釋義：' + w.meaning + '\n' +
+            '語料統計：' + w.occurrences + '\n' +
+            '神學核心：' + w.theologicalCore + '\n' +
+            '代表經節：' + w.keyVerses;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+              showToast('已複製原文詞條：' + w.term + ' (' + w.strong + ')');
+            });
+          } else {
+            showToast('已選取詞條：' + w.strong);
+          }
+        });
+      });
+
+      bindScriptureJumpLinks(gridHost);
+
+      // 分頁／顯示更多列
+      if (pagerBar) {
+        var remaining = filtered.length - shown.length;
+        if (remaining > 0) {
+          pagerBar.hidden = false;
+          pagerBar.innerHTML =
+            '<button type="button" class="btn btn-primary" id="wsLoadMoreBtn">顯示更多（尚餘 ' + remaining + ' 筆）</button>' +
+            '<button type="button" class="btn" id="wsShowAllBtn">展開全部 ' + filtered.length + ' 筆</button>';
+          var moreBtn = pagerBar.querySelector('#wsLoadMoreBtn');
+          var allBtn = pagerBar.querySelector('#wsShowAllBtn');
+          if (moreBtn) {
+            moreBtn.addEventListener('click', function () {
+              refState.wordStudyLimit = (refState.wordStudyLimit || 36) + 36;
+              updateWordStudyResults();
+            });
+          }
+          if (allBtn) {
+            allBtn.addEventListener('click', function () {
+              refState.wordStudyLimit = filtered.length;
+              updateWordStudyResults();
+            });
+          }
+        } else {
+          pagerBar.hidden = true;
+          pagerBar.innerHTML = '';
+        }
+      }
     }
 
-    container.querySelectorAll('.open-strong-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var code = btn.getAttribute('data-strong');
-        if (code && typeof openStrongModal === 'function') {
-          openStrongModal(code);
-        } else if (code && typeof showStrong === 'function') {
-          showStrong(code);
-        }
-      });
-    });
-
-    bindScriptureJumpLinks(container);
+    container._wsUpdate = updateWordStudyResults;
+    updateWordStudyResults();
   }
 
   /* ===================== 5. 研經難題與護教專題面板 ===================== */
@@ -5955,7 +6391,8 @@ var BIBLIA = (function () {
   var workbenchState = {
     isOpen: false,
     isExpanded: false,
-    activeTab: 'outline' // 'outline' | 'theology' | 'history' | 'notes' | 'wordstudy'
+    activeTab: 'outline', // 'outline' | 'theology' | 'history' | 'notes' | 'wordstudy'
+    wordSearch: ''
   };
 
   function setupWorkbench() {
@@ -6168,26 +6605,115 @@ var BIBLIA = (function () {
         html += '</div>';
       }
     }
-    // 5. 原文神學字彙分頁 (Word Study Tab)
+    // 5. 原文神學字彙分頁 (Word Study Tab — 自動透過語料／Strong 索引比對本章出現的核心神學原文字詞 + 378 筆速查)
     else if (workbenchState.activeTab === 'wordstudy') {
       var targetLang = isOT ? 'Hebrew' : 'Greek';
-      var words = (kb.wordStudies || []).filter(function (w) { return w.lang === targetLang; });
+      var idxLang = isOT ? 'H' : 'G';
+      var allLangWords = getWordStudies().filter(function (w) { return w.lang === targetLang; });
+
+      // 若 Strong 反向索引尚未載入，背景非同步載入後立即自動重新渲染本章精準匹配詞條
+      if (!strongIdx[idxLang]) {
+        var reqB = bNo, reqC = chap;
+        ensureStrongIndex([idxLang], function () {
+          if (workbenchState.isOpen && workbenchState.activeTab === 'wordstudy' && state.bookNo === reqB && state.chap === reqC) {
+            renderWorkbenchContent();
+          }
+        });
+      }
+
+      // 1) 優先透過 Strong 反向索引精確掃描本章（不需開啟逐字對照也能精準抓出本章出現節數！）
+      var chapStrongs = {};
+      if (strongIdx[idxLang]) {
+        var chapStart = bNo * 1000000 + chap * 1000;
+        var chapEnd = chapStart + 999;
+        var bag = strongIdx[idxLang];
+        for (var wi = 0; wi < allLangWords.length; wi++) {
+          var sKey = allLangWords[wi].strong;
+          var deltas = bag[sKey];
+          if (!deltas) continue;
+          var acc = 0, hitsInChap = 0;
+          for (var di = 0; di < deltas.length; di++) {
+            acc += deltas[di];
+            if (acc > chapEnd) break;
+            if (acc >= chapStart) hitsInChap++;
+          }
+          if (hitsInChap > 0) chapStrongs[sKey] = hitsInChap;
+        }
+      }
+      // 2) 若索引尚未回傳，備援掃描已載入之字詞層或 DOM
+      if (!Object.keys(chapStrongs).length) {
+        var bookObj = state.cache[bNo];
+        if (bookObj && bookObj.ch) {
+          var cObj = bookObj.ch.find(function (c) { return c.c === chap; });
+          if (cObj && cObj.v) {
+            cObj.v.forEach(function (v) {
+              if (!v.w) return;
+              Object.keys(v.w).forEach(function (vk) {
+                (v.w[vk] || []).forEach(function (u) {
+                  (u.s || []).forEach(function (sc) {
+                    var n = normalizeStrongCode(sc);
+                    if (n) chapStrongs[n] = (chapStrongs[n] || 0) + 1;
+                  });
+                });
+              });
+            });
+          }
+        }
+      }
+
+      var chapMatches = allLangWords
+        .filter(function (w) { return !!chapStrongs[w.strong]; })
+        .sort(function (a, b) { return (chapStrongs[b.strong] || 0) - (chapStrongs[a.strong] || 0); });
+      var wbQ = normalizeWordSearchText((workbenchState.wordSearch || '').trim());
+      var displayWords;
+      var sectionHeading;
+      if (wbQ) {
+        displayWords = allLangWords.filter(function (w) {
+          var blob = w._searchBlob || normalizeWordSearchText([w.term, w.translit, w.ascii, w.strong, w.meaning, w.category, w.theologicalCore].join(' '));
+          return blob.indexOf(wbQ) !== -1;
+        }).slice(0, 30);
+        sectionHeading = '搜尋「' + escapeHtml(workbenchState.wordSearch.trim()) + '」找到 ' + displayWords.length + ' 筆';
+      } else if (chapMatches.length) {
+        displayWords = chapMatches;
+        sectionHeading = '✨ ' + escapeHtml(meta.zh) + '第 ' + chap + ' 章出現的核心神學原文字詞（共 ' + chapMatches.length + ' 筆）';
+      } else {
+        displayWords = allLangWords.slice(0, 18);
+        sectionHeading = strongIdx[idxLang]
+          ? ('精選' + (isOT ? '舊約希伯來文' : '新約希臘文') + '神學核心詞條')
+          : '⏳ 正在比對本章原文字詞…（先顯示精選詞條）';
+      }
 
       html += '<div class="wb-card">' +
-        '<div class="wb-card-title">🔤 ' + (isOT ? '舊約希伯來文' : '新約希臘文') + ' 核心神學詞條速查</div>' +
-        '<p class="wb-text">精選本約救贖歷史核心原文字根與 Strong 字典釋義：</p>' +
+        '<div class="wb-card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<span>🔤 ' + (isOT ? '舊約希伯來文' : '新約希臘文') + ' 原文詞庫（' + allLangWords.length + ' 筆）</span>' +
+          '<button type="button" class="kb-pill-btn" id="wbOpenFullWordStudyBtn" style="font-size:0.75rem;padding:3px 9px;">完整詞庫 ↗</button>' +
+        '</div>' +
+        '<input type="text" id="wbWordSearchInput" class="kb-search-input" style="margin-top:8px;width:100%;box-sizing:border-box;padding:7px 10px;font-size:0.84rem;" placeholder="🔍 速查本約原文字詞、Strong 編號或中文釋義..." value="' + escapeHtml(workbenchState.wordSearch || '') + '">' +
+        '<p class="wb-text" style="margin-top:8px;margin-bottom:0;font-size:0.78rem;color:var(--fg-dim);">' + sectionHeading + '</p>' +
       '</div>';
 
-      words.forEach(function (w) {
-        html += '<div class="wb-card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:baseline;">' +
-            '<strong style="font-size:1.1rem;color:var(--strong);">' + escapeHtml(w.term) + ' (' + escapeHtml(w.translit) + ')</strong>' +
-            '<button type="button" class="word-strong-badge open-strong-btn" data-strong="' + escapeHtml(w.strong) + '">' + escapeHtml(w.strong) + '</button>' +
-          '</div>' +
-          '<div style="font-size:0.875rem;font-weight:700;color:var(--accent);margin-top:3px;">' + escapeHtml(w.meaning) + '</div>' +
-          '<div style="font-size:0.8125rem;line-height:1.55;color:var(--fg);margin-top:4px;">' + escapeHtml(w.theologicalCore) + '</div>' +
-        '</div>';
-      });
+      if (!displayWords.length) {
+        html += '<div class="wb-card"><p class="wb-text">查無相符的原文字詞。</p></div>';
+      } else {
+        displayWords.forEach(function (w) {
+          var chapCnt = chapStrongs[w.strong] || 0;
+          html += '<div class="wb-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">' +
+              '<strong style="font-size:1.08rem;color:var(--strong);">' + escapeHtml(w.term) + ' <span style="font-weight:600;font-size:0.86rem;color:var(--fg-dim);">(' + escapeHtml(w.translit) + ')</span></strong>' +
+              '<span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">' +
+                (chapCnt ? '<span class="wb-chap-hit-pill">本章 ' + chapCnt + ' 節</span>' : '') +
+                '<button type="button" class="word-strong-badge open-strong-btn" data-strong="' + escapeHtml(w.strong) + '">' + escapeHtml(w.strong) + '</button>' +
+              '</span>' +
+            '</div>' +
+            '<div style="font-size:0.86rem;font-weight:700;color:var(--accent);margin-top:3px;">' + escapeHtml(w.meaning) + '</div>' +
+            '<div style="font-size:0.8rem;line-height:1.55;color:var(--fg);margin-top:4px;">' + escapeHtml(w.theologicalCore) + '</div>' +
+            '<div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;">' +
+              '<button type="button" class="word-action-btn open-strong-btn" data-strong="' + escapeHtml(w.strong) + '" style="font-size:0.74rem;padding:3px 8px;">📖 Strong 字典</button>' +
+              '<button type="button" class="word-action-btn wb-search-strong-btn" data-strong="' + escapeHtml(w.strong) + '" style="font-size:0.74rem;padding:3px 8px;">🔍 查考全書 (' + (w.verseCount || 0) + ' 節)</button>' +
+            '</div>' +
+          '</div>';
+        });
+      }
     }
 
     el.workbenchBody.innerHTML = html;
@@ -6213,6 +6739,45 @@ var BIBLIA = (function () {
         else if (code && typeof showStrong === 'function') showStrong(code);
       });
     });
+
+    el.workbenchBody.querySelectorAll('.wb-search-strong-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = normalizeStrongCode(btn.getAttribute('data-strong'));
+        if (!code) return;
+        if (el.searchVersionSelect) el.searchVersionSelect.value = 'strong';
+        showSearch(code, 'strong');
+      });
+    });
+
+    var wbFullWsBtn = el.workbenchBody.querySelector('#wbOpenFullWordStudyBtn');
+    if (wbFullWsBtn) {
+      wbFullWsBtn.addEventListener('click', function () {
+        refState.wordStudyLang = isOT ? 'Hebrew' : 'Greek';
+        refState.wordStudyCategory = 'all';
+        refState.wordStudySearch = '';
+        showRef('word_study');
+      });
+    }
+
+    var wbWsInput = el.workbenchBody.querySelector('#wbWordSearchInput');
+    if (wbWsInput) {
+      var wbComp = false;
+      wbWsInput.addEventListener('compositionstart', function () { wbComp = true; });
+      wbWsInput.addEventListener('compositionend', function () {
+        wbComp = false;
+        workbenchState.wordSearch = wbWsInput.value;
+        renderWorkbenchContent();
+        var ag = el.workbenchBody.querySelector('#wbWordSearchInput');
+        if (ag) { ag.focus(); ag.setSelectionRange(ag.value.length, ag.value.length); }
+      });
+      wbWsInput.addEventListener('input', function () {
+        if (wbComp) return;
+        workbenchState.wordSearch = wbWsInput.value;
+        renderWorkbenchContent();
+        var ag = el.workbenchBody.querySelector('#wbWordSearchInput');
+        if (ag) { ag.focus(); ag.setSelectionRange(ag.value.length, ag.value.length); }
+      });
+    }
 
     el.workbenchBody.querySelectorAll('[data-ga-opentraj]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -7446,7 +8011,38 @@ var BIBLIA = (function () {
   }
 
   /* ---------- Strong 高亮與釋義 ---------- */
-  function showStrong(code, unit) {
+  function renderStrongLexiconBox(code) {
+    if (!el.strongLexiconBox) return;
+    if (state.strong !== code) return;
+    var w = findWordStudyByStrong(code);
+    if (!w) {
+      el.strongLexiconBox.hidden = true;
+      el.strongLexiconBox.innerHTML = '';
+      return;
+    }
+    el.strongLexiconBox.innerHTML =
+      '<div class="slb-head">' +
+        '<span class="slb-badge">🔤 原文神學詞庫精要</span>' +
+        '<span class="slb-cat">' + escapeHtml(w.category || '') + '</span>' +
+      '</div>' +
+      '<div class="slb-meaning">' + escapeHtml(w.translit) + ' — ' + escapeHtml(w.meaning) + '</div>' +
+      '<div class="slb-core">' + escapeHtml(w.theologicalCore) + '</div>' +
+      '<div class="slb-foot">' +
+        '<span class="slb-occ">📊 全書出現 ' + (w.verseCount || 0) + ' 節</span>' +
+        '<button type="button" class="slb-open-btn" id="slbJumpWordStudyBtn">前往詞庫詳細查考 ↗</button>' +
+      '</div>';
+    el.strongLexiconBox.hidden = false;
+    var jumpBtn = el.strongLexiconBox.querySelector('#slbJumpWordStudyBtn');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', function () {
+        openWordStudyByStrong(code);
+      });
+    }
+  }
+
+  function showStrong(rawCode, unit) {
+    var code = normalizeStrongCode(rawCode);
+    if (!code) return;
     state.strong = code;
     el.strongNum.textContent = code;
     el.strongMeta.textContent = (code.charAt(0) === 'H' ? '希伯來文' : '希臘文') +
@@ -7469,6 +8065,19 @@ var BIBLIA = (function () {
         el.strongMorphBox.hidden = false;
       } else {
         el.strongMorphBox.hidden = true;
+      }
+    }
+
+    // 同步顯示原文詞庫神學精要（若詞庫尚未載入則背景載入後補上）
+    if (el.strongLexiconBox) {
+      if (wordStudyDataReady()) {
+        renderStrongLexiconBox(code);
+      } else {
+        el.strongLexiconBox.hidden = true;
+        ensureWordStudyData(function () {
+          renderStrongLexiconBox(code);
+          paintStrong();
+        });
       }
     }
 
@@ -7527,8 +8136,10 @@ var BIBLIA = (function () {
 
   function searchCurrentStrong() {
     if (!state.strong) return;
+    var code = state.strong;
+    clearStrong();
     if (el.searchVersionSelect) el.searchVersionSelect.value = 'strong';
-    showSearch(state.strong, 'strong');
+    showSearch(code, 'strong');
   }
 
   function clearStrong() {
@@ -7563,9 +8174,20 @@ var BIBLIA = (function () {
     var parts = Object.keys(hitsByVersion).map(function (k) {
       return k + ' <b>' + hitsByVersion[k] + '</b> 處';
     });
-    el.strongHits.innerHTML = parts.length
-      ? '本章出現：' + parts.join('、')
-      : (state.inter ? '本章其他版本未標此號。' : '切到「逐字對照」才會顯示高亮。');
+    var readerHidden = !!(el.readerView && el.readerView.hidden);
+    var lexW = state.strong ? findWordStudyByStrong(state.strong) : null;
+    if (!readerHidden && parts.length) {
+      el.strongHits.innerHTML = '本章出現：' + parts.join('、') +
+        (lexW && lexW.verseCount ? '（全書共 <b>' + lexW.verseCount + '</b> 節）' : '');
+    } else if (readerHidden) {
+      if (lexW && lexW.verseCount) {
+        el.strongHits.innerHTML = '全書收錄：共 <b>' + lexW.verseCount + '</b> 節（點擊下方「搜尋全書此號碼」逐節查考）';
+      } else {
+        el.strongHits.innerHTML = '點擊下方「搜尋全書此號碼」可逐節查考全本聖經出現經文。';
+      }
+    } else {
+      el.strongHits.innerHTML = state.inter ? '本章其他版本未標此號。' : '切到「逐字對照」才會顯示高亮。';
+    }
   }
 
   /* ===================== 全域經文與 Strong 原文搜尋中心 ===================== */
@@ -7982,8 +8604,13 @@ var BIBLIA = (function () {
     var gen = ++searchGen;
 
     if (isStrongMatch) {
-      var code = rawQ.toUpperCase();
+      var code = normalizeStrongCode(rawQ);
       var bare = !/^[HG]/.test(code);
+      if (!wordStudyDataReady()) {
+        ensureWordStudyData(function () {
+          if (gen === searchGen && !searchState.isSearching) renderSearchResults();
+        });
+      }
       ensureStrongIndex(bare ? ['H', 'G'] : [code.charAt(0)], function () {
         if (gen !== searchGen) return;
         var hits = bare ? strongHits('H' + code).concat(strongHits('G' + code)) : strongHits(code);
@@ -8400,6 +9027,36 @@ var BIBLIA = (function () {
       }
     }
 
+    // 若為 Strong 編號搜尋且該號碼收錄於 378 筆原文神學詞庫，於第 1 頁置頂顯示神學精要卡
+    if (searchState.page === 1 && pageBatch.length && pageBatch[0].isStrong) {
+      var sCode = normalizeStrongCode(pageBatch[0].code);
+      var wsHit = findWordStudyByStrong(sCode);
+      if (wsHit) {
+        var wsBanner = document.createElement('div');
+        wsBanner.className = 'search-ws-banner';
+        wsBanner.innerHTML =
+          '<div class="swb-head">' +
+            '<div class="swb-title-wrap">' +
+              '<span class="word-orig-text ' + (wsHit.lang === 'Hebrew' ? 'rtl' : 'greek') + '" dir="' + (wsHit.lang === 'Hebrew' ? 'rtl' : 'ltr') + '">' + escapeHtml(wsHit.term) + '</span>' +
+              '<span class="word-translit">' + escapeHtml(wsHit.translit) + '</span>' +
+              '<span class="word-cat-tag">' + escapeHtml(wsHit.category || '') + '</span>' +
+            '</div>' +
+            '<span class="word-strong-badge">' + escapeHtml(wsHit.strong) + '</span>' +
+          '</div>' +
+          '<div class="swb-meaning">' + escapeHtml(wsHit.meaning) + '</div>' +
+          '<div class="swb-core">' + escapeHtml(wsHit.theologicalCore) + '</div>' +
+          '<div class="swb-actions">' +
+            '<button type="button" class="sqj-btn primary" data-swb-dict="' + escapeHtml(wsHit.strong) + '">📖 查閱 Strong 完整字典</button>' +
+            '<button type="button" class="sqj-btn" data-swb-lex="' + escapeHtml(wsHit.strong) + '">🔤 在原文詞庫中查看</button>' +
+          '</div>';
+        var dictBtn = wsBanner.querySelector('[data-swb-dict]');
+        if (dictBtn) dictBtn.addEventListener('click', function () { showStrong(wsHit.strong); });
+        var lexBtn = wsBanner.querySelector('[data-swb-lex]');
+        if (lexBtn) lexBtn.addEventListener('click', function () { openWordStudyByStrong(wsHit.strong); });
+        frag.appendChild(wsBanner);
+      }
+    }
+
     pageBatch.forEach(function (item) {
       var bMeta = state.byNo[item.bookNo];
       var bookZh = bMeta ? bMeta.zh : ('第' + item.bookNo + '卷');
@@ -8623,7 +9280,7 @@ var BIBLIA = (function () {
   }
 
   function escapeHtml(str) {
-    return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function escapeRegExp(str) {

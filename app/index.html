@@ -45,8 +45,8 @@
 })();
 </script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;700&display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=55">
-<link rel="stylesheet" href="learning.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="learning.css?v=56">
 <script>
 /* 直接開啟經文網址（#read/書卷/章）時，趁 reader.js 還在下載就先抓這一卷的和合本。 */
 (function () {
@@ -763,41 +763,42 @@
     </div>
   </div>
 
-  <!-- Strong 號碼遮罩（手機抽屜點擊空白處即關閉） -->
-  <div id="strongOverlay" class="strong-overlay" hidden></div>
-
-  <aside id="strongPanel" class="strong-panel" hidden aria-label="Strong 號碼釋義">
-    <div class="strong-grip" aria-hidden="true"></div>
-    <button id="strongClose" class="strong-close" type="button" title="關閉" aria-label="關閉釋義面板">×</button>
-    <div class="strong-num-row">
-      <div class="strong-num" id="strongNum"></div>
-      <button id="strongCopyBtn" type="button" class="btn btn-sm btn-ghost strong-copy-btn" title="複製此詞條釋義">
-        <span aria-hidden="true">📋</span> 複製詞條
-      </button>
-    </div>
-    <div class="strong-orig" id="strongOrig"></div>
-    <div class="strong-meta" id="strongMeta"></div>
-    <div class="strong-morph-box" id="strongMorphBox" hidden></div>
-    <div class="strong-hits" id="strongHits"></div>
-
-    <div class="strong-dict" id="strongDict"></div>
-
-    <div class="strong-actions">
-      <button id="strongSearchBtn" type="button" class="btn btn-primary strong-search-btn">
-        <span aria-hidden="true">🔍</span> 搜尋全書此號碼
-      </button>
-      <button id="strongEngBtn" type="button" class="btn strong-eng-btn" hidden>
-        顯示英文釋義
-      </button>
-    </div>
-  </aside>
-
   <footer class="foot">
     <span>WLC ・ WH ・ 和合本 1919 ・ RVR1909 ・ RVC ・ NBS ・ 日韓越 ・ KJV ・ WEB ・ Strong 1890 —— 皆為公有領域</span>
     <span>中／英／希臘文經文：bible.fhl.net　·　希伯來文：OSHB (CC BY 4.0)　·　希臘文 Strong：byztxt</span>
   </footer>
 
 </div>
+
+<!-- Strong 號碼全域遮罩與釋義抽屜（置於各視圖外層，確保閱讀器／原文詞庫／經文搜尋皆可即時查考） -->
+<div id="strongOverlay" class="strong-overlay" hidden></div>
+
+<aside id="strongPanel" class="strong-panel" hidden aria-label="Strong 號碼釋義">
+  <div class="strong-grip" aria-hidden="true"></div>
+  <button id="strongClose" class="strong-close" type="button" title="關閉" aria-label="關閉釋義面板">×</button>
+  <div class="strong-num-row">
+    <div class="strong-num" id="strongNum"></div>
+    <button id="strongCopyBtn" type="button" class="btn btn-sm btn-ghost strong-copy-btn" title="複製此詞條釋義">
+      <span aria-hidden="true">📋</span> 複製詞條
+    </button>
+  </div>
+  <div class="strong-orig" id="strongOrig"></div>
+  <div class="strong-meta" id="strongMeta"></div>
+  <div class="strong-morph-box" id="strongMorphBox" hidden></div>
+  <div class="strong-hits" id="strongHits"></div>
+  <div class="strong-lexicon-box" id="strongLexiconBox" hidden></div>
+
+  <div class="strong-dict" id="strongDict"></div>
+
+  <div class="strong-actions">
+    <button id="strongSearchBtn" type="button" class="btn btn-primary strong-search-btn">
+      <span aria-hidden="true">🔍</span> 搜尋全書此號碼
+    </button>
+    <button id="strongEngBtn" type="button" class="btn strong-eng-btn" hidden>
+      顯示英文釋義
+    </button>
+  </div>
+</aside>
 
 <!-- ===================== 極速查經選卷選章導航盤 (Quick Nav Modal) ===================== -->
 <div id="quickNavModal" class="quick-nav-modal" hidden role="dialog" aria-modal="true" aria-label="快速選擇書卷與章節">
@@ -1737,13 +1738,13 @@
 <!-- 首屏只載入必要的小檔（defer：不阻擋畫面、依序執行）。
      研經導讀、時間軸等約 2 MB 參考資料改在進入「聖經補充資料」時才載入；
      經文依「版本 × 書卷」分檔按需載入；Strong 索引只在 Strong 搜尋時載入。 -->
-<script defer src="data/plan_2026_q4.js?v=55"></script>
-<script defer src="data/plan_2026_q3.js?v=55"></script>
-<script defer src="data/plan_su101_2026.js?v=55"></script>
-<script defer src="data/golden_verses.js?v=55"></script>
-<script defer src="data/morph_codes.js?v=55"></script>
-<script defer src="reader.js?v=55"></script>
-<script defer src="learning_engine.js?v=55"></script>
+<script defer src="data/plan_2026_q4.js?v=56"></script>
+<script defer src="data/plan_2026_q3.js?v=56"></script>
+<script defer src="data/plan_su101_2026.js?v=56"></script>
+<script defer src="data/golden_verses.js?v=56"></script>
+<script defer src="data/morph_codes.js?v=56"></script>
+<script defer src="reader.js?v=56"></script>
+<script defer src="learning_engine.js?v=56"></script>
 <script>
 /* 首頁背誦卡：顯示個人進度 */
 (function () {
@@ -1775,7 +1776,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
-<script defer src="data/books.js?v=55"></script>
+<script defer src="data/books.js?v=56"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
