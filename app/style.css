@@ -15138,3 +15138,750 @@ button.ig-row:hover { background: color-mix(in srgb, var(--accent) 7%, transpare
   .methods-grid, .seminaries-grid, .korean-grid { grid-template-columns: 1fr; }
 }
 
+
+/* ===================== 聖經地理與 3D 立體地形圖集 (Geography & 3D SRTM DEM Atlas) ===================== */
+.ga-top-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ga-subtab-btn {
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--fg);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.ga-subtab-btn:hover {
+  border-color: var(--accent);
+}
+.ga-subtab-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.ga-filter-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.ga-era-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ga-era-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg-dim);
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ga-era-pill.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.ga-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.ga-scene-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scrollbar-width: thin;
+}
+.ga-scene-chip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 156px;
+  max-width: 220px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s, transform 0.16s;
+}
+.ga-scene-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.ga-scene-chip.active {
+  border: 2px solid var(--accent);
+  background: rgba(180, 83, 9, 0.08);
+}
+.ga-chip-no {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.ga-chip-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.ga-chip-ref {
+  font-size: 0.74rem;
+  color: var(--fg-mute);
+}
+
+.ga-scene-showcase {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+.ga-scene-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.ga-scene-order-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.ga-scene-title {
+  margin: 0 0 4px;
+  font-size: 1.32rem;
+  line-height: 1.35;
+  color: var(--fg);
+}
+.ga-scene-subtitle {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--fg-dim);
+}
+.ga-scene-nav-btns {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ga-verse-banner {
+  background: var(--bg-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.ga-verse-quote {
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--fg);
+  margin-bottom: 8px;
+}
+.ga-verse-cite {
+  font-weight: 700;
+  color: var(--accent);
+  margin-left: 6px;
+  cursor: pointer;
+}
+.ga-keyrefs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ga-ref-pill {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ga-layer-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ga-layer-btn {
+  flex: 1 1 170px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--fg);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.ga-layer-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.ga-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.ga-map-canvas-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #1c2836;
+  line-height: 0;
+}
+.ga-base-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ga-overlay-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+.ga-route-casing {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.62);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ga-route-line {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ga-pin-group {
+  cursor: pointer;
+}
+.ga-pin-pulse {
+  fill: rgba(245, 158, 11, 0.28);
+}
+.ga-pin-dot {
+  fill: #b45309;
+  stroke: #ffffff;
+  stroke-width: 2.6;
+}
+.ga-pin-group:hover .ga-pin-dot {
+  fill: #ea580c;
+}
+.ga-pin-num {
+  fill: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  text-anchor: middle;
+  font-family: sans-serif;
+}
+.ga-pin-tag-bg {
+  fill: rgba(17, 24, 39, 0.88);
+  stroke: rgba(251, 191, 36, 0.78);
+  stroke-width: 1.2;
+}
+.ga-pin-tag-text {
+  fill: #fef3c7;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: sans-serif;
+}
+
+.ga-archival-wrap {
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  text-align: center;
+}
+.ga-archival-img {
+  max-width: 100%;
+  max-height: 560px;
+  width: auto;
+  height: auto;
+  display: inline-block;
+}
+.ga-map-caption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 4px 2px;
+  font-size: 0.78rem;
+  color: var(--fg-mute);
+  line-height: 1.45;
+}
+
+/* 3D DEM 檢視台 */
+.ga-3d-stage {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+.ga-3d-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.ga-3d-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.ga-mini-btn {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ga-mini-btn.active,
+.ga-export-btn {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.ga-3d-canvas {
+  width: 100%;
+  height: 430px;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.ga-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.ga-stage-side {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 12px;
+}
+.ga-side-head {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--fg);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.ga-mk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ga-mk-item {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.ga-mk-badge {
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #b45309;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.ga-mk-body {
+  flex: 1;
+  min-width: 0;
+}
+.ga-mk-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+}
+.ga-mk-role {
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.ga-elev-pill, .ga-rain-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  background: rgba(180, 83, 9, 0.12);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.ga-rain-pill {
+  background: rgba(14, 116, 144, 0.13);
+  color: #0e7490;
+}
+.ga-coord-meta {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.75rem;
+  color: var(--fg-mute);
+}
+
+/* 海拔地形剖面圖 */
+.ga-transect-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 13px 15px;
+  margin-bottom: 16px;
+}
+.ga-transect-title {
+  margin: 0 0 3px;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.ga-transect-sub {
+  margin: 0 0 8px;
+  font-size: 0.81rem;
+  color: var(--fg-dim);
+}
+.ga-transect-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.ga-transect-svg {
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  display: block;
+}
+.ga-tr-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.ga-tr-zeroline {
+  stroke: #0284c7;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.ga-tr-belowsea {
+  fill: rgba(14, 165, 233, 0.10);
+}
+.ga-tr-sealevel-lbl {
+  fill: #0284c7;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ga-tr-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+.ga-tr-drop {
+  stroke: var(--fg-mute);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  opacity: 0.55;
+}
+.ga-tr-dot {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 1.8;
+}
+.ga-tr-stop-lbl {
+  fill: var(--fg);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ga-tr-axis-txt {
+  fill: var(--fg-mute);
+  font-size: 11px;
+}
+
+/* 四大深度研究卡片 */
+.ga-dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.ga-dossier-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 14px 16px;
+}
+.ga-dossier-exegetical {
+  border-left: 4px solid #d97706;
+}
+.ga-dossier-spiritual {
+  border-left: 4px solid #0d9488;
+}
+.ga-dossier-title {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  color: var(--fg);
+}
+.ga-dossier-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.72;
+  color: var(--fg);
+}
+
+/* 總論五縱帶與大道 */
+.ga-fw-hero {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.ga-fw-hero h3 {
+  margin: 0 0 6px;
+  font-size: 1.18rem;
+}
+.ga-fw-hero p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--fg-dim);
+}
+.ga-zones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.ga-zone-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 11px;
+  padding: 13px;
+}
+.ga-zone-num {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.ga-zone-name {
+  margin: 3px 0 8px;
+  font-size: 0.98rem;
+}
+.ga-zone-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.ga-zone-geo {
+  font-size: 0.8rem;
+  color: var(--fg-dim);
+  margin-bottom: 6px;
+}
+.ga-zone-role {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.ga-hw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.ga-hw-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 14px;
+}
+.ga-hw-route {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+/* 3D DEM 圖資包與歷史古地圖庫 */
+.ga-dem-packs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 14px;
+}
+.ga-dem-pack-card {
+  display: flex;
+  gap: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px;
+  align-items: center;
+}
+.ga-dem-thumb {
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.ga-dem-meta {
+  font-size: 0.75rem;
+  color: var(--fg-mute);
+  margin: 4px 0 7px;
+}
+.ga-dem-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ga-arch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.ga-arch-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ga-arch-thumb {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  display: block;
+}
+.ga-arch-info {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+}
+.ga-arch-info small {
+  color: var(--fg-mute);
+  font-size: 0.74rem;
+}
+
+/* 雙欄研經台嵌入式地理卡片 */
+.ga-wb-scene-item {
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.ga-wb-scene-item:first-of-type {
+  padding-top: 4px;
+  margin-top: 4px;
+  border-top: none;
+}
+.ga-wb-thumb-wrap {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.ga-wb-thumb {
+  width: 100%;
+  height: 135px;
+  object-fit: cover;
+  display: block;
+}
+.ga-wb-elev-tag {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fde68a;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+.ga-wb-scene-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--fg);
+}
+.ga-wb-scene-sub {
+  font-size: 0.79rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .ga-stage-grid,
+  .ga-dossier-grid {
+    grid-template-columns: 1fr;
+  }
+  .ga-3d-canvas {
+    height: 330px;
+  }
+  .ga-scene-showcase {
+    padding: 13px;
+  }
+}

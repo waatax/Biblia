@@ -368,7 +368,10 @@ var BIBLIA = (function () {
     'data/reader_tutorial.js',
     'data/knowledge_base.js',
     'data/challenge_data.js',
-    'data/hermeneutics_guide.js'
+    'data/hermeneutics_guide.js',
+    'data/bible_geography_dem.js',
+    'data/bible_geography_atlas.js',
+    'data/geography_atlas_renderer.js'
   ];
 
   function ensureRefData(cb) {
@@ -2558,6 +2561,11 @@ var BIBLIA = (function () {
       if (refState && refState.activeTab === 'hermeneutics' && refState.hermSubTab) {
         refHash += '/' + refState.hermSubTab;
       }
+      if (refState && refState.activeTab === 'geography' && window.BibliaGeographyAtlas) {
+        var gs = window.BibliaGeographyAtlas.state;
+        if (gs.subTab === 'scenes' && gs.sceneId) refHash += '/' + gs.sceneId;
+        else if (gs.subTab && gs.subTab !== 'scenes') refHash += '/' + gs.subTab;
+      }
       targetHash = refHash;
       stateObj = { view: 'ref', tab: refState.activeTab, bookNo: refState.currentBookStudyNo };
     } else if (el.searchView && !el.searchView.hidden) {
@@ -2645,7 +2653,14 @@ var BIBLIA = (function () {
           refState.charSearch = subParam;
         }
         if (refTab === 'geography' && subParam) {
-          refState.geoSearch = subParam;
+          if (/^sc\d{2}$/i.test(subParam)) {
+            refState.pendingGeoScene = subParam.toLowerCase();
+          } else if (['scenes', 'framework', 'dem_lab', 'routes_places'].indexOf(subParam) !== -1) {
+            refState.pendingGeoSubTab = subParam;
+          } else {
+            refState.pendingGeoSubTab = 'routes_places';
+            refState.geoSearch = subParam;
+          }
         }
         if (refTab === 'intros' && subParam) {
           refState.introsCategory = 'all';
@@ -5372,101 +5387,124 @@ var BIBLIA = (function () {
     bindScriptureJumpLinks(container);
   }
 
-  /* ===================== 2. 聖經地理、地圖與行軍宣教動線面板 ===================== */
+  /* ===================== 2. 聖經地理、多圖層地圖與 3D 地形圖集面板 ===================== */
   function renderRefPanelGeography() {
     var container = el.refPanelGeography;
     if (!container) return;
 
-    var kb = window.BIBLIA_KNOWLEDGE_BASE || {};
-    var chData = window.BIBLIA_CHALLENGE_DATA || {};
-    var allItems = kb.geography || [];
-    var allPlaces = chData.places || [];
-
-    var filtered = allItems.filter(function (g) {
-      if (refState.geoSearch) {
-        var q = refState.geoSearch.toLowerCase().trim();
-        var matchTitle = (g.title || '').toLowerCase().includes(q);
-        var matchRoute = (g.routePoints || '').toLowerCase().includes(q);
-        var matchDesc = (g.description || '').toLowerCase().includes(q);
-        if (!matchTitle && !matchRoute && !matchDesc) return false;
+    var ga = window.BibliaGeographyAtlas;
+    if (ga) {
+      if (refState.pendingGeoScene) {
+        ga.selectScene(refState.pendingGeoScene);
+        refState.pendingGeoScene = '';
       }
-      return true;
-    });
-
-    var filteredPlaces = allPlaces.filter(function (p) {
-      if (refState.geoSearch) {
-        var q = refState.geoSearch.toLowerCase().trim();
-        var hay = [p.name, (p.aliases || []).join(' '), p.nameMeaning, p.region, p.notes, p.verseRef, (p.clues || []).join(' ')].join(' ').toLowerCase();
-        if (!hay.includes(q)) return false;
+      if (refState.pendingGeoSubTab) {
+        ga.state.subTab = refState.pendingGeoSubTab;
+        refState.pendingGeoSubTab = '';
       }
-      return true;
-    });
+    }
 
     var igG = window.BibliaInfographics;
     var igGCtx = refInfographicCtx(renderRefPanelGeography);
-    var html = (igG ? igG.mapHtml(igGCtx) : '') + '<div class="kb-sub-header">' +
-      '<div class="kb-search-row" style="display:flex;gap:8px;align-items:center;">' +
-        '<input type="search" id="geoSearchInput" class="kb-search-input" style="flex:1;" placeholder="🔍 搜尋聖經路線或地點（如：伯利恆、耶路撒冷、西奈山、加利利海、出埃及、保羅、羅馬）..." value="' + escapeHtml(refState.geoSearch) + '">' +
-        (refState.geoSearch ? '<button type="button" id="geoClearSearchBtn" class="kb-pill-btn">✕ 顯示全部 (' + allPlaces.length + ' 處地標)</button>' : '') +
-      '</div>' +
-    '</div>';
 
-    if (filtered.length) {
-      html += '<h3 class="ig-table-title" style="margin:12px 0 8px;">🚩 聖經七大歷史與宣教動線 (' + filtered.length + ')</h3><div class="geo-grid">';
-      filtered.forEach(function (g) {
-        html += '<div class="geo-card">' +
-          '<div class="geo-card-head">' +
-            '<h3 class="geo-card-title">🗺️ ' + escapeHtml(g.title) + '</h3>' +
-            '<span class="geo-period-tag">⏳ ' + escapeHtml(g.period) + '</span>' +
-          '</div>' +
-          '<div class="geo-route-flow">' +
-            '<span class="geo-route-label">🚩 核心動線：</span>' +
-            '<span class="geo-route-steps">' + g.routePoints.split(/\s*➔\s*/).map(function (pt) { return '<span>' + escapeHtml(pt) + '</span>'; }).join('<i aria-hidden="true">›</i>') + '</span>' +
-          '</div>' +
-          '<div><strong>📖 核心經文：</strong><span class="ref-scripture-jump" data-ref="' + escapeHtml(g.keyScriptures.split(';')[0]) + '">' + escapeHtml(g.keyScriptures) + '</span></div>' +
-          '<p class="geo-desc-text">' + escapeHtml(g.description) + '</p>' +
-          '<div class="geo-spiritual-box">' +
-            '<strong>🕊️ 救贖象徵與靈修指引：</strong>' + escapeHtml(g.spiritualMeaning) +
-          '</div>' +
-        '</div>';
+    function buildLegacyRoutesAndPlacesHtml() {
+      var kb = window.BIBLIA_KNOWLEDGE_BASE || {};
+      var chData = window.BIBLIA_CHALLENGE_DATA || {};
+      var allItems = kb.geography || [];
+      var allPlaces = chData.places || [];
+
+      var filtered = allItems.filter(function (g) {
+        if (refState.geoSearch) {
+          var q = refState.geoSearch.toLowerCase().trim();
+          var matchTitle = (g.title || '').toLowerCase().includes(q);
+          var matchRoute = (g.routePoints || '').toLowerCase().includes(q);
+          var matchDesc = (g.description || '').toLowerCase().includes(q);
+          if (!matchTitle && !matchRoute && !matchDesc) return false;
+        }
+        return true;
       });
-      html += '</div>';
-    }
 
-    if (filteredPlaces.length) {
-      html += '<h3 class="ig-table-title" style="margin:22px 0 10px;">📍 聖經關鍵城市與地標百科圖鑑 (' + filteredPlaces.length + ' 處)</h3>' +
-        '<div class="character-grid">';
-      filteredPlaces.forEach(function (p) {
-        var bMeta = state.byNo && state.byNo[p.bookNo];
-        var bName = bMeta ? bMeta.zh : ('書卷 #' + p.bookNo);
-        html += '<div class="character-card" id="kbPlace_' + escapeHtml(p.id) + '">' +
-          '<div class="char-header">' +
-            '<div>' +
-              '<h3 class="char-name">📍 ' + escapeHtml(p.name) + (p.aliases && p.aliases.length ? ' <small style="font-weight:normal;color:var(--fg-mute);">（' + escapeHtml(p.aliases.join('、')) + '）</small>' : '') + '</h3>' +
-              '<div class="char-meaning">字義：' + escapeHtml(p.nameMeaning || '') + ' · 🧭 ' + escapeHtml(p.region || '') + '</div>' +
-            '</div>' +
-            '<span class="char-category-badge">《' + escapeHtml(bName) + '》</span>' +
-          '</div>' +
-          '<div class="char-keyverse"><span class="ref-scripture-jump" data-ref="' + escapeHtml((p.verseRef || '').split('/')[0].trim()) + '">📖 ' + escapeHtml(p.verseRef || '') + '</span>「' + escapeHtml(p.verseText || '') + '」</div>' +
-          '<div class="char-body">' +
-            '<div><strong>🏛️ 歷史事蹟：</strong>' + escapeHtml((p.clues || []).slice(1, 4).join(' ')) + '</div>' +
-            '<div><strong>🌟 屬靈意義：</strong>' + escapeHtml(p.notes || '') + '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">' +
-              '<a href="book_guide.html?book=' + p.bookNo + '" class="kb-pill-btn" style="text-decoration:none;font-size:0.78rem;">📘《' + escapeHtml(bName) + '》深度導讀</a>' +
-              '<a href="#read/' + p.bookNo + '/' + (p.chap || 1) + '" class="kb-pill-btn" style="text-decoration:none;font-size:0.78rem;">📖 閱讀 ' + escapeHtml(bName) + ' ' + (p.chap || 1) + ' 章</a>' +
-              '<a href="challenge.html#place" class="kb-pill-btn" style="text-decoration:none;font-size:0.78rem;">🎮 挑戰地名問答</a>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
+      var filteredPlaces = allPlaces.filter(function (p) {
+        if (refState.geoSearch) {
+          var q = refState.geoSearch.toLowerCase().trim();
+          var hay = [p.name, (p.aliases || []).join(' '), p.nameMeaning, p.region, p.notes, p.verseRef, (p.clues || []).join(' ')].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
-      html += '</div>';
+
+      var html = (igG ? igG.mapHtml(igGCtx) : '') + '<div class="kb-sub-header">' +
+        '<div class="kb-search-row" style="display:flex;gap:8px;align-items:center;">' +
+          '<input type="search" id="geoSearchInput" class="kb-search-input" style="flex:1;" placeholder="🔍 搜尋聖經路線或地點（如：伯利恆、耶路撒冷、西奈山、加利利海、出埃及、保羅、羅馬）..." value="' + escapeHtml(refState.geoSearch) + '">' +
+          (refState.geoSearch ? '<button type="button" id="geoClearSearchBtn" class="kb-pill-btn">✕ 顯示全部 (' + allPlaces.length + ' 處地標)</button>' : '') +
+        '</div>' +
+      '</div>';
+
+      if (filtered.length) {
+        html += '<h3 class="ig-table-title" style="margin:12px 0 8px;">🚩 聖經七大歷史與宣教動線 (' + filtered.length + ')</h3><div class="geo-grid">';
+        filtered.forEach(function (g) {
+          html += '<div class="geo-card">' +
+            '<div class="geo-card-head">' +
+              '<h3 class="geo-card-title">🗺️ ' + escapeHtml(g.title) + '</h3>' +
+              '<span class="geo-period-tag">⏳ ' + escapeHtml(g.period) + '</span>' +
+            '</div>' +
+            '<div class="geo-route-flow">' +
+              '<span class="geo-route-label">🚩 核心動線：</span>' +
+              '<span class="geo-route-steps">' + g.routePoints.split(/\s*➔\s*/).map(function (pt) { return '<span>' + escapeHtml(pt) + '</span>'; }).join('<i aria-hidden="true">›</i>') + '</span>' +
+            '</div>' +
+            '<div><strong>📖 核心經文：</strong><span class="ref-scripture-jump" data-ref="' + escapeHtml(g.keyScriptures.split(';')[0]) + '">' + escapeHtml(g.keyScriptures) + '</span></div>' +
+            '<p class="geo-desc-text">' + escapeHtml(g.description) + '</p>' +
+            '<div class="geo-spiritual-box">' +
+              '<strong>🕊️ 救贖象徵與靈修指引：</strong>' + escapeHtml(g.spiritualMeaning) +
+            '</div>' +
+          '</div>';
+        });
+        html += '</div>';
+      }
+
+      if (filteredPlaces.length) {
+        html += '<h3 class="ig-table-title" style="margin:22px 0 10px;">📍 聖經關鍵城市與地標百科圖鑑 (' + filteredPlaces.length + ' 處)</h3>' +
+          '<div class="character-grid">';
+        filteredPlaces.forEach(function (p) {
+          var bMeta = state.byNo && state.byNo[p.bookNo];
+          var bName = bMeta ? bMeta.zh : ('書卷 #' + p.bookNo);
+          html += '<div class="character-card" id="kbPlace_' + escapeHtml(p.id) + '">' +
+            '<div class="char-header">' +
+              '<div>' +
+                '<h3 class="char-name">📍 ' + escapeHtml(p.name) + (p.aliases && p.aliases.length ? ' <small style="font-weight:normal;color:var(--fg-mute);">（' + escapeHtml(p.aliases.join('、')) + '）</small>' : '') + '</h3>' +
+                '<div class="char-meaning">字義：' + escapeHtml(p.nameMeaning || '') + ' · 🧭 ' + escapeHtml(p.region || '') + '</div>' +
+              '</div>' +
+              '<span class="char-category-badge">《' + escapeHtml(bName) + '》</span>' +
+            '</div>' +
+            '<div class="char-keyverse"><span class="ref-scripture-jump" data-ref="' + escapeHtml((p.verseRef || '').split('/')[0].trim()) + '">📖 ' + escapeHtml(p.verseRef || '') + '</span>「' + escapeHtml(p.verseText || '') + '」</div>' +
+            '<div class="char-body">' +
+              '<div><strong>🏛️ 歷史事蹟：</strong>' + escapeHtml((p.clues || []).slice(1, 4).join(' ')) + '</div>' +
+              '<div><strong>🌟 屬靈意義：</strong>' + escapeHtml(p.notes || '') + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">' +
+                '<a href="book_guide.html?book=' + p.bookNo + '" class="kb-pill-btn" style="text-decoration:none;font-size:0.78rem;">📘《' + escapeHtml(bName) + '》深度導讀</a>' +
+                '<a href="#read/' + p.bookNo + '/' + (p.chap || 1) + '" class="kb-pill-btn" style="text-decoration:none;font-size:0.78rem;">📖 閱讀 ' + escapeHtml(bName) + ' ' + (p.chap || 1) + ' 章</a>' +
+                '<a href="challenge.html#place" class="kb-pill-btn" style="text-decoration:none;font-size:0.78rem;">🎮 挑戰地名問答</a>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        });
+        html += '</div>';
+      }
+
+      if (!filtered.length && !filteredPlaces.length) {
+        html += '<p class="placeholder">無符合搜尋條件之聖經地理路線或城市地標。</p>';
+      }
+      return html;
     }
 
-    if (!filtered.length && !filteredPlaces.length) {
-      html += '<p class="placeholder">無符合搜尋條件之聖經地理路線或城市地標。</p>';
+    if (ga) {
+      ga.renderPanel(container, buildLegacyRoutesAndPlacesHtml, function () {
+        renderRefPanelGeography();
+        updateHash({ replace: true });
+      }, jumpToScriptureRef);
+    } else {
+      container.innerHTML = buildLegacyRoutesAndPlacesHtml();
     }
-
-    container.innerHTML = html;
 
     var sInput = container.querySelector('#geoSearchInput');
     if (sInput) {
@@ -6051,6 +6089,10 @@ var BIBLIA = (function () {
       } else {
         html += '<div class="wb-card"><p class="wb-text">本卷歷史考古背景載入中...</p></div>';
       }
+
+      if (window.BibliaGeographyAtlas && typeof window.BibliaGeographyAtlas.renderWorkbenchGeoCardsHtml === 'function') {
+        html += window.BibliaGeographyAtlas.renderWorkbenchGeoCardsHtml(bNo, chap);
+      }
     }
     // 4. 本章筆記分頁 (Notes Tab)
     else if (workbenchState.activeTab === 'notes') {
@@ -6128,6 +6170,16 @@ var BIBLIA = (function () {
         var code = btn.getAttribute('data-strong');
         if (code && typeof openStrongModal === 'function') openStrongModal(code);
         else if (code && typeof showStrong === 'function') showStrong(code);
+      });
+    });
+
+    el.workbenchBody.querySelectorAll('[data-ga-openscene]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sid = btn.getAttribute('data-ga-openscene');
+        if (window.BibliaGeographyAtlas && sid) {
+          window.BibliaGeographyAtlas.selectScene(sid);
+        }
+        showRef('geography');
       });
     });
 

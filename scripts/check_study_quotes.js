@@ -10,10 +10,10 @@
 const fs = require('fs');
 const path = require('path');
 const DATA = path.join(__dirname, '..', 'app', 'data');
-const FILES = ['book_studies_ot.js', 'book_studies_nt.js', 'bible_surveys.js', 'intro_revelation.js'];
+const FILES = ['book_studies_ot.js', 'book_studies_nt.js', 'bible_surveys.js', 'intro_revelation.js', 'bible_geography_atlas.js'];
 
 /* 引號內是術語或討論標題，不是經文引用 */
-const NOT_QUOTES = new Set(['以利沙咒詛童子被母熊撕裂', '預定揀選', '基督虛己', '約翰逗號', '像摩西的真先知', '長結尾']);
+const NOT_QUOTES = new Set(['以利沙咒詛童子被母熊撕裂', '預定揀選', '基督虛己', '約翰逗號', '像摩西的真先知', '長結尾', '沿海的路', '非利士地之路', '火石的磐石', '沙拉音', '山寨', '下']);
 
 let books;
 new Function('BIBLIA', fs.readFileSync(path.join(DATA, 'books.js'), 'utf8'))({ books: (b) => { books = b; } });

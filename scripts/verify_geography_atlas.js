@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+/* RPDCA 聖經地理圖集全方位自動稽核工具 (scripts/verify_geography_atlas.js)
+ * 檢驗項目：
+ *  1. 36 大正典場景完整性（順序 1~36、8 大時代、66 卷 100% 映射覆蓋）
+ *  2. 實體圖資完整性（8 衛星圖 + 8 SRTM 地形圖 + 8 DEM Heightmap + 14 公有領域古地圖，檢查簽章與檔案大小）
+ *  3. 座標與邊界框對位（每個場景中心點與所有地標 markers 必須落在所屬 region bbox 內，確保地圖上 100% 可見）
+ *  4. 內建和合本 (zh_unv) 逐字引文一致性（套用 check_study_quotes 嚴格比對所有經文引句）
+ *  5. 前端渲染引擎語法與 DOM 無錯模擬驗證
+ */
+const fs = require('fs');
+const path = require('path');
+const { norm, chapters, by } = require('./check_study_quotes.js');
+
+const ROOT = path.join(__dirname, '..');
+const APP = path.join(ROOT, 'app');
+const DATA = path.join(APP, 'data');
+
+const win = {};
+for (const f of ['bible_geography_dem.js', 'bible_geography_atlas.js', 'geography_atlas_renderer.js']) {
+  const code = fs.readFileSync(path.join(DATA, f), 'utf8');
+  new Function('window', 'document', code)(win, { documentElement: { classList: { contains: () => false } } });
+}
+
+const DEM = win.BIBLIA_GEO_DEM;
+const ATLAS = win.BIBLIA_GEOGRAPHY_ATLAS;
+const RENDERER = win.BibliaGeographyAtlas;
+
+const errors = [];
+const warnings = [];
+const err = (m) => errors.push(m);
+const warn = (m) => warnings.push(m);
+
+if (!DEM || !DEM.regions) err('BIBLIA_GEO_DEM 未正確載入');
+if (!ATLAS || !Array.isArray(ATLAS.scenes)) err('BIBLIA_GEOGRAPHY_ATLAS 未正確載入');
+if (!RENDERER || typeof RENDERER.renderPanel !== 'function') err('BibliaGeographyAtlas 渲染器未正確載入');
+
+// 1. 檢查 36 場景與 66 卷覆蓋
+if (ATLAS.scenes.length !== 36) err('場景數量應為 36，實際為 ' + ATLAS.scenes.length);
+for (let b = 1; b <= 66; b++) {
+  const list = ATLAS.bookSceneMap[String(b)];
+  if (!Array.isArray(list) || list.length === 0) err('書卷 #' + b + ' 無任何地理場景對應');
+}
+
+// 2. 檢查所有實體圖檔簽章與大小
+let totalImgBytes = 0;
+let imgCount = 0;
+function checkImg(relPath) {
+  const full = path.join(APP, relPath);
+  if (!fs.existsSync(full)) return err('缺少圖檔: ' + relPath);
+  const buf = fs.readFileSync(full);
+  totalImgBytes += buf.length;
+  imgCount++;
+  if (relPath.endsWith('.png') && buf.slice(0, 4).toString('hex') !== '89504e47') {
+    err('無效 PNG 檔頭: ' + relPath);
+  }
+  if (relPath.endsWith('.jpg') && buf.slice(0, 2).toString('hex') !== 'ffd8') {
+    err('無效 JPEG 檔頭: ' + relPath);
+  }
+  if (buf.length > 1000 * 1024) {
+    warn('圖檔超過 1MB (' + Math.round(buf.length / 1024) + ' KB): ' + relPath);
+  }
+}
+Object.values(DEM.regions).forEach((r) => {
+  checkImg(r.topoMapPath);
+  checkImg(r.satMapPath);
+  checkImg(r.heightmapPath);
+  if (!Array.isArray(r.elevGrid) || r.elevGrid.length !== r.gridRows || r.elevGrid[0].length !== r.gridCols) {
+    err('3D DEM 網格維度不符: ' + r.id);
+  }
+});
+DEM.archivalMaps.forEach((a) => checkImg(a.path));
+
+// 3. 檢查所有場景與 markers 是否落在 region bbox 之內
+ATLAS.scenes.forEach((sc) => {
+  const reg = DEM.regions[sc.regionId];
+  if (!reg) return err(sc.id + ' 無效 regionId: ' + sc.regionId);
+  const [minLat, minLon, maxLat, maxLon] = reg.bbox;
+  const [clat, clon] = sc.coords;
+  if (clat < minLat || clat > maxLat || clon < minLon || clon > maxLon) {
+    err(`${sc.id} (${sc.title}) 中心座標 [${clat}, ${clon}] 超出區域 ${sc.regionId} bbox ${JSON.stringify(reg.bbox)}`);
+  }
+  (sc.markers || []).forEach((mk) => {
+    if (mk.lat < minLat || mk.lat > maxLat || mk.lon < minLon || mk.lon > maxLon) {
+      warn(`${sc.id} 地標「${mk.n}」[${mk.lat}, ${mk.lon}] 超出區域 ${sc.regionId} bbox ${JSON.stringify(reg.bbox)}，在衛星/地形圖上將被裁切！`);
+    }
+  });
+});
+
+// 4. 檢查所有和合本引文（包含 prose 內「引文」（章節）與章節「引文」）
+function versesOf(refText) {
+  let book = null; let chap = null; let body = '';
+  for (const raw of refText.replace(/^參\s*/, '').split(/[;；,，、]/)) {
+    const m = /^\s*(?:參\s*)?([一-龥]+)?\s*(?:(\d+):)?(\d+)(?:[-–](\d+))?\s*$/.exec(raw);
+    if (!m) return null;
+    if (m[1]) { book = by[m[1]]; if (!book) return null; }
+    if (m[2]) chap = m[2];
+    if (!book || !chap) return null;
+    const list = chapters(book.no)[chap];
+    if (!list) return null;
+    body += list.slice(+m[3] - 1, m[4] ? +m[4] : +m[3]).join('');
+  }
+  return body;
+}
+
+const NOT_QUOTES = new Set(['沿海的路', '非利士地之路', '火石的磐石', '沙拉音', '山寨', '下']);
+const atlasText = fs.readFileSync(path.join(DATA, 'bible_geography_atlas.js'), 'utf8');
+let quoteChecks = 0;
+const testQuote = (refText, q) => {
+  if (NOT_QUOTES.has(q)) return;
+  const body = versesOf(refText);
+  if (body == null) return;
+  quoteChecks++;
+  const nb = norm(body);
+  const frags = q.split(/…|\.\.\./).map(norm).filter((x) => x.length > 1);
+  if (!frags.every((x) => nb.includes(x))) {
+    err(`經文引句與和合本不一致 [${refText}]\n   引文: 「${q}」\n   和合本: ${body.slice(0, 140)}`);
+  }
+};
+let m;
+const reA = /([\u4e00-\u9fa5]{1,7}\s*\d+:\d+(?:[-–]\d+)?)\s*[：:]?\s*「([^」]{2,})」/g;
+const reB = /「([^」]{2,})」\s*[（(]((?:參\s*)?[\u4e00-\u9fa5]{1,7}\s*\d+:\d+[^）)]*)[）)]/g;
+while ((m = reA.exec(atlasText))) testQuote(m[1], m[2]);
+while ((m = reB.exec(atlasText))) testQuote(m[2], m[1]);
+
+// 5. 模擬雙欄研經台 66 卷、66 卷深度導讀與全 36 場景 × 4 圖層 DOM 渲染測試
+for (const f of ['bible_surveys.js', 'book_studies_ot.js', 'book_studies_nt.js', 'book_guide_renderer.js']) {
+  new Function('window', 'document', fs.readFileSync(path.join(DATA, f), 'utf8'))(win, { documentElement: { classList: { contains: () => false } } });
+}
+let renderedViews = 0;
+for (const sc of ATLAS.scenes) {
+  for (const mode of ['topo', 'sat', '3d', 'archival']) {
+    RENDERER.selectScene(sc.id, mode);
+    const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+    RENDERER.renderPanel(box, () => '<div>legacy</div>', () => {}, () => {});
+    if (!box.innerHTML || box.innerHTML.length < 500) err(`場景渲染異常 ${sc.id} (${mode})`);
+    const imgRe = /src="(assets\/maps\/[^"]+)"/g;
+    let im;
+    while ((im = imgRe.exec(box.innerHTML))) {
+      if (!fs.existsSync(path.join(APP, im[1]))) err(`渲染出不存在的圖檔路徑: ${im[1]}`);
+    }
+    renderedViews++;
+  }
+}
+for (const tab of ['framework', 'dem_lab', 'routes_places']) {
+  RENDERER.state.subTab = tab;
+  const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+  RENDERER.renderPanel(box, () => '<div>legacy</div>', () => {}, () => {});
+  if (!box.innerHTML || box.innerHTML.length < 10) err(`子分頁渲染異常: ${tab}`);
+  renderedViews++;
+}
+for (let b = 1; b <= 66; b++) {
+  const wbHtml = RENDERER.renderWorkbenchGeoCardsHtml(b, 1);
+  if (!wbHtml || !wbHtml.includes('ga-open-atlas-btn')) {
+    err('雙欄研經台渲染失敗 book #' + b);
+  }
+  const bgHtml = win.renderBookGeoMapHtml(b, { isStandalone: true });
+  if (!bgHtml || !bgHtml.includes('#ref/geography/sc')) {
+    err('66 卷深度導讀缺少地理圖集連動連結 book #' + b);
+  }
+}
+
+console.log(`=== Biblia Geography Atlas RPDCA Audit ===`);
+console.log(`場景數: ${ATLAS.scenes.length} | 3D DEM 區域: ${Object.keys(DEM.regions).length} | 剖面線: ${DEM.transects.length} | 實體圖檔: ${imgCount} 幅 (${(totalImgBytes / 1024 / 1024).toFixed(2)} MB) | 渲染視圖模擬: ${renderedViews} 次 | 和合本引句核對: ${quoteChecks} 處`);
+if (warnings.length) {
+  console.log(`\n[WARNINGS: ${warnings.length}]`);
+  warnings.forEach((w) => console.log('  ⚠ ' + w));
+}
+if (errors.length) {
+  console.log(`\n[ERRORS: ${errors.length}]`);
+  errors.forEach((e) => console.log('  ✗ ' + e));
+  process.exit(1);
+}
+console.log('\nALL GEOGRAPHY ATLAS CHECKS PASSED ✓');

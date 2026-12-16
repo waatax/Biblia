@@ -563,6 +563,27 @@ def build_book_guide_renderer_js(all_books):
       html += '</div>';
     }
 
+    // Cross-link to Interactive Satellite / SRTM Topographic / 3D DEM Geography Atlas
+    var gAtlas = (typeof window !== 'undefined') ? window.BIBLIA_GEOGRAPHY_ATLAS : null;
+    var gSceneIds = (gAtlas && gAtlas.bookSceneMap && gAtlas.bookSceneMap[String(bookNo)]) || [];
+    if (gSceneIds.length && gAtlas.scenes) {
+      html += '<div class="geo-strategic-note" style="margin-top:10px;">';
+      html += '  <span class="note-label">🏔️ 本卷關聯實測衛星圖・NASA SRTM 等高地形圖與 3D 地形模型場景：</span>';
+      html += '  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">';
+      gSceneIds.forEach(function (sid) {
+        var scObj = null;
+        for (var k = 0; k < gAtlas.scenes.length; k++) {
+          if (gAtlas.scenes[k].id === sid) { scObj = gAtlas.scenes[k]; break; }
+        }
+        if (!scObj) return;
+        var atlasHref = (isStandalone ? 'index.html#ref/geography/' : '#ref/geography/') + scObj.id;
+        html += '<a href="' + atlasHref + '" class="stop-jump-btn" style="display:inline-flex;align-items:center;gap:5px;text-decoration:none;">' +
+          '🗺️ #' + scObj.order + ' ' + escapeHtml(scObj.title.split('（')[0]) + ' (' + escapeHtml(scObj.primaryRef) + ')</a>';
+      });
+      html += '  </div>';
+      html += '</div>';
+    }
+
     html += '</div>';
     return html;
   }

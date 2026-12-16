@@ -45,8 +45,8 @@
 })();
 </script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;700&display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=50">
-<link rel="stylesheet" href="learning.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="learning.css?v=51">
 <script>
 /* 直接開啟經文網址（#read/書卷/章）時，趁 reader.js 還在下載就先抓這一卷的和合本。 */
 (function () {
@@ -242,6 +242,7 @@
       <a href="#startPlanCard" class="start-quick-tile"><span aria-hidden="true">📅</span><span>進度</span></a>
       <a href="memory.html" class="start-quick-tile"><span aria-hidden="true">🧠</span><span>背誦</span></a>
       <a href="#ref/hermeneutics" class="start-quick-tile"><span aria-hidden="true">🧭</span><span>研經法</span></a>
+      <a href="#ref/geography" class="start-quick-tile"><span aria-hidden="true">🗺️</span><span>聖經地理</span></a>
       <a href="#ref" class="start-quick-tile"><span aria-hidden="true">📚</span><span>資料</span></a>
       <a href="challenge.html" class="start-quick-tile"><span aria-hidden="true">🎮</span><span>挑戰</span></a>
     </nav>
@@ -341,12 +342,13 @@
           <div class="start-plan-icon" aria-hidden="true">📚</div>
           <div class="start-plan-heading">
             <h2 class="start-plan-title">聖經補充資料</h2>
-            <span class="start-plan-subtitle">66卷深度導讀 · 舊約與新約總覽 · 歷史時間表 · 每日研經釋義</span>
+            <span class="start-plan-subtitle">66卷深度導讀 · 聖經地理3D地形圖集 · 歷史時間表 · 每日研經釋義</span>
           </div>
         </div>
 
         <div class="start-plan-body start-ref-body">
           <ul class="start-ref-features">
+            <li><span class="ref-feat-icon">🗺️</span> <strong>聖經地理與立體地形圖集：</strong>創世至啟示 36 大場景・NASA 衛星圖・SRTM 等高地形圖・氣候地質與 3D 地形模型</li>
             <li><span class="ref-feat-icon">🎓</span> <strong>閱讀研經教學指南：</strong>Strong 逐字對照、多譯本比較、文法詞形解析與全鍵盤地圖</li>
             <li><span class="ref-feat-icon">📖</span> <strong>66 卷深度導讀與大綱：</strong>神學主題、基督預表、原文釋經與註釋</li>
             <li><span class="ref-feat-icon">📜</span> <strong>舊約與新約聖經總覽：</strong>救贖歷史進程、聖約架構與正典神學</li>
@@ -357,10 +359,13 @@
           </ul>
         </div>
 
-        <div style="display:flex; gap:10px; margin-top:12px;">
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
           <button id="startRefBtn" type="button" class="btn btn-primary go-ref" style="flex:1.2;">
             <span aria-hidden="true">📚</span> 聖經補充資料
           </button>
+          <a href="#ref/geography" class="btn" style="flex:1; text-align:center; text-decoration:none;">
+            <span aria-hidden="true">🗺️</span> 聖經地理圖集
+          </a>
           <button id="startTutorialBtn" type="button" class="btn go-tutorial" style="flex:1;">
             <span aria-hidden="true">🎓</span> 研經圖解教學
           </button>
@@ -378,7 +383,8 @@
       (openscriptures/morphhb)　·　本文為公有領域，詞形與 lemma 資料採 CC BY 4.0<br>
       希臘文原文：Westcott-Hort 1881（已逾著作權保護期），
       經文取自 bible.fhl.net，Strong 號碼取自 byztxt/greektext-westcott-hort<br>
-      每日研經釋義讀經進度：國際讀經會台灣總會 (su101.net)
+      每日研經釋義讀經進度：國際讀經會台灣總會 (su101.net)<br>
+      聖經地理衛星圖、等高地形與 3D 高程模型：NASA GIBS ・ NASA SRTM / USGS GMTED ・ 美國國會圖書館與 G. A. Smith (1915) 公有領域典藏
     </p>
   </div>
 </section>
@@ -1277,7 +1283,7 @@
       <span class="ref-tab-break" aria-hidden="true"></span>
       <span class="ref-tab-group">年代與地理</span>
       <button type="button" class="ref-tab-btn" data-reftab="timeline" role="tab" aria-selected="false"><span aria-hidden="true">⏳</span> 年代與圖表</button>
-      <button type="button" class="ref-tab-btn" data-reftab="geography" role="tab" aria-selected="false"><span aria-hidden="true">🗺️</span> 地理路線</button>
+      <button type="button" class="ref-tab-btn" data-reftab="geography" role="tab" aria-selected="false"><span aria-hidden="true">🗺️</span> 聖經地理圖集</button>
       <button type="button" class="ref-tab-btn" data-reftab="characters" role="tab" aria-selected="false"><span aria-hidden="true">👥</span> 關鍵人物</button>
       <span class="ref-tab-break row" aria-hidden="true"></span>
       <span class="ref-tab-group">主題研究</span>
@@ -1731,13 +1737,13 @@
 <!-- 首屏只載入必要的小檔（defer：不阻擋畫面、依序執行）。
      研經導讀、時間軸等約 2 MB 參考資料改在進入「聖經補充資料」時才載入；
      經文依「版本 × 書卷」分檔按需載入；Strong 索引只在 Strong 搜尋時載入。 -->
-<script defer src="data/plan_2026_q4.js?v=50"></script>
-<script defer src="data/plan_2026_q3.js?v=50"></script>
-<script defer src="data/plan_su101_2026.js?v=50"></script>
-<script defer src="data/golden_verses.js?v=50"></script>
-<script defer src="data/morph_codes.js?v=50"></script>
-<script defer src="reader.js?v=50"></script>
-<script defer src="learning_engine.js?v=50"></script>
+<script defer src="data/plan_2026_q4.js?v=51"></script>
+<script defer src="data/plan_2026_q3.js?v=51"></script>
+<script defer src="data/plan_su101_2026.js?v=51"></script>
+<script defer src="data/golden_verses.js?v=51"></script>
+<script defer src="data/morph_codes.js?v=51"></script>
+<script defer src="reader.js?v=51"></script>
+<script defer src="learning_engine.js?v=51"></script>
 <script>
 /* 首頁背誦卡：顯示個人進度 */
 (function () {
@@ -1769,7 +1775,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
-<script defer src="data/books.js?v=50"></script>
+<script defer src="data/books.js?v=51"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
