@@ -7,14 +7,15 @@
  *                採 cache-first、永不背景重抓，且外殼改版時「不」清除，
  *                讀過的書卷與預存的和合本一直留著。經文資料真的重建時才改它的版號。
  */
-const SHELL_CACHE = 'biblia-shell-v52';
+const SHELL_CACHE = 'biblia-shell-v53';
 const DATA_CACHE = 'biblia-data-v1';
+const MAPS_CACHE = 'biblia-maps-v53';
 const FONT_CACHE = 'biblia-fonts-v1';
-const KEEP = [SHELL_CACHE, DATA_CACHE, FONT_CACHE];
+const KEEP = [SHELL_CACHE, DATA_CACHE, MAPS_CACHE, FONT_CACHE];
 
 // 只預存首屏必要的小檔；研經導讀等大型參考資料改為用到時才進快取
 // 頁面以 ?v=NN 引用的檔案要以「同一網址」預存，否則 staleWhileRevalidate 的精確比對永遠不命中
-const ASSET_V = '52';
+const ASSET_V = '53';
 const VERSIONED = [
   './style.css',
   './learning.css',
@@ -29,7 +30,10 @@ const VERSIONED = [
   './data/plan_2026_q3.js',
   './data/plan_su101_2026.js',
   './data/golden_verses.js',
-  './data/morph_codes.js'
+  './data/morph_codes.js',
+  './data/bible_geography_dem.js',
+  './data/bible_geography_atlas.js',
+  './data/geography_atlas_renderer.js'
 ];
 const SHELL_ASSETS = [
   './',
@@ -41,12 +45,11 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icons/icon.svg',
   './data/knowledge_base.js',
-  './data/hermeneutics_guide.js',
-  './data/bible_geography_atlas.js',
-  './data/geography_atlas_renderer.js'
+  './data/hermeneutics_guide.js'
 ].concat(VERSIONED.map((u) => u + '?v=' + ASSET_V));
 
-const DATA_PATH = /\/data\/(text|words)\/|\/data\/strong_(index|dict)_|\/assets\/maps\//;
+const DATA_PATH = /\/data\/(text|words)\/|\/data\/strong_(index|dict)_/;
+const MAPS_PATH = /\/assets\/maps\//;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -133,6 +136,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     if (DATA_PATH.test(url.pathname)) {
       event.respondWith(cacheFirst(DATA_CACHE, req));
+    } else if (MAPS_PATH.test(url.pathname)) {
+      event.respondWith(cacheFirst(MAPS_CACHE, req));
     } else {
       event.respondWith(req.mode === 'navigate' ? networkFirstPage(req) : staleWhileRevalidate(req, event));
     }

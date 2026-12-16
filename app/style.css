@@ -15548,7 +15548,7 @@ button.ig-row:hover { background: color-mix(in srgb, var(--accent) 7%, transpare
 }
 .ga-3d-canvas {
   width: 100%;
-  height: 600px;
+  height: 480px;
   display: block;
   cursor: grab;
   touch-action: none;

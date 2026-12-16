@@ -66,7 +66,7 @@ function getImageDims(buf, relPath) {
   return null;
 }
 
-function checkImg(relPath, minSidePx, exactSidePx) {
+function checkImg(relPath, maxKB) {
   const full = path.join(APP, relPath);
   if (!fs.existsSync(full)) return err('缺少圖檔: ' + relPath);
   const buf = fs.readFileSync(full);
@@ -74,37 +74,37 @@ function checkImg(relPath, minSidePx, exactSidePx) {
   imgCount++;
   const dims = getImageDims(buf, relPath);
   if (!dims) return err('無法解析影像尺寸或檔頭損毀: ' + relPath);
-  if (minSidePx && (dims.w < minSidePx || dims.h < minSidePx)) {
-    err(`解析度未達 ${minSidePx}p (${dims.w}x${dims.h}): ${relPath}`);
-  }
-  if (exactSidePx && (dims.w !== exactSidePx || dims.h !== exactSidePx)) {
-    err(`16-bit 3D DEM 貼圖尺寸應為 ${exactSidePx}x${exactSidePx}，實際 ${dims.w}x${dims.h}: ${relPath}`);
-  }
-  if (buf.length > 1800 * 1024) {
-    warn('圖檔超過 1.8MB (' + Math.round(buf.length / 1024) + ' KB): ' + relPath);
+  if (maxKB && buf.length > maxKB * 1024) {
+    warn(`圖檔超過輕量上限 ${maxKB} KB (${Math.round(buf.length / 1024)} KB): ${relPath}`);
   }
   return dims;
 }
 
 Object.values(DEM.regions).forEach((r) => {
-  const tDim = checkImg(r.topoMapPath, 1080, 0);
-  const sDim = checkImg(r.satMapPath, 1080, 0);
-  const hDim = checkImg(r.heightmapPath, 1080, 0);
-  checkImg(r.dem16Path, 0, r.dem16Size || 512);
+  const tDim = checkImg(r.topoMapPath, 260);
+  const sDim = checkImg(r.satMapPath, 260);
+  const hDim = checkImg(r.heightmapPath, 120);
   if (tDim && (tDim.w !== r.imgW || tDim.h !== r.imgH)) {
     err(`區域 ${r.id} topoMap 實際尺寸 ${tDim.w}x${tDim.h} 與宣告 ${r.imgW}x${r.imgH} 不符`);
   }
   if (sDim && (sDim.w !== r.imgW || sDim.h !== r.imgH)) {
     err(`區域 ${r.id} satMap 實際尺寸 ${sDim.w}x${sDim.h} 與宣告 ${r.imgW}x${r.imgH} 不符`);
   }
-  if (hDim && (hDim.w !== r.imgW || hDim.h !== r.imgH)) {
-    err(`區域 ${r.id} heightmap 實際尺寸 ${hDim.w}x${hDim.h} 與宣告 ${r.imgW}x${r.imgH} 不符`);
-  }
   if (!Array.isArray(r.elevGrid) || r.elevGrid.length !== r.gridRows || r.elevGrid[0].length !== r.gridCols) {
     err('3D DEM 網格維度不符: ' + r.id);
   }
 });
-DEM.archivalMaps.forEach((a) => checkImg(a.path, 0, 0));
+DEM.archivalMaps.forEach((a) => checkImg(a.path, 300));
+
+// 檢查 WebGL 著色器純淨度：嚴禁保留字 #define GL_ 或 WebGL2 GLSL 1.00 不相容之 fwidth()
+const rendererSrc = fs.readFileSync(path.join(DATA, 'geography_atlas_renderer.js'), 'utf8');
+if (/#define\s+GL_/i.test(rendererSrc) || /\bfwidth\s*\(/.test(rendererSrc)) {
+  err('WebGL 著色器含有跨瀏覽器易崩潰之保留巨集或 fwidth() 擴充！');
+}
+const demJsSizeKB = fs.statSync(path.join(DATA, 'bible_geography_dem.js')).size / 1024;
+if (demJsSizeKB > 240) {
+  warn(`bible_geography_dem.js 體積偏大 (${demJsSizeKB.toFixed(1)} KB)`);
+}
 
 // 3. 檢查所有場景與 markers 是否落在 region bbox 之內
 ATLAS.scenes.forEach((sc) => {
@@ -169,7 +169,7 @@ for (const sc of ATLAS.scenes) {
     const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
     RENDERER.renderPanel(box, () => '<div>legacy</div>', () => {}, () => {});
     if (!box.innerHTML || box.innerHTML.length < 500) err(`場景渲染異常 ${sc.id} (${mode})`);
-    const imgRe = /src="(assets\/maps\/[^"]+)"/g;
+    const imgRe = /src="(assets\/maps\/[^"?]+)/g;
     let im;
     while ((im = imgRe.exec(box.innerHTML))) {
       if (!fs.existsSync(path.join(APP, im[1]))) err(`渲染出不存在的圖檔路徑: ${im[1]}`);

@@ -354,6 +354,12 @@ var BIBLIA = (function () {
   }
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
+  var GEO_SCRIPTS = [
+    'data/bible_geography_dem.js?v=53',
+    'data/bible_geography_atlas.js?v=53',
+    'data/geography_atlas_renderer.js?v=53'
+  ];
+
   var REF_SCRIPTS = [
     'data/su101_references.js',
     'data/book_intros.js',
@@ -368,11 +374,19 @@ var BIBLIA = (function () {
     'data/reader_tutorial.js',
     'data/knowledge_base.js',
     'data/challenge_data.js',
-    'data/hermeneutics_guide.js',
-    'data/bible_geography_dem.js',
-    'data/bible_geography_atlas.js',
-    'data/geography_atlas_renderer.js'
-  ];
+    'data/hermeneutics_guide.js'
+  ].concat(GEO_SCRIPTS);
+
+  function ensureGeographyData(cb) {
+    var remaining = GEO_SCRIPTS.length;
+    GEO_SCRIPTS.forEach(function (src) {
+      loadScript(src, function () { if (!--remaining) cb(); }, true);
+    });
+  }
+
+  function geoDataReady() {
+    return GEO_SCRIPTS.every(scriptSettled);
+  }
 
   function ensureRefData(cb) {
     var remaining = REF_SCRIPTS.length;
@@ -4255,6 +4269,20 @@ var BIBLIA = (function () {
       return;
     }
 
+    // 聖經地理圖集採輕量快車道：僅載入 3 個地理小檔（~380 KB），不需苦等 5 MB 全套研經導讀與題庫
+    if (refState.activeTab === 'geography') {
+      if (!geoDataReady()) {
+        if (el.refPanelGeography) el.refPanelGeography.innerHTML = '<div class="reader-skeleton ref-skeleton" role="status" aria-label="聖經地理圖集載入中">' +
+          '<div class="sk-line" style="width:55%"></div><div class="sk-line"></div><div class="sk-line" style="width:80%"></div></div>';
+        ensureGeographyData(function () {
+          if (el.refView && !el.refView.hidden && refState.activeTab === 'geography') renderRefPanelGeography();
+        });
+        return;
+      }
+      renderRefPanelGeography();
+      return;
+    }
+
     if (refState.activeTab !== 'audio' && !refDataReady()) {
       var panel = {
         su101: el.refPanelSu101, intros: el.refPanelIntros, book_study: el.refPanelBookStudy,
@@ -5408,6 +5436,12 @@ var BIBLIA = (function () {
     var igGCtx = refInfographicCtx(renderRefPanelGeography);
 
     function buildLegacyRoutesAndPlacesHtml() {
+      if (!refDataReady()) {
+        ensureRefData(function () {
+          if (el.refView && !el.refView.hidden && refState.activeTab === 'geography') renderRefPanelGeography();
+        });
+        return '<div class="reader-skeleton ref-skeleton" role="status" aria-label="正在載入動線與百處地名百科"><div class="sk-line" style="width:50%"></div><div class="sk-line"></div><div class="sk-line" style="width:75%"></div></div>';
+      }
       var kb = window.BIBLIA_KNOWLEDGE_BASE || {};
       var chData = window.BIBLIA_CHALLENGE_DATA || {};
       var allItems = kb.geography || [];
