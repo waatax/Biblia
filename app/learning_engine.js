@@ -445,10 +445,13 @@
     return '#read/' + (b ? b.dir : bookNo) + '/' + chap;
   }
 
-  /* ---------- 首頁「讀懂 · 讀通 · 讀出興趣」超速學習儀表板 ---------- */
-  function renderHomeHub() {
-    var host = document.getElementById('startLearningHub');
+  /* ---------- 「讀經學習法」輔助面板（聖經補充資料 › 讀經學習法） ---------- */
+  var hubHost = null;
+  function renderHomeHub(hostEl) {
+    if (hostEl) hubHost = hostEl;
+    var host = hubHost || document.getElementById('refPanelLearning');
     if (!host) return;
+    host.classList.add('ul-hub-panel');
 
     var stats = gatherEcosystemStats();
     var st = stats.learn;
@@ -521,9 +524,9 @@
     host.innerHTML =
       '<div class="ul-hub-head">' +
         '<div class="ul-hub-title-wrap">' +
-          '<span class="ul-hub-eyebrow">ULTRALEARNING × SEE · DO · FEEDBACK</span>' +
-          '<h2 class="ul-hub-title">🚀 讀懂 · 讀通 · 讀出興趣 — 科學讀經中樞</h2>' +
-          '<p class="ul-hub-sub">融合《超速學習》九大原則與《精進的科學》看・做・回饋三引擎，讓任何程度都能每天 5 分鐘有感進步。</p>' +
+          '<span class="ul-hub-eyebrow">輔助資料 · 學習方法</span>' +
+          '<h2 class="ul-hub-title">讀經學習法：讀懂 · 讀通 · 讀出興趣</h2>' +
+          '<p class="ul-hub-sub">這裡整理一些學習方法（看・做・回饋）作為讀經的輔助工具。方法只是拐杖：讀經的中心是安靜親近神、聽祂的話並活出來，不在於速度或技巧。</p>' +
         '</div>' +
         '<div class="ul-hub-actions">' +
           '<button type="button" class="btn btn-sm btn-ghost" id="ulOpenMapBtn">🗺️ 66 卷地圖</button>' +
@@ -1180,6 +1183,7 @@
     GENRE_MODELS: GENRE_MODELS,
     LEARNING_QUESTS: LEARNING_QUESTS,
     renderHomeHub: renderHomeHub,
+    renderLearningPanel: renderHomeHub,
     mountChapterTop: mountChapterTop,
     mountChapterBottom: mountChapterBottom,
     openLearningModal: openLearningModal,
@@ -1188,13 +1192,9 @@
   };
 
   function boot() {
-    renderHomeHub();
-    // 回首頁時自動刷新學習中樞最新統計
-    window.addEventListener('hashchange', function () {
-      if (!location.hash || location.hash === '#' || location.hash === '#home') {
-        setTimeout(renderHomeHub, 50);
-      }
-    });
+    // 面板由 reader.js 在開啟「聖經補充資料 › 讀經學習法」時呼叫 renderLearningPanel 繪製
+    var host = document.getElementById('refPanelLearning');
+    if (host && !host.hidden) renderHomeHub(host);
   }
 
   if (document.readyState === 'loading') {

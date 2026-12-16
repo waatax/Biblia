@@ -45,8 +45,8 @@
 })();
 </script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;700&display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=48">
-<link rel="stylesheet" href="learning.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="learning.css?v=49">
 <script>
 /* 直接開啟經文網址（#read/書卷/章）時，趁 reader.js 還在下載就先抓這一卷的和合本。 */
 (function () {
@@ -104,7 +104,6 @@
       <div class="card-head-row">
         <div class="card-title-group" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <h2 class="card-title" style="margin:0;">📖 閱讀經文</h2>
-          <span style="font-size:0.78rem; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:2px 8px; border-radius:var(--r-pill); border:1px solid var(--ring);">首頁直選 · 第一時間閱讀</span>
         </div>
         <button id="startQuickNavBtn" type="button" class="btn btn-sm btn-primary-light" title="開啟九宮格快速選卷選章">
           <span aria-hidden="true">⚡</span> 九宮格快選
@@ -181,10 +180,7 @@
       </div>
     </div>
 
-    <!-- ===================== 2. 讀懂・讀通・讀出興趣 — 科學讀經中樞 ===================== -->
-    <div class="start-card start-learning-hub" id="startLearningHub"></div>
-
-    <!-- ===================== 3. 每日經文 ===================== -->
+    <!-- ===================== 2. 每日經文 ===================== -->
     <div class="start-card start-daily-card" id="startDailyVerseCard">
       <div class="daily-card-head">
         <div class="daily-head-left">
@@ -216,7 +212,7 @@
       </div>
     </div>
 
-    <!-- ===================== 3. 讀經進度 ===================== -->
+    <!-- ===================== 3. 今日讀經進度 ===================== -->
     <div class="start-card start-plan-card" id="startPlanCard">
       <div class="start-plan-header">
         <div class="start-plan-icon" aria-hidden="true">📖</div>
@@ -243,101 +239,39 @@
     <!-- ===================== 主要功能快捷入口 ===================== -->
     <nav class="start-quick" aria-label="主要功能">
       <a href="#startPickCard" class="start-quick-tile"><span aria-hidden="true">📖</span><span>讀經</span></a>
-      <a href="#startLearningHub" class="start-quick-tile"><span aria-hidden="true">🚀</span><span>路線</span></a>
-      <a href="#ref/hermeneutics" class="start-quick-tile"><span aria-hidden="true">🧭</span><span>研經法</span></a>
-      <a href="memory.html" class="start-quick-tile"><span aria-hidden="true">🧠</span><span>背誦</span></a>
-      <a href="challenge.html" class="start-quick-tile"><span aria-hidden="true">🎮</span><span>挑戰</span></a>
       <a href="#startPlanCard" class="start-quick-tile"><span aria-hidden="true">📅</span><span>進度</span></a>
+      <a href="memory.html" class="start-quick-tile"><span aria-hidden="true">🧠</span><span>背誦</span></a>
+      <a href="#ref/hermeneutics" class="start-quick-tile"><span aria-hidden="true">🧭</span><span>研經法</span></a>
+      <a href="#ref" class="start-quick-tile"><span aria-hidden="true">📚</span><span>資料</span></a>
+      <a href="challenge.html" class="start-quick-tile"><span aria-hidden="true">🎮</span><span>挑戰</span></a>
     </nav>
 
     <!-- ===================== 4. 下面其他區塊 ===================== -->
     <div class="start-grid">
 
-      <!-- ===================== 正統研經法與四重時間詮釋指南入口卡片 ===================== -->
-      <div class="start-card start-herm-card" id="startHermeneuticsCard" style="border-top: 4px solid #d97706; grid-column: 1 / -1;">
+      <!-- ===================== 研經法指南（精簡入口） ===================== -->
+      <div class="start-card start-herm-card" id="startHermeneuticsCard">
         <div class="start-plan-header">
           <div class="start-plan-icon" aria-hidden="true" style="background:#fef3c7; color:#d97706;">🧭</div>
           <div class="start-plan-heading">
-            <h2 class="start-plan-title">正統研經法與聖經詮釋學旗艦指南</h2>
-            <span class="start-plan-subtitle">莊信德《四重時間釋經法》(校園書房 VID=73) · 普世主流研經 (OIA · 歷史文法 · 救贖歷史) · 台灣三大神學院 (台神 · 華神 · 靈神) · 韓國正統福音教會 · 非異端防偽</span>
+            <h2 class="start-plan-title">研經法指南</h2>
+            <span class="start-plan-subtitle">四重時間釋經 · 歸納式 OIA · 歷史文法 · 正統信仰護欄</span>
           </div>
         </div>
 
         <div class="start-plan-body">
-          <p style="font-size:0.86rem; color:var(--fg-dim); margin:0 0 10px; line-height:1.55;">
-            <strong>把聖經詮釋的主權，交還給正在說話的三一上帝！</strong>本專區系統化整合校園書房<strong>四重時間詮釋學</strong>、普世正統<strong>主流研經法</strong>、台灣<strong>三大正統神學院</strong>（台神・華神・靈神）與<strong>五大宗派</strong>（長老會・靈糧堂・行道會・浸信會・聖教會）研經透鏡、<strong>韓國正統福音教會</strong>（大地教會・愛的教會・純福音）讀經傳承、以及<strong>大公信經防偽護欄</strong>，並提供<strong>智能研經快篩測驗</strong>與<strong>SOAP/OIA 筆記產生器</strong>：
-          </p>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-            <a href="#ref/hermeneutics/fourfold" class="start-chip-btn" style="text-decoration:none;">⏳ 四重時間釋經學 (校園 VID=73 莊信德)</a>
-            <a href="#ref/hermeneutics/mainstream" class="start-chip-btn" style="text-decoration:none;">📚 普世主流研經法 (OIA · 歷史文法 · 救贖歷史 · 靈修默想)</a>
-            <a href="#ref/hermeneutics/seminaries" class="start-chip-btn" style="text-decoration:none;">🏛️ 台灣三大神學院 (台神 TGST · 華神 CES · 靈神 BOLTS)</a>
-            <a href="#ref/hermeneutics/seminaries" class="start-chip-btn" style="text-decoration:none;">⛪ 五大正統宗派讀經 (長老會 · 靈糧堂 · 行道會 · 浸信會 · 聖教會)</a>
-            <a href="#ref/hermeneutics/korean" class="start-chip-btn" style="text-decoration:none;">🇰🇷 韓國正統教會讀經法 (大地教會 QT · 愛的教會門訓 · 純福音)</a>
-            <a href="#ref/hermeneutics/safeguards" class="start-chip-btn" style="text-decoration:none;">🛡️ 非異端防偽指針 (大公信經 · 破除新天地/東方閃電/耶證/攝理教)</a>
-            <a href="#ref/hermeneutics/workbench" class="start-chip-btn" style="text-decoration:none;">🛠️ 研經實踐工坊 (3 題智能快篩 · SOAP/OIA 筆記產生器)</a>
+          <p class="start-memory-lead">按著正意分解真理的道（提後 2:15）：從觀察、解釋到應用，並以大公信經分辨異端。</p>
+          <div class="start-situations">
+            <a href="#ref/hermeneutics/fourfold" class="start-situation"><span aria-hidden="true">⏳</span>四重時間</a>
+            <a href="#ref/hermeneutics/mainstream" class="start-situation"><span aria-hidden="true">📚</span>主流研經法</a>
+            <a href="#ref/hermeneutics/safeguards" class="start-situation"><span aria-hidden="true">🛡️</span>防偽護欄</a>
+            <a href="#ref/hermeneutics/workbench" class="start-situation"><span aria-hidden="true">🛠️</span>研經筆記</a>
           </div>
         </div>
 
-        <div class="start-plan-actions" style="display:flex; flex-wrap:wrap; gap:10px;">
-          <a href="#ref/hermeneutics" class="btn btn-primary" style="text-decoration:none; text-align:center; flex:1.5; min-width:200px; background:#d97706; border-color:#d97706;">
-            <span aria-hidden="true">🧭</span> 開啟正統研經法與詮釋學旗艦專區 →
-          </a>
-          <a href="#ref/hermeneutics/fourfold" class="btn btn-ghost" style="text-decoration:none; text-align:center; flex:1; min-width:140px;">
-            <span aria-hidden="true">⏳</span> 四重時間工作坊 ↗
-          </a>
-          <a href="#ref/hermeneutics/workbench" class="btn btn-ghost" style="text-decoration:none; text-align:center; flex:1; min-width:140px;">
-            <span aria-hidden="true">🛠️</span> 研經法快篩測驗 ↗
-          </a>
-          <a href="https://shop.campus.org.tw/Media/VideoDetails.aspx?VID=73" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="text-decoration:none; text-align:center; flex:1; min-width:140px;">
-            <span aria-hidden="true">📺</span> 校園書房影音 VID=73 ↗
-          </a>
-        </div>
-      </div>
-
-      <!-- ===================== 聖經挑戰與益智小遊戲入口卡片 ===================== -->
-      <div class="start-card start-challenge-card" id="startChallengeCard" style="border-top: 4px solid var(--accent); grid-column: 1 / -1;">
-        <div class="start-plan-header">
-          <div class="start-plan-icon" aria-hidden="true">🎮</div>
-          <div class="start-plan-heading">
-            <h2 class="start-plan-title">聖經挑戰 - Bible Quests</h2>
-            <span class="start-plan-subtitle">猜人名 · 猜地名 · 經文填空 · 誰說這句話 · 數字奧祕 · 比喻神蹟 · 書卷解密 · 經文重組 · 聖經配對 · 全能綜合 · 十字填字 · 年代排序</span>
-          </div>
-        </div>
-
-        <div class="start-plan-body">
-          <p style="font-size:0.86rem; color:var(--fg-dim); margin:0 0 10px; line-height:1.55;">
-            用<strong>「看・做・回饋」科學遊戲化</strong>學聖經：<strong>13 大益智模式・1,206 題驗證題庫</strong>（含是非快答、漸進線索、選擇／填空雙模式、語音朗讀），答錯立即看<strong>易混淆辨析</strong>並收入<strong>Leitner 間隔重複錯題本</strong>，每題解答皆可一鍵直達原文經節與百科導讀：
-          </p>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-            <a href="challenge.html#char" class="start-chip-btn" style="text-decoration:none;">👤 猜聖經人名 (150 位 · 漸進線索)</a>
-            <a href="challenge.html#place" class="start-chip-btn" style="text-decoration:none;">🗺️ 猜聖經地名 (100 處 · 歷史地理)</a>
-            <a href="challenge.html#verse" class="start-chip-btn" style="text-decoration:none;">📜 經典經文填空 (130 節 · 和合本)</a>
-            <a href="challenge.html#quote" class="start-chip-btn" style="text-decoration:none;">💬 誰說這句話 (50 題 · 名言考驗)</a>
-            <a href="challenge.html#trivia" class="start-chip-btn" style="text-decoration:none;">🔢 聖經數字奧祕 (50 題 · 歷史制度)</a>
-            <a href="challenge.html#parable" class="start-chip-btn" style="text-decoration:none;">🕊️ 耶穌比喻神蹟 (40 題 · 深刻寓意)</a>
-            <a href="challenge.html#books" class="start-chip-btn" style="text-decoration:none;">📚 書卷正典解密 (40 題 · 主題大綱)</a>
-            <a href="challenge.html#scramble" class="start-chip-btn" style="text-decoration:none;">🔤 經文重組大師 (30 關 · 詞組重構)</a>
-            <a href="challenge.html#match" class="start-chip-btn" style="text-decoration:none;">🔗 奇妙聖經配對 (20 關 · 關聯連線)</a>
-            <a href="challenge.html#mixed" class="start-chip-btn" style="text-decoration:none;">🎲 全能綜合挑戰 (7 大題庫全交錯)</a>
-            <a href="challenge.html#crossword" class="start-chip-btn" style="text-decoration:none;">🧩 聖經十字填字 (20 關 · 幾何文字交織)</a>
-            <a href="challenge.html#timeline" class="start-chip-btn" style="text-decoration:none;">⏳ 救贖年代排序 (20 組 · 救贖歷史脈絡)</a>
-            <a href="challenge.html#mistakes" class="start-chip-btn" style="text-decoration:none;">📝 錯題複習 (間隔重複記憶法)</a>
-            <a href="challenge.html#encyclopedia" class="start-chip-btn" style="text-decoration:none;">🎨 聖經百科圖鑑 (插圖介紹 · 連結百科)</a>
-          </div>
-        </div>
-
-        <div class="start-plan-actions" style="display:flex; flex-wrap:wrap; gap:10px;">
-          <a href="challenge.html" class="btn btn-primary" style="text-decoration:none; text-align:center; flex:1.5; min-width:200px;">
-            <span aria-hidden="true">🎮</span> 進入聖經挑戰與益智小遊戲大廳 →
-          </a>
-          <a href="challenge.html#scramble" class="btn btn-ghost" style="text-decoration:none; text-align:center; flex:1; min-width:140px;">
-            <span aria-hidden="true">🔤</span> 經文重組大師 ↗
-          </a>
-          <a href="challenge.html#match" class="btn btn-ghost" style="text-decoration:none; text-align:center; flex:1; min-width:140px;">
-            <span aria-hidden="true">🔗</span> 奇妙聖經配對 ↗
-          </a>
-          <a href="challenge.html#crossword" class="btn btn-ghost" style="text-decoration:none; text-align:center; flex:1; min-width:140px;">
-            <span aria-hidden="true">🧩</span> 十字填字遊戲 ↗
+        <div class="start-plan-actions">
+          <a href="#ref/hermeneutics" class="btn btn-primary btn-block" style="text-align:center; background:#d97706; border-color:#d97706;">
+            <span aria-hidden="true">🧭</span> 開啟研經法指南 →
           </a>
         </div>
       </div>
@@ -374,6 +308,33 @@
         </div>
       </div>
 
+      <!-- ===================== 聖經挑戰（精簡入口） ===================== -->
+      <div class="start-card start-challenge-card" id="startChallengeCard">
+        <div class="start-plan-header">
+          <div class="start-plan-icon" aria-hidden="true">🎮</div>
+          <div class="start-plan-heading">
+            <h2 class="start-plan-title">聖經挑戰</h2>
+            <span class="start-plan-subtitle">人物 · 地名 · 經文填空 · 年代排序 · 錯題複習</span>
+          </div>
+        </div>
+
+        <div class="start-plan-body">
+          <p class="start-memory-lead">用問答溫習讀過的經文，每題解答都連回原文經節，幫助你再回到聖經本身。</p>
+          <div class="start-situations">
+            <a href="challenge.html#char" class="start-situation"><span aria-hidden="true">👤</span>聖經人物</a>
+            <a href="challenge.html#verse" class="start-situation"><span aria-hidden="true">📜</span>經文填空</a>
+            <a href="challenge.html#timeline" class="start-situation"><span aria-hidden="true">⏳</span>年代排序</a>
+            <a href="challenge.html#mistakes" class="start-situation"><span aria-hidden="true">📝</span>錯題複習</a>
+          </div>
+        </div>
+
+        <div class="start-plan-actions">
+          <a href="challenge.html" class="btn btn-primary btn-block" style="text-align:center;">
+            <span aria-hidden="true">🎮</span> 進入聖經挑戰 →
+          </a>
+        </div>
+      </div>
+
       <!-- ===================== 聖經補充資料入口卡片 ===================== -->
       <div class="start-card start-ref-card" id="startRefCard">
         <div class="start-plan-header">
@@ -392,6 +353,7 @@
             <li><span class="ref-feat-icon">📑</span> <strong>每日研經釋義參考庫：</strong>逐季匯整各書卷註釋、影音與結構圖</li>
             <li><span class="ref-feat-icon">⏳</span> <strong>聖經歷史年代時間表：</strong>大歷史年表、先知分期與猶太曆法</li>
             <li><span class="ref-feat-icon">🎧</span> <strong>全書卷有聲聖經庫：</strong>國語、粵語、英文 KJV 真人原聲與連續倍速播放</li>
+            <li><span class="ref-feat-icon">📘</span> <strong>讀經學習法：</strong>讀懂・讀通・讀出興趣的學習路線、章末回想與筆記（輔助工具）</li>
           </ul>
         </div>
 
@@ -1328,6 +1290,7 @@
       <button type="button" class="ref-tab-btn" data-reftab="hermeneutics" role="tab" aria-selected="false"><span aria-hidden="true">🧭</span> 研經法指南</button>
       <button type="button" class="ref-tab-btn" data-reftab="su101" role="tab" aria-selected="false"><span aria-hidden="true">📑</span> 每日研經釋義</button>
       <button type="button" class="ref-tab-btn" data-reftab="reader_guide" role="tab" aria-selected="false"><span aria-hidden="true">🎓</span> 研經教學</button>
+      <button type="button" class="ref-tab-btn" data-reftab="learning" role="tab" aria-selected="false"><span aria-hidden="true">📘</span> 讀經學習法</button>
       <button type="button" class="ref-tab-btn" data-reftab="audio" role="tab" aria-selected="false"><span aria-hidden="true">🎧</span> 有聲聖經</button>
     </div>
 
@@ -1348,6 +1311,7 @@
     <div id="refPanelRevStudy" class="ref-panel" hidden></div>
     <div id="refPanelTimeline" class="ref-panel" hidden></div>
     <div id="refPanelAudio" class="ref-panel" hidden></div>
+    <div id="refPanelLearning" class="ref-panel" hidden></div>
   </main>
 </section>
 
@@ -1767,13 +1731,13 @@
 <!-- 首屏只載入必要的小檔（defer：不阻擋畫面、依序執行）。
      研經導讀、時間軸等約 2 MB 參考資料改在進入「聖經補充資料」時才載入；
      經文依「版本 × 書卷」分檔按需載入；Strong 索引只在 Strong 搜尋時載入。 -->
-<script defer src="data/plan_2026_q4.js?v=48"></script>
-<script defer src="data/plan_2026_q3.js?v=48"></script>
-<script defer src="data/plan_su101_2026.js?v=48"></script>
-<script defer src="data/golden_verses.js?v=48"></script>
-<script defer src="data/morph_codes.js?v=48"></script>
-<script defer src="reader.js?v=48"></script>
-<script defer src="learning_engine.js?v=48"></script>
+<script defer src="data/plan_2026_q4.js?v=49"></script>
+<script defer src="data/plan_2026_q3.js?v=49"></script>
+<script defer src="data/plan_su101_2026.js?v=49"></script>
+<script defer src="data/golden_verses.js?v=49"></script>
+<script defer src="data/morph_codes.js?v=49"></script>
+<script defer src="reader.js?v=49"></script>
+<script defer src="learning_engine.js?v=49"></script>
 <script>
 /* 首頁背誦卡：顯示個人進度 */
 (function () {
@@ -1805,7 +1769,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
-<script defer src="data/books.js?v=48"></script>
+<script defer src="data/books.js?v=49"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

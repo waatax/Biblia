@@ -3,10 +3,12 @@
  * 完整相容五大主題（和紙白、枯茶、若竹、藍鼠、墨玄）與手機／桌面響應式版面
  * ============================================================================ */
 
-/* ---------- 首頁科學讀經中樞 ---------- */
-.start-learning-hub {
-  border-top: 4px solid var(--accent);
+/* ---------- 聖經補充資料 › 讀經學習法 面板 ---------- */
+.ul-hub-panel {
   background: var(--bg-alt);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
 }
 
 .ul-hub-head {

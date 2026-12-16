@@ -657,7 +657,7 @@ var BIBLIA = (function () {
       'refPanelBookStudy', 'refPanelOtSurvey', 'refPanelNtSurvey',
       'refPanelProphecy', 'refPanelGeography', 'refPanelCharacters', 'refPanelWordStudy',
       'refPanelApologetics', 'refPanelCovenantsCreeds', 'refWidescreenBtn', 'refMain',
-      'refPanelRevStudy', 'refPanelTimeline', 'refPanelReaderGuide', 'refPanelHermeneutics',
+      'refPanelRevStudy', 'refPanelTimeline', 'refPanelReaderGuide', 'refPanelHermeneutics', 'refPanelLearning',
       'startDailyVerseCard', 'dailyVerseTheme', 'dailyVerseShuffleBtn', 'dailyVerseText',
       'dailyVerseEn', 'dailyVerseOrig', 'dailyVerseRef', 'dailyVerseCopyBtn', 'dailyVerseShareBtn', 'dailyVerseReadBtn',
       'startQuickNavBtn', 'quickNavBtn', 'quickNavBtnText', 'quickNavModal', 'quickNavOverlay',
@@ -4230,6 +4230,15 @@ var BIBLIA = (function () {
     if (el.refPanelReaderGuide) el.refPanelReaderGuide.hidden = (refState.activeTab !== 'reader_guide');
     if (el.refPanelHermeneutics) el.refPanelHermeneutics.hidden = (refState.activeTab !== 'hermeneutics');
     if (el.refPanelAudio) el.refPanelAudio.hidden = (refState.activeTab !== 'audio');
+    if (el.refPanelLearning) el.refPanelLearning.hidden = (refState.activeTab !== 'learning');
+
+    // 讀經學習法面板由 learning_engine.js 繪製，不需等待大型參考資料
+    if (refState.activeTab === 'learning') {
+      if (window.BibliaLearn && typeof window.BibliaLearn.renderLearningPanel === 'function') {
+        window.BibliaLearn.renderLearningPanel(el.refPanelLearning);
+      }
+      return;
+    }
 
     if (refState.activeTab !== 'audio' && !refDataReady()) {
       var panel = {
