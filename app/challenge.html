@@ -24,7 +24,7 @@
 })();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;600;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 <style>
 /* ===================== 聖經挑戰專屬高質感樣式 (Bible Challenge Design System) ===================== */
 :root {
@@ -3083,16 +3083,16 @@ ol.tl-events-list {
             <option value="30">30 題</option>
           </select>
         </label>
-        <button type="button" class="today-chip today-tips-btn" id="todayTipsBtn" aria-expanded="false" aria-controls="tipsPanel">💡 科學學習法</button>
+        <button type="button" class="today-chip today-tips-btn" id="todayTipsBtn" aria-expanded="false" aria-controls="tipsPanel">💡 溫習小提示</button>
       </div>
     </section>
 
-    <section class="tips-panel" id="tipsPanel" hidden aria-label="科學學習法">
-      <div class="tips-intro">融合 Scott H. Young《超速學習》與《精進的科學》：主動回想（Retrieval）、弱點特訓（Drill）、交錯變異（Variability）與即時回饋（Feedback），讓你真正讀懂、讀通、讀出興趣。</div>
+    <section class="tips-panel" id="tipsPanel" hidden aria-label="溫習小提示">
+      <div class="tips-intro">問答只是溫習的輔助，目的是幫助你再回到經文本身。以下是幾個幫助記憶的小提示：</div>
       <div class="tips-grid" id="tipsGrid"></div>
     </section>
 
-    <!-- 超速學習弱點特訓與跨模組回饋列 -->
+    <!-- 溫習提示列 -->
     <div id="ulChallengeCoach" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 14px;margin:0 0 12px;border-radius:12px;border:1px solid var(--line);background:var(--accent-soft);font-size:0.84rem;"></div>
 
     <!-- 遊戲分頁切換列 -->
@@ -3268,9 +3268,9 @@ ol.tl-events-list {
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
   <!-- 資料庫與遊戲引擎 Script -->
-  <script src="data/challenge_data.js?v=49"></script>
-  <script src="challenge.js?v=49"></script>
-  <script src="learning_engine.js?v=49"></script>
+  <script src="data/challenge_data.js?v=50"></script>
+  <script src="challenge.js?v=50"></script>
+  <script src="learning_engine.js?v=50"></script>
   <script>
   (function () {
     function renderCoach() {
@@ -3279,16 +3279,16 @@ ol.tl-events-list {
       var s = window.BibliaLearn.gatherEcosystemStats();
       var msg = '', cta = '', targetHash = '#mixed';
       if (s.chDueMistakes > 0) {
-        msg = '<strong>🎯 弱點精準特訓 (Drill)：</strong>目前有 <strong>' + s.chDueMistakes + ' 題到期錯題</strong>，優先攻克最弱環節，記憶效率提升 3 倍！';
-        cta = '攻克到期錯題 →';
+        msg = '<strong>📝 溫習：</strong>目前有 <strong>' + s.chDueMistakes + ' 題待複習</strong>，可以先回頭看看相關經文。';
+        cta = '複習錯題 →';
         targetHash = '#mistakes';
       } else if (s.chWeakest && s.chWeakest.acc < 80) {
-        msg = '<strong>🎯 弱點精準特訓 (Drill)：</strong>「' + s.chWeakest.name + '」目前正確率 ' + s.chWeakest.acc + '%，來一輪 3 分鐘專攻突破盲點！';
-        cta = '專攻 ' + s.chWeakest.name + ' →';
+        msg = '<strong>📝 溫習：</strong>「' + s.chWeakest.name + '」目前正確率 ' + s.chWeakest.acc + '%，可以多讀相關經文再試一次。';
+        cta = '再試 ' + s.chWeakest.name + ' →';
         targetHash = s.chWeakest.hash;
       } else {
-        msg = '<strong>🎲 交錯變異練習 (Variability)：</strong>《精進的科學》指出交錯題型比重複單一題型更能打通長期記憶！';
-        cta = '開始全能交錯挑戰 →';
+        msg = '<strong>🎲 綜合問答：</strong>把人物、地名、經文混在一起，溫習讀過的內容。';
+        cta = '開始綜合問答 →';
         targetHash = '#mixed';
       }
       el.innerHTML =

@@ -1,7 +1,6 @@
 /* ============================================================================
- * Biblia Ultralearning & See-Do-Feedback Learning Engine (learning_engine.js)
- * 融合 Scott H. Young《Ultralearning 超速學習》九大原則與
- * 《Get Better at Anything 精進的科學》See · Do · Feedback 十二法則，
+ * Biblia 讀經學習輔助 (learning_engine.js)
+ * 參考學習科學中的回想、默想與溫習等做法，作為讀經的輔助工具；
  * 以「讀懂 · 讀通 · 讀出興趣」為核心目標，貫通閱讀器、777背誦與聖經挑戰。
  * ============================================================================ */
 (function () {
@@ -178,8 +177,8 @@
       id: 'icebreaker7',
       badge: '🌱 零基礎首推 · 7 站',
       title: '7 天破冰之旅：愛上讀聖經',
-      subtitle: '專為新手與重新出發者設計——精選 7 章最動人、最有共鳴的經典，建立「我真的讀得懂」的早勝信心！',
-      principle: 'Get Better at Anything Ch.3「成功是最好的老師」× Ch.12「漸進暴露消除畏懼」',
+      subtitle: '專為新手與重新出發者設計——精選 7 章最動人、最有共鳴的經典，在熟悉而溫暖的篇章裡，慢慢體會神的話語如何對你說話。',
+      principle: '從熟悉、溫暖的篇章開始，循序漸進地親近神的話',
       color: '#15803d',
       stops: [
         { bookNo: 1, chap: 1, title: '創世記 1 章 · 光與秩序的開端', why: '看懂世界與生命的起點：神稱一切「甚好」，人類按神的形像受造。' },
@@ -194,9 +193,9 @@
     {
       id: 'jesus12',
       badge: '✝️ 經典敘事 · 12 站',
-      title: '12 站耶穌生平全景速覽',
+      title: '12 站耶穌生平',
       subtitle: '透過四福音最關鍵的 12 個現場，身歷其境認識耶穌的教導、神蹟、十架與復活。',
-      principle: 'Get Better at Anything Part I「See 看見典範」× Ultralearning「直接法」',
+      principle: '跟著福音書的現場，定睛在耶穌的言行與十架',
       color: '#1d4ed8',
       stops: [
         { bookNo: 43, chap: 1, title: '約 1 章 · 道成肉身來到人間', why: '從永恆視角拉開序幕：光進入黑暗。' },
@@ -217,8 +216,8 @@
       id: 'paul10',
       badge: '🧠 邏輯貫通 · 10 站',
       title: '10 站保羅書信思維框架',
-      subtitle: '打通新約神學的任督二脈！用「問題筆記法＋費曼法」讀通恩典、信心、自由與喜樂的底層邏輯。',
-      principle: 'Ultralearning P8「直覺與費曼法」× Get Better at Anything Ch.6「建立心智模組」',
+      subtitle: '一章一章跟著保羅的思路，默想恩典、信心、自由與喜樂。',
+      principle: '讀完試著用自己的話說出來，並寫下想再思想的問題',
       color: '#6d28d9',
       stops: [
         { bookNo: 45, chap: 3, title: '羅 3 章 · 因信稱義的核心突破', why: '世人都犯了罪，卻因基督的救贖白白稱義。' },
@@ -238,7 +237,7 @@
       badge: '🌍 全局鳥瞰 · 14 站',
       title: '14 站救贖歷史大串連（創世到新天新地）',
       subtitle: '橫跨律法、歷史、詩歌、先知、福音、書信、啟示錄，一次看懂 66 卷書其實在講同一個宏大故事！',
-      principle: 'Ultralearning P1「後設學習地圖」× Get Better at Anything Ch.7「多樣化交錯練習」',
+      principle: '先看全局，再讀細節：66 卷同講一個救贖故事',
       color: '#b45309',
       stops: [
         { bookNo: 1, chap: 3, title: '創 3 章 · 墮落與第一個福音應許', why: '罪進入世界，但神立刻應許女人的後裔要傷蛇的頭。' },
@@ -467,35 +466,35 @@
       drillHtml =
         '<div class="ul-drill-banner">' +
           '<div class="ul-drill-info">' +
-            '<span class="ul-drill-tag">🎯 弱點精準特訓 (Drill)</span>' +
-            '<strong>你有 ' + stats.chDueMistakes + ' 題到期錯題</strong>，現在花 2 分鐘攻克最弱環節，記憶保留率提升 3 倍！' +
+            '<span class="ul-drill-tag">📝 溫習</span>' +
+            '<strong>你有 ' + stats.chDueMistakes + ' 題待複習</strong>，可以回頭再看看相關經文。' +
           '</div>' +
-          '<a href="challenge.html#mistakes" class="btn btn-sm btn-primary ul-drill-btn">立即複習錯題 →</a>' +
+          '<a href="challenge.html#mistakes" class="btn btn-sm btn-primary ul-drill-btn">複習 →</a>' +
         '</div>';
     } else if (stats.chWeakest && stats.chWeakest.acc < 80) {
       drillHtml =
         '<div class="ul-drill-banner">' +
           '<div class="ul-drill-info">' +
-            '<span class="ul-drill-tag">🎯 弱點精準特訓 (Drill)</span>' +
-            '偵測到「<strong>' + escHtml(stats.chWeakest.name) + '</strong>」正確率 <strong>' + stats.chWeakest.acc + '%</strong>，來一輪 3 分鐘專攻特訓打通盲點！' +
+            '<span class="ul-drill-tag">📝 溫習</span>' +
+            '「<strong>' + escHtml(stats.chWeakest.name) + '</strong>」正確率 <strong>' + stats.chWeakest.acc + '%</strong>，可以多讀相關經文再試一次。' +
           '</div>' +
-          '<a href="challenge.html' + stats.chWeakest.hash + '" class="btn btn-sm btn-primary ul-drill-btn">專攻此分類 →</a>' +
+          '<a href="challenge.html' + stats.chWeakest.hash + '" class="btn btn-sm btn-primary ul-drill-btn">再試一次 →</a>' +
         '</div>';
     } else if (stats.memDue > 0) {
       drillHtml =
         '<div class="ul-drill-banner">' +
           '<div class="ul-drill-info">' +
-            '<span class="ul-drill-tag">⏰ 間隔提取複習 (Retention)</span>' +
-            '你有 <strong>' + stats.memDue + ' 節經文</strong>剛好進入最佳遺忘臨界點，趁現在提取一次就能鎖入長期記憶！' +
+            '<span class="ul-drill-tag">🧠 背誦複習</span>' +
+            '有 <strong>' + stats.memDue + ' 節經文</strong>到了複習的時候，再默念一次，把神的話藏在心裡（詩 119:11）。' +
           '</div>' +
-          '<a href="memory.html#cat=due" class="btn btn-sm btn-primary ul-drill-btn">立即提取複習 →</a>' +
+          '<a href="memory.html#cat=due" class="btn btn-sm btn-primary ul-drill-btn">複習經文 →</a>' +
         '</div>';
     } else {
       drillHtml =
         '<div class="ul-drill-banner ul-drill-fresh">' +
           '<div class="ul-drill-info">' +
-            '<span class="ul-drill-tag">⚡ 直接實戰 (Directness)</span>' +
-            '還沒試過「看→做→回饋」？從「<strong>' + escHtml(nextStop.title) + '</strong>」開始，5 分鐘體驗真正讀懂又記住！' +
+            '<span class="ul-drill-tag">📖 從經文開始</span>' +
+            '可以從「<strong>' + escHtml(nextStop.title) + '</strong>」開始，慢慢讀、安靜默想。' +
           '</div>' +
           '<a href="' + chapterHash(nextStop.bookNo, nextStop.chap) + '" class="btn btn-sm btn-primary ul-drill-btn">開始第 ' + nextStop.index + ' 站 →</a>' +
         '</div>';
@@ -530,45 +529,45 @@
         '</div>' +
         '<div class="ul-hub-actions">' +
           '<button type="button" class="btn btn-sm btn-ghost" id="ulOpenMapBtn">🗺️ 66 卷地圖</button>' +
-          '<button type="button" class="btn btn-sm btn-ghost" id="ulOpenLogBtn">📝 費曼筆記 (' + stats.reflectionCount + ')</button>' +
-          '<button type="button" class="btn btn-sm btn-primary-light" id="ulOpenAcademyBtn">🎓 科學讀經法</button>' +
+          '<button type="button" class="btn btn-sm btn-ghost" id="ulOpenLogBtn">📝 讀經筆記 (' + stats.reflectionCount + ')</button>' +
+          '<button type="button" class="btn btn-sm btn-primary-light" id="ulOpenAcademyBtn">📘 方法說明</button>' +
         '</div>' +
       '</div>' +
 
       /* 三維成長儀表：讀懂 / 讀通 / 讀出興趣 */
       '<div class="ul-pillars">' +
         '<div class="ul-pillar ul-pillar-see">' +
-          '<div class="ul-pillar-top"><span class="ul-pillar-badge">👀 讀懂 · SEE</span><strong>' + stats.readChapCount + ' 章</strong></div>' +
-          '<div class="ul-pillar-desc">章前體裁範本＋導讀提問，不再霧裡看花</div>' +
+          '<div class="ul-pillar-top"><span class="ul-pillar-badge">👀 讀懂</span><strong>' + stats.readChapCount + ' 章</strong></div>' +
+          '<div class="ul-pillar-desc">章前體裁說明與默想提問</div>' +
         '</div>' +
         '<div class="ul-pillar ul-pillar-do">' +
-          '<div class="ul-pillar-top"><span class="ul-pillar-badge">🧠 讀通 · DO</span><strong>' + stats.masteredCount + ' 章 · ' + stats.memMastered + ' 節</strong></div>' +
-          '<div class="ul-pillar-desc">30 秒空白回想＋本章微測驗＋費曼一句話</div>' +
+          '<div class="ul-pillar-top"><span class="ul-pillar-badge">🧠 讀通</span><strong>' + stats.masteredCount + ' 章 · ' + stats.memMastered + ' 節</strong></div>' +
+          '<div class="ul-pillar-desc">讀後回想、本章小問答與一句話心得</div>' +
         '</div>' +
         '<div class="ul-pillar ul-pillar-fb">' +
-          '<div class="ul-pillar-top"><span class="ul-pillar-badge">🔥 讀出興趣 · FEEDBACK</span><strong>' + (stats.streak ? ('連續 ' + stats.streak + ' 天') : (stats.chTotal ? (stats.chAcc + '% 準確率') : '今日啟程')) + '</strong></div>' +
-          '<div class="ul-pillar-desc">階梯路線早勝回饋＋弱點精準特訓</div>' +
+          '<div class="ul-pillar-top"><span class="ul-pillar-badge">🌱 讀出興趣</span><strong>' + (stats.streak ? ('連續 ' + stats.streak + ' 天') : (stats.chTotal ? (stats.chAcc + '% 準確率') : '今日啟程')) + '</strong></div>' +
+          '<div class="ul-pillar-desc">主題讀經路線與溫習</div>' +
         '</div>' +
       '</div>' +
 
       /* 今日 5 分鐘「看 → 做 → 回饋」循環 */
       '<div class="ul-loop-box">' +
         '<div class="ul-loop-head">' +
-          '<span class="ul-loop-title">✨ 今日 5 分鐘「看 → 做 → 回饋」學習循環</span>' +
+          '<span class="ul-loop-title">今日讀經：讀 → 想 → 溫習</span>' +
           '<span class="ul-loop-count">' + loopDone + ' / 3 完成</span>' +
         '</div>' +
         '<div class="ul-loop-steps">' +
           '<a href="' + chapterHash(nextStop.bookNo, nextStop.chap) + '" class="ul-loop-step' + (loop.see ? ' done' : '') + '">' +
             '<span class="ul-step-check">' + (loop.see ? '✓' : '1') + '</span>' +
-            '<span class="ul-step-body"><strong>看 (See · 讀懂)</strong><small>讀 ' + escHtml(nextStop.title.split(' · ')[0]) + ' 並看章前導航</small></span>' +
+            '<span class="ul-step-body"><strong>讀</strong><small>讀 ' + escHtml(nextStop.title.split(' · ')[0]) + '</small></span>' +
           '</a>' +
           '<a href="' + chapterHash(nextStop.bookNo, nextStop.chap) + '" class="ul-loop-step' + (loop.do ? ' done' : '') + '">' +
             '<span class="ul-step-check">' + (loop.do ? '✓' : '2') + '</span>' +
-            '<span class="ul-step-body"><strong>做 (Do · 讀通)</strong><small>完成章末微測驗或 30 秒回想</small></span>' +
+            '<span class="ul-step-body"><strong>想</strong><small>章末回想或寫一句心得</small></span>' +
           '</a>' +
           '<a href="' + (stats.memDue > 0 ? 'memory.html#cat=due' : 'challenge.html#mixed') + '" class="ul-loop-step' + (loop.feedback ? ' done' : '') + '" id="ulLoopFeedbackLink">' +
             '<span class="ul-step-check">' + (loop.feedback ? '✓' : '3') + '</span>' +
-            '<span class="ul-step-body"><strong>回饋 (Feedback · 興趣)</strong><small>' + (stats.memDue > 0 ? ('複習 ' + stats.memDue + ' 節到期經文') : '玩 1 輪交錯挑戰或背 1 節金句') + '</small></span>' +
+            '<span class="ul-step-body"><strong>溫習</strong><small>' + (stats.memDue > 0 ? ('複習 ' + stats.memDue + ' 節到期經文') : '背一節經文或做一輪問答') + '</small></span>' +
           '</a>' +
         '</div>' +
       '</div>' +
@@ -582,7 +581,7 @@
               '<span class="ul-quest-badge">' + escHtml(quest.badge) + '</span>' +
               '<h3 class="ul-quest-name">' + escHtml(quest.title) + '</h3>' +
               '<p class="ul-quest-desc">' + escHtml(quest.subtitle) + '</p>' +
-              '<p class="ul-quest-principle">💡 科學原理：' + escHtml(quest.principle) + '</p>' +
+              '<p class="ul-quest-principle">💡 ' + escHtml(quest.principle) + '</p>' +
             '</div>' +
             '<a href="' + chapterHash(nextStop.bookNo, nextStop.chap) + '" class="btn btn-primary ul-quest-go">' +
               (qp.completed ? '🏆 重溫第 1 站' : ('▶ 開始第 ' + nextStop.index + ' 站')) +
@@ -671,23 +670,23 @@
         '<div class="ul-orient-left">' +
           '<span class="ul-genre-chip">' + genre.icon + ' ' + escHtml(genre.name) + '</span>' +
           '<span class="ul-book-hook">' + escHtml(meta.hook) + '</span>' +
-          (isMastered ? '<span class="ul-mastered-pill">✓ 已讀通</span>' : '') +
+          (isMastered ? '<span class="ul-mastered-pill">✓ 已讀</span>' : '') +
         '</div>' +
         '<div class="ul-orient-tools">' +
-          '<button type="button" class="ul-mini-btn" data-action="blur-toggle" title="Ultralearning 空白回想法：暫時遮蔽經文，測試自己記得多少">🙈 盲測回想</button>' +
-          '<button type="button" class="ul-mini-btn" data-action="jump-station" title="直接跳到章末讀通檢核站與微測驗">⚡ 本章微測驗</button>' +
-          '<button type="button" class="ul-mini-btn ul-toggle-btn" data-action="collapse" aria-expanded="' + (!st.orientCollapsed) + '">' + (st.orientCollapsed ? '展開讀懂導航 ▾' : '收合 ▴') + '</button>' +
+          '<button type="button" class="ul-mini-btn" data-action="blur-toggle" title="暫時遮蔽經文，回想自己記得多少">🙈 遮蔽回想</button>' +
+          '<button type="button" class="ul-mini-btn" data-action="jump-station" title="跳到章末回想與小問答">📝 章末回想</button>' +
+          '<button type="button" class="ul-mini-btn ul-toggle-btn" data-action="collapse" aria-expanded="' + (!st.orientCollapsed) + '">' + (st.orientCollapsed ? '展開讀經提示 ▾' : '收合 ▴') + '</button>' +
         '</div>' +
       '</div>' +
       '<div class="ul-orient-body">' +
         '<div class="ul-orient-grid">' +
           '<div class="ul-orient-col">' +
-            '<div class="ul-orient-label">👀 專家讀法範本（See · 這樣讀秒懂）</div>' +
+            '<div class="ul-orient-label">👀 這類經文可以這樣讀</div>' +
             '<p class="ul-orient-text">' + escHtml(genre.workedExample) + '</p>' +
             '<p class="ul-orient-pitfall">⚠️ ' + escHtml(genre.pitfall) + '</p>' +
           '</div>' +
           '<div class="ul-orient-col">' +
-            '<div class="ul-orient-label">❓ 帶著這 2 個問題讀（Question-Book 法）</div>' +
+            '<div class="ul-orient-label">❓ 帶著這 2 個問題默想</div>' +
             '<ol class="ul-orient-qs">' +
               '<li>' + escHtml(genre.questions[0]) + '</li>' +
               '<li>' + escHtml(genre.questions[1]) + '</li>' +
@@ -709,7 +708,7 @@
     if (collapseBtn) {
       collapseBtn.addEventListener('click', function () {
         var collapsed = box.classList.toggle('is-collapsed');
-        collapseBtn.textContent = collapsed ? '展開讀懂導航 ▾' : '收合 ▴';
+        collapseBtn.textContent = collapsed ? '展開讀經提示 ▾' : '收合 ▴';
         collapseBtn.setAttribute('aria-expanded', String(!collapsed));
         var cur = loadState();
         cur.orientCollapsed = collapsed;
@@ -722,7 +721,7 @@
       blurBtn.addEventListener('click', function () {
         var blurred = readerEl.classList.toggle('ul-recall-blur');
         blurBtn.classList.toggle('active', blurred);
-        blurBtn.textContent = blurred ? '👁️ 恢復顯示經文' : '🙈 盲測回想';
+        blurBtn.textContent = blurred ? '👁️ 恢復顯示經文' : '🙈 遮蔽回想';
       });
     }
 
@@ -827,7 +826,7 @@
 
     var station = document.createElement('section');
     station.className = 'ul-mastery-station';
-    station.setAttribute('aria-label', '本章讀通檢核站');
+    station.setAttribute('aria-label', '讀後回想');
 
     var nextQuestHtml = '';
     if (qMatch && qMatch.next) {
@@ -840,12 +839,12 @@
     station.innerHTML =
       '<div class="ul-station-head">' +
         '<div>' +
-          '<span class="ul-station-eyebrow">DO · FEEDBACK · RETRIEVAL</span>' +
-          '<h3 class="ul-station-title">🧠 本章讀通檢核站 — ' + escHtml(bookData.zh) + ' 第 ' + chNo + ' 章</h3>' +
-          '<p class="ul-station-sub">《超速學習》提取效應：讀完立刻閉眼回想或小測驗 1 分鐘，比重複讀 5 遍記得更牢！</p>' +
+          '<span class="ul-station-eyebrow">讀後回想</span>' +
+          '<h3 class="ul-station-title">📝 讀後回想 — ' + escHtml(bookData.zh) + ' 第 ' + chNo + ' 章</h3>' +
+          '<p class="ul-station-sub">讀完後花一點時間回想、默想，讓神的話留在心裡。這些只是輔助，可隨時收合略過。</p>' +
         '</div>' +
         '<button type="button" class="btn ' + (isMastered ? 'btn-mastered' : 'btn-primary') + ' ul-master-btn" id="ulMarkMasteredBtn">' +
-          (isMastered ? '✅ 本章已讀通' : '☑️ 標記本章「已讀通」') +
+          (isMastered ? '✅ 本章已讀' : '☑️ 標記本章已讀') +
         '</button>' +
       '</div>' +
 
@@ -853,8 +852,8 @@
         /* 左欄：即時 1 分鐘本章微測驗 */
         '<div class="ul-station-panel ul-quiz-panel">' +
           '<div class="ul-panel-head">' +
-            '<strong>⚡ 即時 1 分鐘經文提取測驗</strong>' +
-            '<span class="ul-panel-tag">立即回饋 · Feedback</span>' +
+            '<strong>📝 本章小問答</strong>' +
+            '<span class="ul-panel-tag">選答</span>' +
           '</div>' +
           '<div class="ul-quiz-body" id="ulQuizBody"></div>' +
         '</div>' +
@@ -862,20 +861,20 @@
         /* 右欄：30 秒空白回想 + 費曼一句話 + 問題筆記法 */
         '<div class="ul-station-panel ul-feynman-panel">' +
           '<div class="ul-panel-head">' +
-            '<strong>💡 費曼一句話 &amp; 問題筆記法</strong>' +
+            '<strong>💡 一句話心得與默想問題</strong>' +
             '<button type="button" class="ul-mini-btn" id="ulStationBlurBtn">🙈 遮蔽上方經文</button>' +
           '</div>' +
           '<label class="ul-field">' +
-            '<span>1. 空白回想（費曼法：用 1 句話講給沒讀過聖經的朋友聽）</span>' +
+            '<span>1. 用一句話說說這章講了什麼</span>' +
             '<textarea id="ulFeynmanInput" rows="2" placeholder="例：這章告訴我們神從無到有創造秩序，並稱人為甚好…">' + escHtml(savedRef.feynman) + '</textarea>' +
           '</label>' +
           '<label class="ul-field">' +
-            '<span>2. 留給未來的考題（問題筆記法：之後翻開先考自己）</span>' +
+            '<span>2. 想再思想的問題（之後翻開可以再想一次）</span>' +
             '<input type="text" id="ulQuestionInput" placeholder="例：為什麼這章特別強調…？" value="' + escHtml(savedRef.question) + '">' +
           '</label>' +
           '<div class="ul-feynman-foot">' +
-            '<span class="ul-save-hint" id="ulSaveHint">' + (savedRef.feynman || savedRef.question ? '已儲存於你的學習日誌' : '寫完即自動記錄為今日「做」完成') + '</span>' +
-            '<button type="button" class="btn btn-sm btn-primary" id="ulSaveRefBtn">💾 儲存回想並打卡</button>' +
+            '<span class="ul-save-hint" id="ulSaveHint">' + (savedRef.feynman || savedRef.question ? '已儲存於你的學習日誌' : '儲存後會收錄在讀經筆記') + '</span>' +
+            '<button type="button" class="btn btn-sm btn-primary" id="ulSaveRefBtn">💾 儲存</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -885,8 +884,8 @@
         nextQuestHtml +
         '<a href="#ref/book_study/' + bookNo + '" class="btn btn-sm btn-ghost">👑 深入 ' + escHtml(bookData.zh) + ' 全卷導讀</a>' +
         '<a href="memory.html" class="btn btn-sm btn-ghost">🧠 去背誦處境金句</a>' +
-        '<a href="challenge.html#mixed" class="btn btn-sm btn-ghost">🎮 玩一輪交錯挑戰</a>' +
-        '<button type="button" class="btn btn-sm btn-ghost" id="ulStationMapBtn">🗺️ 查看 66 卷掌握地圖</button>' +
+        '<a href="challenge.html#mixed" class="btn btn-sm btn-ghost">🎮 聖經問答</a>' +
+        '<button type="button" class="btn btn-sm btn-ghost" id="ulStationMapBtn">🗺️ 66 卷地圖</button>' +
       '</div>';
 
     readerEl.appendChild(station);
@@ -898,7 +897,7 @@
 
     function renderQuizStep() {
       if (!quizItems.length) {
-        quizBody.innerHTML = '<p class="ul-quiz-empty">本章節數較少，請直接使用右側「費曼一句話」完成主動回想！</p>';
+        quizBody.innerHTML = '<p class="ul-quiz-empty">本章節數較少，可以直接在右側寫一句話心得。</p>';
         return;
       }
       if (qIdx >= quizItems.length) {
@@ -981,11 +980,11 @@
         cur.masteredChapters[key] = cur.masteredChapters[key] || { ts: Date.now() };
         saveState(cur);
         markDailyStep('do');
-        saveHint.textContent = '✅ 已存入費曼學習日誌，並自動標記本章已讀通！';
+        saveHint.textContent = '✅ 已存入讀經筆記，並標記本章已讀。';
         var mBtn = station.querySelector('#ulMarkMasteredBtn');
         if (mBtn) {
           mBtn.className = 'btn btn-mastered ul-master-btn';
-          mBtn.textContent = '✅ 本章已讀通';
+          mBtn.textContent = '✅ 本章已讀';
         }
       });
     }
@@ -998,11 +997,11 @@
         if (cur.masteredChapters[key]) {
           delete cur.masteredChapters[key];
           masterBtn.className = 'btn btn-primary ul-master-btn';
-          masterBtn.textContent = '☑️ 標記本章「已讀通」';
+          masterBtn.textContent = '☑️ 標記本章已讀';
         } else {
           cur.masteredChapters[key] = { ts: Date.now() };
           masterBtn.className = 'btn btn-mastered ul-master-btn';
-          masterBtn.textContent = '✅ 本章已讀通';
+          masterBtn.textContent = '✅ 本章已讀';
           markDailyStep('do');
         }
         saveState(cur);
@@ -1023,15 +1022,15 @@
     modal.hidden = true;
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', '科學讀經中心');
+    modal.setAttribute('aria-label', '讀經學習法');
     modal.innerHTML =
       '<div class="ul-modal-backdrop" data-close="1"></div>' +
       '<div class="ul-modal-dialog">' +
         '<header class="ul-modal-head">' +
           '<div class="ul-modal-tabs" role="tablist">' +
-            '<button type="button" class="ul-mtab active" data-tab="map">🗺️ 66 卷掌握地圖</button>' +
-            '<button type="button" class="ul-mtab" data-tab="log">📝 費曼與問題筆記本</button>' +
-            '<button type="button" class="ul-mtab" data-tab="academy">🎓 科學讀經法學院</button>' +
+            '<button type="button" class="ul-mtab active" data-tab="map">🗺️ 66 卷地圖</button>' +
+            '<button type="button" class="ul-mtab" data-tab="log">📝 讀經筆記</button>' +
+            '<button type="button" class="ul-mtab" data-tab="academy">📘 方法說明</button>' +
           '</div>' +
           '<button type="button" class="ul-modal-close" data-close="1" aria-label="關閉">×</button>' +
         '</header>' +
@@ -1077,7 +1076,7 @@
         bookDone[bNo] = (bookDone[bNo] || 0) + 1;
       });
       var genreOrder = ['law', 'history', 'poetry', 'prophets', 'gospels', 'acts', 'epistles', 'apocalyptic'];
-      var html = '<p class="ul-modal-lead"><strong>後設學習地圖（Metalearning Map）：</strong>一眼看清聖經 66 卷的 8 大體裁結構與你的讀通進度。點擊任意書卷即可直接開啟閱讀！</p>';
+      var html = '<p class="ul-modal-lead"><strong>66 卷地圖：</strong>依 8 大體裁看聖經全貌與你已讀的章數，點書卷即可開始閱讀。</p>';
       genreOrder.forEach(function (gKey) {
         var g = GENRE_MODELS[gKey];
         var books = BOOKS_META.filter(function (b) { return b && b.genre === gKey; });
@@ -1110,13 +1109,13 @@
         body.innerHTML =
           '<div class="ul-empty-log">' +
             '<div style="font-size:2.2rem;">📝</div>' +
-            '<h4>還沒有費曼筆記或自測考題</h4>' +
-            '<p>讀完任何一章後，滑到章末「讀通檢核站」，用一句話寫下你的理解或出一道考題給未來的自己，就會自動收錄在這裡變成專屬記憶卡！</p>' +
+            '<h4>還沒有讀經筆記</h4>' +
+            '<p>讀完任何一章後，在章末「讀後回想」寫下一句心得或想再思想的問題，就會收錄在這裡。</p>' +
             '<a href="#read/Gen/1" class="btn btn-primary" data-close-jump="1">立刻去讀創世記 1 章 →</a>' +
           '</div>';
       } else {
         body.innerHTML =
-          '<p class="ul-modal-lead"><strong>問題筆記法 × 費曼回想卡：</strong>試著先看自己的考題、在心裡回答，再點「揭曉我的總結」檢驗記憶！</p>' +
+          '<p class="ul-modal-lead"><strong>讀經筆記：</strong>先看看自己當時留下的問題、再想一想，然後打開當時的心得。</p>' +
           '<div class="ul-log-list">' +
           keys.map(function (k) {
             var r = st.reflections[k];
@@ -1126,8 +1125,8 @@
                 '<a href="' + chapterHash(r.bookNo, r.chap) + '" class="ul-log-ref" data-close-jump="1">📖 ' + escHtml(refLabel) + '</a>' +
                 '<span class="ul-log-date">' + new Date(r.ts).toLocaleDateString() + '</span>' +
               '</div>' +
-              (r.question ? '<div class="ul-log-q">❓ 考題：' + escHtml(r.question) + '</div>' : '') +
-              (r.feynman ? '<details class="ul-log-ans"><summary>👁️ 點擊揭曉我的費曼一句話</summary><p>' + escHtml(r.feynman) + '</p></details>' : '') +
+              (r.question ? '<div class="ul-log-q">❓ 問題：' + escHtml(r.question) + '</div>' : '') +
+              (r.feynman ? '<details class="ul-log-ans"><summary>👁️ 打開我的一句話心得</summary><p>' + escHtml(r.feynman) + '</p></details>' : '') +
             '</article>';
           }).join('') +
           '</div>';
@@ -1141,34 +1140,34 @@
     // tab === 'academy'
     body.innerHTML =
       '<div class="ul-academy">' +
-        '<p class="ul-modal-lead">將 Scott H. Young 兩本學習科學經典——<strong>《Ultralearning 超速學習》</strong>與<strong>《Get Better at Anything 精進的科學》</strong>——轉化為人人做得到的聖經學習系統：</p>' +
+        '<p class="ul-modal-lead">讀經不是追求速度或技巧，而是來到神面前，聽祂說話、被祂的話改變。以下幾個簡單做法，只是幫助我們更專心、更有收穫的拐杖：</p>' +
         '<div class="ul-aca-pillars">' +
           '<div class="ul-aca-card">' +
-            '<span class="ul-aca-badge" style="background:#dbeafe;color:#1d4ed8;">一、讀懂（SEE · 看見典範與地圖）</span>' +
+            '<span class="ul-aca-badge" style="background:#dbeafe;color:#1d4ed8;">一、讀懂：先看全貌，再讀細節</span>' +
             '<ul>' +
-              '<li><strong>先畫地圖（Metalearning）：</strong>先看體裁與全卷一句話定位，再進入經文細節，大腦立刻有掛鉤。</li>' +
-              '<li><strong>借鏡專家範本（Worked Examples）：</strong>每章上方內建「專家讀法範本＋避坑提醒」，把神學家的隱形思維變成看得見的步驟。</li>' +
-              '<li><strong>早勝建立信心（Success Is the Best Teacher）：</strong>從「7 天破冰之旅」開始，每天 5 分鐘讀懂最動人的篇章，徹底消除畏懼。</li>' +
+              '<li><strong>認識體裁：</strong>敘事、詩歌、先知、書信的讀法各有不同，章前提示幫助你按著經文本身的性質來讀。</li>' +
+              '<li><strong>帶著問題讀：</strong>神在這裡顯明了什麼？人如何回應？讓問題引導默想，而不是急著讀完。</li>' +
+              '<li><strong>從熟悉的篇章開始：</strong>初讀者可以從「7 天破冰之旅」入門，慢慢培養讀經的習慣。</li>' +
             '</ul>' +
-            '<a href="#read/Luke/15" class="btn btn-sm btn-primary-light" data-close-jump="1">立即體驗：讀懂路加福音 15 章 →</a>' +
+            '<a href="#read/Luke/15" class="btn btn-sm btn-primary-light" data-close-jump="1">讀路加福音 15 章 →</a>' +
           '</div>' +
           '<div class="ul-aca-card">' +
-            '<span class="ul-aca-badge" style="background:#dcfce7;color:#15803d;">二、讀通（DO · 主動提取與多樣練習）</span>' +
+            '<span class="ul-aca-badge" style="background:#dcfce7;color:#15803d;">二、讀通：讀後回想與默想</span>' +
             '<ul>' +
-              '<li><strong>提取大於重讀（Retrieval）：</strong>讀完按下「🙈 盲測回想」，用 30 秒空白回想＋章末 1 分鐘微測驗，把知識鎖進長期記憶。</li>' +
-              '<li><strong>費曼直覺法（Intuition）：</strong>能用一句白話講給朋友聽，才算真正讀通；把心得改寫成「問題筆記」供日後自測。</li>' +
-              '<li><strong>多樣交錯勝過死背（Variability Over Repetition）：</strong>交替使用閱讀器、777 處境背誦與聖經挑戰，從敘事、金句、地理多維度打通！</li>' +
+              '<li><strong>闔上再想：</strong>讀完後遮住經文，回想剛才讀到的內容，留意哪一句最觸動你。</li>' +
+              '<li><strong>用自己的話說：</strong>試著用一句話說出這章的意思，寫下想再思想的問題。</li>' +
+              '<li><strong>藏在心裡：</strong>透過經文背誦，把神的話藏在心裡（詩 119:11）。</li>' +
             '</ul>' +
-            '<a href="memory.html" class="btn btn-sm btn-primary-light">前往 777 經文主動提取背誦 →</a>' +
+            '<a href="memory.html" class="btn btn-sm btn-primary-light">前往經文背誦 →</a>' +
           '</div>' +
           '<div class="ul-aca-card">' +
-            '<span class="ul-aca-badge" style="background:#fef3c7;color:#b45309;">三、讀出興趣（FEEDBACK · 即時回饋與弱點特訓）</span>' +
+            '<span class="ul-aca-badge" style="background:#fef3c7;color:#b45309;">三、讀出興趣：持續與溫習</span>' +
             '<ul>' +
-              '<li><strong>直球實戰（Directness）：</strong>別等到「準備好」才開始，直接進經文、直接做微測驗、直接玩闖關。</li>' +
-              '<li><strong>精準攻克弱點（Drill）：</strong>系統自動偵測你最不熟的分類與 Leitner 到期錯題，花 3 分鐘集中突破，成就感翻倍。</li>' +
-              '<li><strong>漸進探索（Experimentation）：</strong>透過 11 譯本對照、Strong 原文與四重時間釋經，把讀經變成充滿驚喜的探索旅程！</li>' +
+              '<li><strong>每天一點：</strong>穩定比份量重要，寧可每天少讀一些，也要用心讀。</li>' +
+              '<li><strong>溫故知新：</strong>用聖經問答溫習讀過的人物、地名與經文，答錯時回到經文再看一次。</li>' +
+              '<li><strong>深入探索：</strong>透過譯本對照、Strong 原文與研經法指南，發現經文更豐富的意涵。</li>' +
             '</ul>' +
-            '<a href="challenge.html#mixed" class="btn btn-sm btn-primary-light">進入聖經挑戰・全能交錯闖關 →</a>' +
+            '<a href="challenge.html" class="btn btn-sm btn-primary-light">前往聖經問答 →</a>' +
           '</div>' +
         '</div>' +
       '</div>';
