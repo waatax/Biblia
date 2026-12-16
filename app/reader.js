@@ -355,9 +355,9 @@ var BIBLIA = (function () {
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
   var GEO_SCRIPTS = [
-    'data/bible_geography_dem.js?v=53',
-    'data/bible_geography_atlas.js?v=53',
-    'data/geography_atlas_renderer.js?v=53'
+    'data/bible_geography_dem.js?v=54',
+    'data/bible_geography_atlas.js?v=54',
+    'data/geography_atlas_renderer.js?v=54'
   ];
 
   var REF_SCRIPTS = [
@@ -369,10 +369,10 @@ var BIBLIA = (function () {
     'data/book_studies_nt.js',
     'data/book_guide_renderer.js',
     'data/timeline_data.js',
-    'data/bible_chronology.js',
-    'data/ref_infographics.js',
+    'data/bible_chronology.js?v=54',
+    'data/ref_infographics.js?v=54',
     'data/reader_tutorial.js',
-    'data/knowledge_base.js',
+    'data/knowledge_base.js?v=54',
     'data/challenge_data.js',
     'data/hermeneutics_guide.js'
   ].concat(GEO_SCRIPTS);
@@ -2577,8 +2577,9 @@ var BIBLIA = (function () {
       }
       if (refState && refState.activeTab === 'geography' && window.BibliaGeographyAtlas) {
         var gs = window.BibliaGeographyAtlas.state;
-        if (gs.subTab === 'scenes' && gs.sceneId) refHash += '/' + gs.sceneId;
-        else if (gs.subTab && gs.subTab !== 'scenes') refHash += '/' + gs.subTab;
+        if (gs.subTab === 'trajectories' && gs.trajId) refHash += '/' + gs.trajId;
+        else if (gs.subTab === 'scenes' && gs.sceneId) refHash += '/' + gs.sceneId;
+        else if (gs.subTab) refHash += '/' + gs.subTab;
       }
       targetHash = refHash;
       stateObj = { view: 'ref', tab: refState.activeTab, bookNo: refState.currentBookStudyNo };
@@ -2667,9 +2668,11 @@ var BIBLIA = (function () {
           refState.charSearch = subParam;
         }
         if (refTab === 'geography' && subParam) {
-          if (/^sc\d{2}$/i.test(subParam)) {
+          if (/^tr_[a-z]+$/i.test(subParam)) {
+            refState.pendingGeoTraj = subParam.toLowerCase();
+          } else if (/^sc\d{2}$/i.test(subParam)) {
             refState.pendingGeoScene = subParam.toLowerCase();
-          } else if (['scenes', 'framework', 'dem_lab', 'routes_places'].indexOf(subParam) !== -1) {
+          } else if (['trajectories', 'scenes', 'framework', 'dem_lab', 'routes_places'].indexOf(subParam) !== -1) {
             refState.pendingGeoSubTab = subParam;
           } else {
             refState.pendingGeoSubTab = 'routes_places';
@@ -5422,6 +5425,10 @@ var BIBLIA = (function () {
 
     var ga = window.BibliaGeographyAtlas;
     if (ga) {
+      if (refState.pendingGeoTraj) {
+        ga.selectTrajectory(refState.pendingGeoTraj);
+        refState.pendingGeoTraj = '';
+      }
       if (refState.pendingGeoScene) {
         ga.selectScene(refState.pendingGeoScene);
         refState.pendingGeoScene = '';
@@ -6204,6 +6211,16 @@ var BIBLIA = (function () {
         var code = btn.getAttribute('data-strong');
         if (code && typeof openStrongModal === 'function') openStrongModal(code);
         else if (code && typeof showStrong === 'function') showStrong(code);
+      });
+    });
+
+    el.workbenchBody.querySelectorAll('[data-ga-opentraj]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var tid = btn.getAttribute('data-ga-opentraj');
+        if (window.BibliaGeographyAtlas && tid) {
+          window.BibliaGeographyAtlas.selectTrajectory(tid);
+        }
+        showRef('geography');
       });
     });
 

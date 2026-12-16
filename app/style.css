@@ -15982,6 +15982,373 @@ button.ig-row:hover { background: color-mix(in srgb, var(--accent) 7%, transpare
   margin-top: 2px;
 }
 
+/* ---------- 六大聖經足跡與移動軌跡 ＋ 右側地名點擊地圖/3D即時標示 ---------- */
+.ga-traj-selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.ga-traj-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+.ga-traj-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.ga-traj-card.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--bg-soft));
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.ga-traj-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.ga-traj-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ga-traj-card-body strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ga-traj-card-body small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.ga-traj-summary {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--fg);
+}
+.ga-traj-caveat {
+  margin: 0 0 12px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  border: 1px dashed var(--line);
+  font-size: 0.81rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.ga-leg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.ga-leg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ga-leg-pill:hover {
+  border-color: var(--accent);
+}
+.ga-leg-pill.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  font-weight: 800;
+}
+.ga-leg-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+.ga-leg-cnt {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+.ga-leg-desc-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  background: var(--bg-soft);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.ga-leg-desc-banner strong {
+  color: var(--fg);
+  font-size: 0.88rem;
+}
+.ga-leg-desc-banner span {
+  color: var(--muted);
+}
+.ga-focus-toggle {
+  margin-left: auto;
+}
+.ga-traj-map-wrap {
+  background: #0f172a;
+}
+.ga-traj-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ga-traj-casing {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.76);
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ga-traj-line {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ga-traj-spotlight {
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg-soft));
+}
+.ga-spot-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ga-spot-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ga-spot-seq {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.77rem;
+  font-weight: 800;
+}
+.ga-spot-name {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--fg);
+}
+.ga-tentative-tag {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px dashed var(--line);
+}
+.ga-coord-chip {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ga-spot-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ga-spot-nav button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.ga-spot-read-btn {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-color: var(--accent) !important;
+}
+.ga-spot-event {
+  margin: 0 0 8px;
+  font-size: 0.91rem;
+  line-height: 1.65;
+  color: var(--fg);
+}
+.ga-spot-quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--bg);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--fg);
+}
+.ga-spot-quote cite {
+  display: inline-block;
+  margin-left: 6px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+.ga-traj-mk-list {
+  max-height: 620px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+.ga-scene-mk-item,
+.ga-traj-stop-item {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.ga-scene-mk-item:hover,
+.ga-traj-stop-item:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+}
+.ga-scene-mk-item.active,
+.ga-traj-stop-item.active {
+  border-color: #dc2626;
+  background: color-mix(in srgb, #dc2626 10%, var(--bg));
+  box-shadow: 0 0 0 1px color-mix(in srgb, #dc2626 35%, transparent);
+}
+.ga-mk-badge.active {
+  background: #dc2626;
+}
+.ga-mk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.77rem;
+}
+.ga-mk-pin-status {
+  color: var(--muted);
+  font-weight: 600;
+}
+.ga-scene-mk-item.active .ga-mk-pin-status,
+.ga-traj-stop-item.active .ga-mk-pin-status {
+  color: #dc2626;
+  font-weight: 800;
+}
+
+/* 2D / 3D 地標聚焦雷達發光效果 */
+.ga-pin-radar {
+  fill: rgba(239, 68, 68, 0.22);
+  stroke: #fde047;
+  stroke-width: 2.2;
+}
+.ga-pin-pulse.active {
+  fill: rgba(250, 204, 21, 0.42);
+}
+.ga-pin-dot.active {
+  fill: #dc2626;
+  stroke: #fef08a;
+  stroke-width: 3;
+}
+.ga-pin-tag-bg.active {
+  fill: rgba(127, 29, 29, 0.96);
+  stroke: #fde047;
+  stroke-width: 2;
+}
+.ga-pin-tag-text.active {
+  fill: #fef08a;
+}
+@keyframes gaRadarPulse {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.38; }
+}
+.ga-radar-ring {
+  animation: gaRadarPulse 1.6s ease-in-out infinite;
+}
+
+/* 示意地圖點擊地名高亮標示樣式 */
+.ig-stop-hi-ring {
+  fill: rgba(239, 68, 68, 0.22);
+  stroke: #ef4444;
+  stroke-width: 3;
+  animation: gaRadarPulse 1.5s ease-in-out infinite;
+}
+.ig-stop.active {
+  fill: #dc2626 !important;
+  stroke: #fef08a !important;
+  stroke-width: 3 !important;
+}
+.ig-stop-label.active {
+  fill: #dc2626 !important;
+  font-weight: 900 !important;
+}
+.ig-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.ig-chip.active {
+  border-color: #dc2626 !important;
+  background: color-mix(in srgb, #dc2626 14%, var(--bg)) !important;
+  color: var(--fg) !important;
+  font-weight: 800;
+}
+.ig-chip-read {
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--accent);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.ig-chip-read:hover {
+  border-color: var(--accent);
+}
+.ig-map-spotlight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #dc2626 36%, var(--line));
+  background: color-mix(in srgb, #dc2626 7%, var(--bg-soft));
+  font-size: 0.84rem;
+}
+
 @media (max-width: 900px) {
   .ga-stage-grid,
   .ga-dossier-grid {
@@ -15995,5 +16362,11 @@ button.ig-row:hover { background: color-mix(in srgb, var(--accent) 7%, transpare
   }
   .ga-scene-showcase {
     padding: 13px;
+  }
+  .ga-traj-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ga-focus-toggle {
+    margin-left: 0;
   }
 }

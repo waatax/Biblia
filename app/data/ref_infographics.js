@@ -5,7 +5,7 @@
 (function (window) {
   'use strict';
 
-  var ui = { bookScope: 'ot', bookOrder: 'canon', route: 'geo01', month: 1 };
+  var ui = { bookScope: 'ot', bookOrder: 'canon', route: 'geo01', routeLeg: 'all', routeStop: '', month: 1 };
 
   function C() { return window.BIBLIA_CHRONOLOGY; }
   function esc(s) {
@@ -397,17 +397,20 @@
   }
 
   /* ---------- 7. 示意地圖 ---------- */
-  function mapSvg(route) {
+  function mapSvg(route, activeLegs, activeStopKey) {
     var base = C().mapBase;
+    var legsToShow = activeLegs && activeLegs.length ? activeLegs : route.legs;
     var pts = [];
-    route.legs.forEach(function (l) { l.stops.forEach(function (s) { pts.push(s.p); }); });
+    legsToShow.forEach(function (l) { l.stops.forEach(function (s) { pts.push(s.p); }); });
     var lats = pts.map(function (p) { return p[0]; }); var lons = pts.map(function (p) { return p[1]; });
     var minLat = Math.min.apply(null, lats); var maxLat = Math.max.apply(null, lats);
     var minLon = Math.min.apply(null, lons); var maxLon = Math.max.apply(null, lons);
-    var small = window.innerWidth < 600;
+    var small = (typeof window !== 'undefined' && window.innerWidth) ? (window.innerWidth < 600) : false;
     var W = small ? 560 : 1000;
     var Hmax = small ? 600 : 680;
-    var padLat = Math.max(0.2, (maxLat - minLat) * 0.12); var padLon = Math.max(0.3, (maxLon - minLon) * 0.1);
+    var isMicro = (maxLat - minLat) < 0.05 && (maxLon - minLon) < 0.05;
+    var padLat = isMicro ? Math.max(0.004, (maxLat - minLat) * 0.35) : Math.max(0.2, (maxLat - minLat) * 0.14);
+    var padLon = isMicro ? Math.max(0.005, (maxLon - minLon) * 0.35) : Math.max(0.3, (maxLon - minLon) * 0.12);
     minLat -= padLat; maxLat += padLat; minLon -= padLon; maxLon += padLon;
     var cos = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
     // 等比例投影：同時容納經度與緯度，不足的方向向外延伸可視範圍
@@ -424,13 +427,15 @@
 
     var s = '<svg class="ig-map" viewBox="0 0 ' + W + ' ' + H.toFixed(0) + '" role="img" aria-label="' + esc(route.title) + '示意地圖">';
     s += '<rect width="' + W + '" height="' + H.toFixed(0) + '" class="ig-land"></rect>';
-    base.seas.forEach(function (p) { s += '<polygon points="' + poly(p) + '" class="ig-sea"></polygon>'; });
-    base.islands.forEach(function (p) { s += '<polygon points="' + poly(p) + '" class="ig-land-fill"></polygon>'; });
-    base.lakes.forEach(function (p) { s += '<polygon points="' + poly(p) + '" class="ig-sea"></polygon>'; });
-    base.rivers.forEach(function (r) { s += '<polyline points="' + poly(r.pts) + '" class="ig-river"></polyline>'; });
+    if (!isMicro) {
+      base.seas.forEach(function (p) { s += '<polygon points="' + poly(p) + '" class="ig-sea"></polygon>'; });
+      base.islands.forEach(function (p) { s += '<polygon points="' + poly(p) + '" class="ig-land-fill"></polygon>'; });
+      base.lakes.forEach(function (p) { s += '<polygon points="' + poly(p) + '" class="ig-sea"></polygon>'; });
+      base.rivers.forEach(function (r) { s += '<polyline points="' + poly(r.pts) + '" class="ig-river"></polyline>'; });
+    }
 
     var TONES = { north: 1, south: 2, exile: 8, 'return': 6, j1: 1, j2: 2, j3: 6, j4: 7 };
-    route.legs.forEach(function (l) {
+    legsToShow.forEach(function (l) {
       var color = l.tone ? 'var(--ig-s' + TONES[l.tone] + ')' : 'var(--accent)';
       if (!route.points) {
         s += '<polyline points="' + l.stops.map(function (st) { return X(st.p[1]).toFixed(1) + ',' + Y(st.p[0]).toFixed(1); }).join(' ') + '" class="ig-path" style="stroke:' + color + '"></polyline>';
@@ -442,9 +447,9 @@
     function hit(a) {
       return placed.some(function (b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; });
     }
-    var numbered = route.legs.length === 1;
-    var R = numbered ? 15 : 9;
-    route.legs.forEach(function (l) {
+    var numbered = legsToShow.length === 1;
+    var R = numbered ? 14 : 9;
+    legsToShow.forEach(function (l) {
       l.stops.forEach(function (st) {
         if (st.via) return;
         placed.push({ x: X(st.p[1]) - R, y: Y(st.p[0]) - R, w: R * 2, h: R * 2 });
@@ -452,24 +457,29 @@
     });
     var seen = {};
     var marks = '';
+    var activeMarks = '';
     var leaders = '';
     var n = 0;
-    route.legs.forEach(function (l) {
+    legsToShow.forEach(function (l) {
       var color = l.tone ? 'var(--ig-s' + TONES[l.tone] + ')' : 'var(--accent)';
       l.stops.forEach(function (st) {
         n++;
         var key = st.p.join(',');
-        if (seen[key] || st.via) { seen[key] = true; return; }
+        var stopId = st.n + '|' + (st.ref || key);
+        var isAct = activeStopKey && (activeStopKey === stopId || activeStopKey === key);
+        if ((seen[key] && !isAct) || st.via) { seen[key] = true; return; }
         seen[key] = true;
         var x = X(st.p[1]); var y = Y(st.p[0]);
-        marks += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + R + '" class="ig-stop" style="fill:' + color + '" data-ig-tip="' + esc(st.n + (st.tentative ? '（位置有爭議）' : '')) + '"></circle>';
-        if (numbered) marks += '<text x="' + x.toFixed(1) + '" y="' + (y + 6).toFixed(1) + '" class="ig-stop-no">' + n + '</text>';
-        // 手機上保羅路線站點太密：只標主要城市，完整地名列在圖下方
-        if (small && route.id === 'geo07' && ['安提阿', '特羅亞', '腓立比', '雅典', '以弗所', '耶路撒冷', '羅馬', '馬耳他'].indexOf(st.n) === -1) return;
+        var gBuf = '';
+        if (isAct) {
+          gBuf += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (R + 13) + '" class="ig-stop-hi-ring"></circle>';
+        }
+        gBuf += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isAct ? (R + 2.5) : R) + '" class="ig-stop' + (isAct ? ' active' : '') + '" style="fill:' + color + '" data-ig-stop="' + esc(stopId) + '" data-ig-tip="' + esc(st.n + (st.tentative ? '（位置有爭議）' : '') + (st.ref ? ' · ' + st.ref : '')) + '"></circle>';
+        if (numbered) gBuf += '<text x="' + x.toFixed(1) + '" y="' + (y + 5.5).toFixed(1) + '" class="ig-stop-no" style="pointer-events:none;">' + n + '</text>';
         var label = (st.short || st.n) + (st.tentative ? '?' : '');
-        var w = label.length * 24 + 6; var h = 28;
+        var w = label.length * (small ? 18 : 22) + 8; var h = 26;
         var pick = null;
-        [0, 26, 52, 80, 110, 145].forEach(function (d) {
+        [0, 24, 50, 78, 108, 142, 180].forEach(function (d) {
           [[1, -1], [-1, -1], [1, 1], [-1, 1]].forEach(function (dir) {
             if (pick) return;
             var ox = dir[0] > 0 ? x + R + 4 + d * 0.5 : x - R - 4 - w - d * 0.5;
@@ -485,11 +495,13 @@
         if (pick.d > 0) {
           leaders += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y2="' + (pick.y + h / 2).toFixed(1) + '" class="ig-leader"></line>';
         }
-        marks += '<text x="' + tx.toFixed(1) + '" y="' + (pick.y + 21).toFixed(1) + '" text-anchor="' + pick.a + '" class="ig-stop-label">' + esc(label) + '</text>';
+        gBuf += '<text x="' + tx.toFixed(1) + '" y="' + (pick.y + 19).toFixed(1) + '" text-anchor="' + pick.a + '" class="ig-stop-label' + (isAct ? ' active' : '') + '" data-ig-stop="' + esc(stopId) + '" style="cursor:pointer;">' + esc(label) + '</text>';
+        if (isAct) activeMarks += gBuf;
+        else marks += gBuf;
       });
     });
     s += leaders;
-    return s + marks + '</svg>';
+    return s + marks + activeMarks + '</svg>';
   }
 
   function mapHtml(ctx) {
@@ -501,25 +513,58 @@
       var on = r.id === route.id;
       return '<button type="button" class="ig-seg-btn' + (on ? ' active' : '') + '" data-ig-set="route" data-ig-val="' + r.id + '" aria-pressed="' + on + '">' + esc(r.title) + '</button>';
     }).join('');
+
+    var activeLegs = route.legs;
+    var legFilterHtml = '';
+    if (route.legs.length > 1) {
+      var legIdxNum = ui.routeLeg === 'all' ? -1 : parseInt(ui.routeLeg, 10);
+      if (legIdxNum >= 0 && legIdxNum < route.legs.length) activeLegs = [route.legs[legIdxNum]];
+      else ui.routeLeg = 'all';
+      legFilterHtml = '<div class="ig-seg ig-seg-scroll" role="group" aria-label="篩選路線路段" style="margin-top:6px;">' +
+        '<button type="button" class="ig-seg-btn' + (ui.routeLeg === 'all' ? ' active' : '') + '" data-ig-set="routeLeg" data-ig-val="all">全部路段</button>' +
+        route.legs.map(function (l, i) {
+          var on = String(i) === String(ui.routeLeg);
+          var col = l.tone ? 'var(--ig-s' + TONES[l.tone] + ')' : 'var(--accent)';
+          return '<button type="button" class="ig-seg-btn' + (on ? ' active' : '') + '" data-ig-set="routeLeg" data-ig-val="' + i + '">' +
+            '<span class="ig-swatch" style="background:' + col + ';margin-right:4px;"></span>' + esc(l.label) + '</button>';
+        }).join('') +
+      '</div>';
+    }
+
+    var selectedStopObj = null;
     var n = 0;
-    var lists = route.legs.map(function (l) {
+    var lists = activeLegs.map(function (l) {
       var color = l.tone ? 'var(--ig-s' + TONES[l.tone] + ')' : 'var(--accent)';
       return '<div class="ig-leg"><div class="ig-leg-head"><span class="ig-swatch" style="background:' + color + '"></span>' + esc(l.label) + '</div><ol class="ig-stops">' +
         l.stops.map(function (st) {
           n++;
           if (st.via) return '<li class="ig-stop-via">經 ' + esc(st.n) + '</li>';
-          return '<li><button type="button" class="ig-chip" data-ig-ref="' + esc(st.ref) + '" title="' + esc(st.ref) + '">' +
-            (route.legs.length === 1 ? '<b>' + n + '</b> ' : '') + esc(st.short || st.n) + (st.role ? '（' + esc(st.role) + '）' : '') + (st.tentative ? ' ?' : '') + '</button></li>';
+          var stopId = st.n + '|' + (st.ref || st.p.join(','));
+          var isAct = ui.routeStop === stopId;
+          if (isAct) selectedStopObj = st;
+          return '<li class="ig-chip-wrap"><button type="button" class="ig-chip' + (isAct ? ' active' : '') + '" data-ig-stop="' + esc(stopId) + '" title="點選於地圖標示「' + esc(st.n) + '」">' +
+            (activeLegs.length === 1 ? '<b>' + n + '</b> ' : '') + esc(st.short || st.n) + (st.role ? '（' + esc(st.role) + '）' : '') + (st.tentative ? ' ?' : '') + '</button>' +
+            (st.ref ? '<button type="button" class="ig-chip-read" data-ig-ref="' + esc(st.ref) + '" title="跳轉閱讀 ' + esc(st.ref) + '">📖</button>' : '') +
+          '</li>';
         }).join('') + '</ol></div>';
     }).join('');
+
+    var spotHtml = selectedStopObj ? (
+      '<div class="ig-map-spotlight">' +
+        '<span>📍 <strong>' + esc(selectedStopObj.n) + '</strong>' + (selectedStopObj.tentative ? '（位置有爭議）' : '') + ' · 座標 ' + selectedStopObj.p[0].toFixed(2) + '°N, ' + selectedStopObj.p[1].toFixed(2) + '°E</span>' +
+        (selectedStopObj.ref ? '<button type="button" class="ig-link-btn" data-ig-ref="' + esc(selectedStopObj.ref) + '">📖 閱讀 ' + esc(selectedStopObj.ref) + '</button>' : '') +
+      '</div>'
+    ) : '';
+
     return '<div class="ig-card ig-map-card">' +
-      '<h3 class="ig-title">聖經路線示意圖</h3>' +
+      '<h3 class="ig-title">聖經路線示意圖（點右側地名即於地圖標示）</h3>' +
       '<div class="ig-seg ig-seg-scroll" role="group" aria-label="選擇路線">' + pills + '</div>' +
-      '<div class="ig-map-body"><div class="ig-map-frame">' + mapSvg(route) + '</div><div class="ig-map-side">' +
+      legFilterHtml +
+      '<div class="ig-map-body"><div class="ig-map-frame">' + mapSvg(route, activeLegs, ui.routeStop) + spotHtml + '</div><div class="ig-map-side">' +
       '<div class="ig-map-meta"><strong>' + esc(geo.title ? geo.title.split(' (')[0] : route.title) + '</strong><span>' + esc(geo.period || '') + '</span></div>' +
       (route.caveat ? '<p class="ig-detail-note">' + esc(route.caveat) + '</p>' : '') +
       lists + '</div></div>' +
-      '<p class="ig-note">示意圖：水域與河流為手繪簡化，地點依遺址或傳統位置標示，僅供理解相對方位。標「?」者位置仍有爭議。點地名可開啟該段經文。</p>' +
+      '<p class="ig-note">示意圖：水域與河流為手繪簡化，地點依遺址或傳統位置標示。點右側地名可於地圖高亮標示位置，點「📖」直達該段經文。標「?」者位置仍有爭議。</p>' +
     '</div>';
   }
 
@@ -662,7 +707,7 @@
 
     container.addEventListener('click', function (e) {
       var c = container.__igCtx;
-      var t = e.target.closest ? e.target.closest('[data-ig-toggle],[data-ig-read],[data-ig-ref],[data-ig-study],[data-ig-intro],[data-ig-set],[data-ig-month]') : null;
+      var t = e.target.closest ? e.target.closest('[data-ig-toggle],[data-ig-read],[data-ig-ref],[data-ig-study],[data-ig-intro],[data-ig-set],[data-ig-stop],[data-ig-month]') : null;
       if (!t) return;
       hideTip();
       if (t.hasAttribute('data-ig-toggle')) {
@@ -677,8 +722,17 @@
       if (t.hasAttribute('data-ig-ref')) { c.jump(t.getAttribute('data-ig-ref')); return; }
       if (t.hasAttribute('data-ig-study')) { c.openStudy(parseInt(t.getAttribute('data-ig-study'), 10)); return; }
       if (t.hasAttribute('data-ig-intro')) { c.openIntro(parseInt(t.getAttribute('data-ig-intro'), 10)); return; }
+      if (t.hasAttribute('data-ig-stop')) {
+        var sid = t.getAttribute('data-ig-stop');
+        ui.routeStop = (ui.routeStop === sid) ? '' : sid;
+        c.rerender();
+        return;
+      }
       if (t.hasAttribute('data-ig-set')) {
-        ui[t.getAttribute('data-ig-set')] = t.getAttribute('data-ig-val');
+        var k = t.getAttribute('data-ig-set');
+        ui[k] = t.getAttribute('data-ig-val');
+        if (k === 'route') { ui.routeLeg = 'all'; ui.routeStop = ''; }
+        if (k === 'routeLeg') { ui.routeStop = ''; }
         c.rerender();
         return;
       }

@@ -122,6 +122,31 @@ ATLAS.scenes.forEach((sc) => {
   });
 });
 
+// 3B. 檢查六大聖經足跡與移動軌跡（100% 落在區域 bbox 內、100% 經文地名符合和合本）
+let totalTrajLegs = 0;
+let totalTrajStops = 0;
+if (!Array.isArray(ATLAS.trajectories) || ATLAS.trajectories.length !== 6) {
+  err('預期 6 大聖經足跡軌跡，實際為 ' + (ATLAS.trajectories ? ATLAS.trajectories.length : 0));
+} else {
+  ATLAS.trajectories.forEach((tr) => {
+    (tr.legs || []).forEach((lg) => {
+      totalTrajLegs++;
+      const reg = DEM.regions[lg.regionId];
+      if (!reg) return err(`軌跡 ${tr.id}/${lg.id} 無效 regionId: ${lg.regionId}`);
+      const [minLat, minLon, maxLat, maxLon] = reg.bbox;
+      (lg.stops || []).forEach((st) => {
+        totalTrajStops++;
+        if (st.lat < minLat || st.lat > maxLat || st.lon < minLon || st.lon > maxLon) {
+          err(`軌跡 ${tr.id}/${lg.id} 站點「${st.n}」[${st.lat}, ${st.lon}] 超出區域 ${lg.regionId} bbox！`);
+        }
+        if (!st.verseQuote || st.verseQuote.length < 4) {
+          err(`軌跡 ${tr.id}/${lg.id} 站點「${st.n}」缺少和合本經文引文`);
+        }
+      });
+    });
+  });
+}
+
 // 4. 檢查所有和合本引文（包含 prose 內「引文」（章節）與章節「引文」）
 function versesOf(refText) {
   let book = null; let chap = null; let body = '';
@@ -177,12 +202,40 @@ for (const sc of ATLAS.scenes) {
     renderedViews++;
   }
 }
-for (const tab of ['framework', 'dem_lab', 'routes_places']) {
+for (const tab of ['trajectories', 'framework', 'dem_lab', 'routes_places']) {
   RENDERER.state.subTab = tab;
   const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
   RENDERER.renderPanel(box, () => '<div>legacy</div>', () => {}, () => {});
   if (!box.innerHTML || box.innerHTML.length < 10) err(`子分頁渲染異常: ${tab}`);
   renderedViews++;
+}
+// 模擬六大聖經足跡所有路段於 topo / sat / 3d 渲染，確認每段站點 100% 標示於地圖與右側清單
+for (const tr of (ATLAS.trajectories || [])) {
+  for (let li = 0; li < tr.legs.length; li++) {
+    const lg = tr.legs[li];
+    for (const mode of ['topo', 'sat', '3d']) {
+      RENDERER.selectTrajectory(tr.id, li, mode);
+      const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+      RENDERER.renderPanel(box, () => '<div>legacy</div>', () => {}, () => {});
+      if (!box.innerHTML || box.innerHTML.length < 500) err(`軌跡渲染異常 ${tr.id}/${lg.id} (${mode})`);
+      if (mode !== '3d') {
+        const pinCount = (box.innerHTML.match(/class="ga-pin-group ga-traj-pin/g) || []).length;
+        if (pinCount !== lg.stops.length) {
+          err(`軌跡 ${tr.id}/${lg.id} (${mode}) 地圖釘數 (${pinCount}) 與經文站點數 (${lg.stops.length}) 不符！`);
+        }
+        const hrefRe = /href="(assets\/maps\/[^"?]+)/g;
+        let hm;
+        while ((hm = hrefRe.exec(box.innerHTML))) {
+          if (!fs.existsSync(path.join(APP, hm[1]))) err(`軌跡 SVG 參照不存在圖檔: ${hm[1]}`);
+        }
+      }
+      const sideCount = (box.innerHTML.match(/class="ga-mk-item ga-traj-stop-item/g) || []).length;
+      if (sideCount !== lg.stops.length) {
+        err(`軌跡 ${tr.id}/${lg.id} (${mode}) 右側站點清單數 (${sideCount}) 與資料數 (${lg.stops.length}) 不符！`);
+      }
+      renderedViews++;
+    }
+  }
 }
 for (let b = 1; b <= 66; b++) {
   const wbHtml = RENDERER.renderWorkbenchGeoCardsHtml(b, 1);
@@ -196,7 +249,7 @@ for (let b = 1; b <= 66; b++) {
 }
 
 console.log(`=== Biblia Geography Atlas RPDCA Audit ===`);
-console.log(`場景數: ${ATLAS.scenes.length} | 3D DEM 區域: ${Object.keys(DEM.regions).length} | 剖面線: ${DEM.transects.length} | 實體圖檔: ${imgCount} 幅 (${(totalImgBytes / 1024 / 1024).toFixed(2)} MB) | 渲染視圖模擬: ${renderedViews} 次 | 和合本引句核對: ${quoteChecks} 處`);
+console.log(`場景數: ${ATLAS.scenes.length} | 六大軌跡: ${(ATLAS.trajectories || []).length} 條 / ${totalTrajLegs} 階段 / ${totalTrajStops} 站 | 3D DEM 區域: ${Object.keys(DEM.regions).length} | 剖面線: ${DEM.transects.length} | 實體圖檔: ${imgCount} 幅 (${(totalImgBytes / 1024 / 1024).toFixed(2)} MB) | 渲染視圖模擬: ${renderedViews} 次 | 和合本引句核對: ${quoteChecks} 處`);
 if (warnings.length) {
   console.log(`\n[WARNINGS: ${warnings.length}]`);
   warnings.forEach((w) => console.log('  ⚠ ' + w));

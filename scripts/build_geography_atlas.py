@@ -7,6 +7,7 @@
 """
 import csv
 import json
+import math
 import os
 import re
 import sys
@@ -22,6 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from gen_geography_atlas.scenes_ot import SCENES_OT
 from gen_geography_atlas.scenes_nt import ERAS, MACRO_FRAMEWORK, SCENES_NT
+from gen_geography_atlas.trajectories import TRAJECTORIES
 
 OUT_JS = os.path.join(ROOT, "app", "data", "bible_geography_atlas.js")
 DEM_JS = os.path.join(ROOT, "app", "data", "bible_geography_dem.js")
@@ -87,6 +89,125 @@ def get_unv_verse(ref_str, books_by_zh):
     if v1_s < 1 or v2 > len(verses) or v1_s > v2:
         raise ValueError(f"節數超出範圍 ({len(verses)} 節): {ref_str}")
     return "".join(verses[v1_s - 1 : v2]), b["no"], ch_s, v1_s
+
+
+def sample_region_elev(reg_info, lat, lon):
+    """由內建 SRTM DEM 網格雙線性內插實測海拔（公尺）"""
+    grid = reg_info["elevGrid"]
+    rows = len(grid)
+    cols = len(grid[0])
+    min_lat, min_lon, max_lat, max_lon = reg_info["bbox"]
+    u = max(0.0, min(1.0, (lon - min_lon) / (max_lon - min_lon)))
+    v = max(0.0, min(1.0, (max_lat - lat) / (max_lat - min_lat)))
+    gx = u * (cols - 1)
+    gy = v * (rows - 1)
+    x0 = int(math.floor(gx))
+    y0 = int(math.floor(gy))
+    x1 = min(cols - 1, x0 + 1)
+    y1 = min(rows - 1, y0 + 1)
+    fx = gx - x0
+    fy = gy - y0
+    e00 = grid[y0][x0]
+    e10 = grid[y0][x1]
+    e01 = grid[y1][x0]
+    e11 = grid[y1][x1]
+    return int(round((e00 * (1 - fx) + e10 * fx) * (1 - fy) + (e01 * (1 - fx) + e11 * fx) * fy))
+
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+def compile_trajectories(dem_data, books_by_zh):
+    compiled = []
+    book_traj_map = {}
+    total_stops = 0
+    for idx, tr in enumerate(TRAJECTORIES, start=1):
+        assert tr["order"] == idx, f"軌跡順序不連續: {tr['id']}"
+        compiled_legs = []
+        tr_stops = 0
+        tr_km = 0.0
+        for leg in tr["legs"]:
+            rid = leg["regionId"]
+            assert rid in dem_data["regions"], f"軌跡 {tr['id']} 路段 {leg['id']} 無效 regionId: {rid}"
+            reg = dem_data["regions"][rid]
+            min_lat, min_lon, max_lat, max_lon = reg["bbox"]
+            compiled_stops = []
+            leg_km = 0.0
+            prev_pt = None
+            for s_idx, st in enumerate(leg["stops"], start=1):
+                lat, lon = st["lat"], st["lon"]
+                if not (min_lat <= lat <= max_lat and min_lon <= lon <= max_lon):
+                    raise ValueError(
+                        f"軌跡 {tr['id']}/{leg['id']} 站點「{st['n']}」[{lat}, {lon}] "
+                        f"超出區域 {rid} bbox {reg['bbox']}！"
+                    )
+                v_text, b_no, ch_no, v_no = get_unv_verse(st["ref"], books_by_zh)
+                term = st.get("matchTerm") or st["n"].split("（")[0]
+                if term not in v_text:
+                    raise ValueError(
+                        f"軌跡 {tr['id']}/{leg['id']} 站點「{st['n']}」檢索詞「{term}」未出現在和合本 {st['ref']}：\n  {v_text}"
+                    )
+                elev_m = st.get("elevM")
+                if elev_m is None:
+                    elev_m = sample_region_elev(reg, lat, lon)
+                if prev_pt is not None:
+                    leg_km += haversine_km(prev_pt[0], prev_pt[1], lat, lon)
+                prev_pt = (lat, lon)
+                compiled_stops.append({
+                    "seq": s_idx,
+                    "n": st["n"],
+                    "lat": lat,
+                    "lon": lon,
+                    "elevM": elev_m,
+                    "ref": st["ref"],
+                    "event": st["event"],
+                    "verseQuote": v_text,
+                    "jumpBookNo": b_no,
+                    "jumpChap": ch_no,
+                    "jumpVerse": v_no,
+                    "tentative": bool(st.get("tentative", False)),
+                })
+                tr_stops += 1
+                total_stops += 1
+            tr_km += leg_km
+            compiled_legs.append({
+                "id": leg["id"],
+                "label": leg["label"],
+                "scriptureRange": leg["scriptureRange"],
+                "regionId": rid,
+                "color": leg["color"],
+                "summary": leg["summary"],
+                "approxKm": int(round(leg_km)),
+                "stopCount": len(compiled_stops),
+                "stops": compiled_stops,
+            })
+        for b in tr.get("books", []):
+            bs = str(b)
+            book_traj_map.setdefault(bs, [])
+            if tr["id"] not in book_traj_map[bs]:
+                book_traj_map[bs].append(tr["id"])
+        compiled.append({
+            "id": tr["id"],
+            "order": tr["order"],
+            "icon": tr["icon"],
+            "shortTitle": tr["shortTitle"],
+            "title": tr["title"],
+            "subtitle": tr["subtitle"],
+            "period": tr["period"],
+            "books": tr["books"],
+            "summary": tr["summary"],
+            "caveat": tr.get("caveat", ""),
+            "totalStops": tr_stops,
+            "approxKm": int(round(tr_km)),
+            "legs": compiled_legs,
+        })
+    return compiled, book_traj_map, total_stops
 
 
 # 為未直接作為主場景的書卷補齊最密切的聖經地理場景對應（達成 66 卷 100% 覆蓋）
@@ -193,18 +314,24 @@ def main():
             else:
                 raise ValueError(f"第 {b_no} 卷 ({books_by_no[b_no]['zh']}) 尚未映射任何地理場景！")
 
+    compiled_trajectories, book_traj_map, total_traj_stops = compile_trajectories(dem_data, books_by_zh)
+
     atlas_payload = {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "sceneCount": len(compiled_scenes),
+        "trajectoryCount": len(compiled_trajectories),
+        "trajectoryStopCount": total_traj_stops,
         "macroFramework": MACRO_FRAMEWORK,
         "eras": ERAS,
         "scenes": compiled_scenes,
+        "trajectories": compiled_trajectories,
         "bookSceneMap": book_scene_map,
         "chapterSceneMap": chapter_scene_map,
+        "bookTrajectoryMap": book_traj_map,
     }
 
     header = (
-        "/* Biblia — 聖經地理全景圖集資料庫（創世記至啟示錄 36 大核心場景・氣候地質水文・多圖層與 3D 地形關聯）\n"
+        "/* Biblia — 聖經地理全景圖集資料庫（創世記至啟示錄 36 大核心場景＋六大聖經足跡軌跡・氣候地質水文・多圖層與 3D 地形關聯）\n"
         " * 由 scripts/build_geography_atlas.py 自動編譯與內建和合本經文校驗產生。\n"
         " */\n"
         "window.BIBLIA_GEOGRAPHY_ATLAS = "
@@ -213,7 +340,8 @@ def main():
         f.write(header + json.dumps(atlas_payload, ensure_ascii=False, indent=2) + ";\n")
 
     print(
-        f"[SUCCESS] 已編譯 36 大聖經地理場景、66 卷全覆蓋映射與 {len(chapter_scene_map)} 個精準章節錨點 -> "
+        f"[SUCCESS] 已編譯 36 大聖經地理場景、{len(compiled_trajectories)} 大聖經足跡軌跡（共 {total_traj_stops} 站，100% 和合本逐字核對與零裁切定位）、"
+        f"66 卷全覆蓋映射與 {len(chapter_scene_map)} 個精準章節錨點 -> "
         f"{OUT_JS} ({os.path.getsize(OUT_JS)//1024} KB)"
     )
 

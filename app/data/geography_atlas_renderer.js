@@ -8,14 +8,21 @@
 (function (window) {
   'use strict';
 
-  var MAP_ASSET_V = '53';
+  var MAP_ASSET_V = '54';
 
   var state = {
-    subTab: 'scenes',        // 'scenes' | 'dem_lab' | 'framework' | 'routes_places'
+    subTab: 'trajectories',  // 'trajectories' | 'scenes' | 'dem_lab' | 'framework' | 'routes_places'
     eraFilter: 'all',
     sceneId: 'sc01',
+    sceneMarkerIdx: 0,
     layerMode: '3d',         // '3d' | 'topo' | 'sat' | 'archival'
     searchQuery: '',
+    // 六大聖經足跡與移動軌跡狀態
+    trajId: 'tr_jesus',
+    trajLegIdx: 0,
+    trajStopIdx: 0,
+    trajLayerMode: 'topo',   // 'topo' | '3d' | 'sat'
+    trajZoomFocus: true,
     // 3D 互動相機與渲染狀態
     yaw: -0.56,
     pitch: 0.60,
@@ -60,6 +67,15 @@
       if (atlas.scenes[i].id === id) return atlas.scenes[i];
     }
     return atlas.scenes[0] || null;
+  }
+
+  function findTrajectory(id) {
+    var atlas = getAtlas();
+    if (!atlas || !atlas.trajectories || !atlas.trajectories.length) return null;
+    for (var i = 0; i < atlas.trajectories.length; i++) {
+      if (atlas.trajectories[i].id === id) return atlas.trajectories[i];
+    }
+    return atlas.trajectories[0];
   }
 
   function findArchival(id) {
@@ -673,9 +689,20 @@
     }
   }
 
+  function focus3DCameraOnMarker(region, mk) {
+    if (!region || !region.bbox || !mk) return;
+    var tf = computeTerrainTransform(region);
+    var u = Math.max(0, Math.min(1, (mk.lon - tf.minLon) / (tf.maxLon - tf.minLon)));
+    var v = Math.max(0, Math.min(1, (tf.maxLat - mk.lat) / (tf.maxLat - tf.minLat)));
+    state.panX = Math.max(-1.05, Math.min(1.05, (u - 0.5) * tf.spanX * 0.72));
+    state.panY = Math.max(-1.05, Math.min(1.05, (v - 0.5) * tf.spanZ * 0.72));
+    if (state.zoom < 1.25) state.zoom = 1.32;
+  }
+
   /* ---------- 主 3D 繪製入口（WebGL 優先 + 自動 2D 備援，100% 永不卡死） ---------- */
-  function render3DSceneToCanvas(stageEl, region, scene, markers) {
+  function render3DSceneToCanvas(stageEl, region, scene, markers, opts) {
     if (!stageEl || !region) return;
+    opts = opts || {};
     var canvas = stageEl.querySelector('#ga3DCanvas');
     if (!canvas) return;
     var pinsOverlay = stageEl.querySelector('#ga3DPinsOverlay');
@@ -729,7 +756,7 @@
         else if (state.shader === 'wire_3d') { uModeVal = 3; }
 
         var activeTex = texPath ? getOrUploadTexture(ctxObj, texPath, function () {
-          render3DSceneToCanvas(stageEl, region, scene, markers);
+          render3DSceneToCanvas(stageEl, region, scene, markers, opts);
         }) : null;
 
         var isDark = document.documentElement.classList.contains('dark') || document.documentElement.classList.contains('oled');
@@ -822,12 +849,15 @@
             }
           }
           if (polyPts.length > 1) {
+            var rStroke = opts.routeColor ? (' style="stroke:' + esc(opts.routeColor) + '"') : '';
             svgParts.push('<polyline points="' + polyPts.join(' ') + '" class="ga-3d-route-casing"></polyline>');
-            svgParts.push('<polyline points="' + polyPts.join(' ') + '" class="ga-3d-route-line"></polyline>');
+            svgParts.push('<polyline points="' + polyPts.join(' ') + '" class="ga-3d-route-line"' + rStroke + '></polyline>');
           }
         }
 
         var projectedPins = [];
+        var activeIdx = typeof opts.activeStopIdx === 'number' ? opts.activeStopIdx : -1;
+        var pinAccent = opts.routeColor || '#b45309';
         (markers || []).forEach(function (mk, idx) {
           if (mk.lat < tf.minLat || mk.lat > tf.maxLat || mk.lon < tf.minLon || mk.lon > tf.maxLon) return;
           var wx = (((mk.lon - tf.minLon) / (tf.maxLon - tf.minLon)) - 0.5) * tf.spanX;
@@ -837,10 +867,13 @@
           var baseP = projectPointMVP(mvp, wx, wy, wz, cssW, cssH);
           var tipP = projectPointMVP(mvp, wx, wy + 0.11, wz, cssW, cssH);
           if (!baseP || !tipP || baseP.x < -30 || baseP.x > cssW + 30 || baseP.y < -30 || baseP.y > cssH + 30) return;
-          projectedPins.push({ mk: mk, idx: idx + 1, baseP: baseP, tipP: tipP });
+          projectedPins.push({ mk: mk, idx: mk.seq || (idx + 1), arrIdx: idx, isAct: idx === activeIdx, baseP: baseP, tipP: tipP });
         });
 
-        projectedPins.sort(function (a, b) { return b.baseP.w - a.baseP.w; });
+        projectedPins.sort(function (a, b) {
+          if (a.isAct !== b.isAct) return a.isAct ? 1 : -1;
+          return b.baseP.w - a.baseP.w;
+        });
 
         var placedTagBoxes = [];
         function tagOverlaps(x, y, w, h) {
@@ -853,7 +886,8 @@
         projectedPins.forEach(function (item) {
           var bx = item.baseP.x, by = item.baseP.y;
           var tx = item.tipP.x, ty = Math.min(by - 20, item.tipP.y);
-          var shortN = item.mk.n.split(/\s*\(/)[0] + ' ' + fmtElev(item.mk.elevM);
+          var cleanN = item.mk.n.split(/\s*[（(]/)[0] + (item.mk.tentative ? '?' : '');
+          var shortN = opts.compactLabels ? cleanN : (cleanN + ' ' + fmtElev(item.mk.elevM));
           // 區分全形中文與半形數字估算實際像素寬度
           var estW = 14;
           for (var chI = 0; chI < shortN.length; chI++) {
@@ -871,7 +905,17 @@
             [tx - tagW / 2, ty + 14],
             [tx + 14, ty + 14],
             [tx - tagW - 14, ty + 14],
-            [tx - tagW / 2, ty - 75]
+            [tx - tagW / 2, ty - 75],
+            [tx + 38, ty - 50],
+            [tx - tagW - 38, ty - 50],
+            [tx + 46, ty - 10],
+            [tx - tagW - 46, ty - 10],
+            [tx + 38, ty + 32],
+            [tx - tagW - 38, ty + 32],
+            [tx - tagW / 2, ty - 98],
+            [tx - tagW / 2, ty + 42],
+            [tx + 68, ty - 30],
+            [tx - tagW - 68, ty - 30]
           ];
           var lx = Math.max(4, Math.min(cssW - tagW - 4, candidates[0][0]));
           var ly = Math.max(36, Math.min(cssH - tagH - 26, candidates[0][1]));
@@ -882,16 +926,31 @@
           }
           placedTagBoxes.push({ x: lx, y: ly, w: tagW, h: tagH });
 
-          svgParts.push('<g class="ga-3d-pin-g" data-ga-ref="' + esc(item.mk.ref) + '" role="button" tabindex="0">');
-          svgParts.push('<ellipse cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" rx="4.6" ry="2.3" fill="rgba(0,0,0,0.42)"></ellipse>');
-          svgParts.push('<line x1="' + bx.toFixed(1) + '" y1="' + by.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="#f59e0b" stroke-width="2"></line>');
-          if (Math.hypot((lx + tagW / 2) - tx, (ly + tagH / 2) - ty) > 30) {
-            svgParts.push('<line x1="' + tx.toFixed(1) + '" y1="' + ty.toFixed(1) + '" x2="' + (lx + tagW / 2).toFixed(1) + '" y2="' + (ly + tagH / 2).toFixed(1) + '" stroke="rgba(251,191,36,0.72)" stroke-width="1.2" stroke-dasharray="2 2"></line>');
+          var pinDataAttr = opts.isTrajectory
+            ? ('data-ga-trajstop="' + item.arrIdx + '"')
+            : ('data-ga-scenemk="' + item.arrIdx + '" data-ga-ref="' + esc(item.mk.ref) + '"');
+          var dotFill = item.isAct ? '#ef4444' : pinAccent;
+          var tagStroke = item.isAct ? '#fde047' : 'rgba(251,191,36,0.78)';
+          var tagBg = item.isAct ? 'rgba(127,29,29,0.95)' : 'rgba(15,23,42,0.88)';
+          var poleTopY = item.isAct ? (ty - 10) : ty;
+          svgParts.push('<g class="ga-3d-pin-g' + (item.isAct ? ' active' : '') + '" ' + pinDataAttr + ' role="button" tabindex="0">');
+          if (item.isAct) {
+            svgParts.push('<ellipse cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" rx="17" ry="8.5" fill="rgba(239,68,68,0.22)" stroke="#fde047" stroke-width="2" class="ga-radar-ring"></ellipse>');
+            svgParts.push('<ellipse cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" rx="9" ry="4.5" fill="rgba(250,204,21,0.52)" stroke="#fff" stroke-width="1.3"></ellipse>');
+          } else {
+            svgParts.push('<ellipse cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" rx="4.6" ry="2.3" fill="rgba(0,0,0,0.42)"></ellipse>');
           }
-          svgParts.push('<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="9.5" fill="#b45309" stroke="#fff" stroke-width="1.8"></circle>');
-          svgParts.push('<text x="' + tx.toFixed(1) + '" y="' + (ty + 3.6).toFixed(1) + '" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">' + item.idx + '</text>');
-          svgParts.push('<rect x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" width="' + tagW.toFixed(1) + '" height="' + tagH + '" rx="5" fill="rgba(15,23,42,0.88)" stroke="rgba(251,191,36,0.78)" stroke-width="1"></rect>');
-          svgParts.push('<text x="' + (lx + tagW / 2).toFixed(1) + '" y="' + (ly + 13.2).toFixed(1) + '" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="700">' + esc(shortN) + '</text>');
+          svgParts.push('<line x1="' + bx.toFixed(1) + '" y1="' + by.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y2="' + poleTopY.toFixed(1) + '" stroke="' + (item.isAct ? '#fde047' : '#f59e0b') + '" stroke-width="' + (item.isAct ? '3' : '2') + '"></line>');
+          if (Math.hypot((lx + tagW / 2) - tx, (ly + tagH / 2) - poleTopY) > 28) {
+            svgParts.push('<line x1="' + tx.toFixed(1) + '" y1="' + poleTopY.toFixed(1) + '" x2="' + (lx + tagW / 2).toFixed(1) + '" y2="' + (ly + tagH / 2).toFixed(1) + '" stroke="' + (item.isAct ? '#fde047' : 'rgba(251,191,36,0.72)') + '" stroke-width="' + (item.isAct ? '1.6' : '1.2') + '" stroke-dasharray="2 2"></line>');
+          }
+          if (item.isAct) {
+            svgParts.push('<circle cx="' + tx.toFixed(1) + '" cy="' + poleTopY.toFixed(1) + '" r="17.5" fill="rgba(250,204,21,0.34)" stroke="#fde047" stroke-width="1.6" class="ga-radar-ring"></circle>');
+          }
+          svgParts.push('<circle cx="' + tx.toFixed(1) + '" cy="' + poleTopY.toFixed(1) + '" r="' + (item.isAct ? '11.5' : '9.5') + '" fill="' + esc(dotFill) + '" stroke="#fff" stroke-width="' + (item.isAct ? '2.4' : '1.8') + '"></circle>');
+          svgParts.push('<text x="' + tx.toFixed(1) + '" y="' + (poleTopY + 3.8).toFixed(1) + '" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">' + item.idx + '</text>');
+          svgParts.push('<rect x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" width="' + tagW.toFixed(1) + '" height="' + tagH + '" rx="5" fill="' + tagBg + '" stroke="' + tagStroke + '" stroke-width="' + (item.isAct ? '1.8' : '1') + '"></rect>');
+          svgParts.push('<text x="' + (lx + tagW / 2).toFixed(1) + '" y="' + (ly + 13.2).toFixed(1) + '" text-anchor="middle" fill="' + (item.isAct ? '#fef08a' : '#fef3c7') + '" font-size="10.5" font-weight="700">' + esc(shortN) + '</text>');
           svgParts.push('</g>');
         });
 
@@ -900,7 +959,7 @@
       }
     }
 
-    stageEl._lastRenderState = { region: region, scene: scene, markers: markers, mvp: mvp, tf: tf, demObj: demObj };
+    stageEl._lastRenderState = { region: region, scene: scene, markers: markers, opts: opts, mvp: mvp, tf: tf, demObj: demObj };
   }
 
   /* ---------- 儲存目前 3D 立體地形圖為 PNG ---------- */
@@ -1098,6 +1157,10 @@
       return false;
     }
 
+    var activeMkIdx = typeof state.sceneMarkerIdx === 'number' ? state.sceneMarkerIdx : -1;
+    var normalPinsSvg = '';
+    var activePinSvg = '';
+
     (scene.markers || []).forEach(function (mk, idx) {
       if (!inBox(mk.lat, mk.lon)) return;
       var x = Math.max(20, Math.min(W - 20, projX(mk.lon)));
@@ -1107,13 +1170,16 @@
       var shortName = mk.n.split(/\s*\(/)[0];
       var elevTxt = fmtElev(mk.elevM);
       var fullLabel = shortName + (elevTxt ? ' ' + elevTxt : '');
-      var bw = Math.min(310, fullLabel.length * 16 + 20);
+      var estW = 20;
+      for (var ci = 0; ci < fullLabel.length; ci++) estW += fullLabel.charCodeAt(ci) > 255 ? 13.5 : 7.5;
+      var bw = Math.min(310, Math.round(estW));
       var bh = 27;
 
       var candidates = [
-        { dx: 16, dy: -14 }, { dx: -16 - bw, dy: -14 },
-        { dx: -bw / 2, dy: -40 }, { dx: -bw / 2, dy: 18 },
-        { dx: 18, dy: 14 }, { dx: -18 - bw, dy: 14 }
+        { dx: 18, dy: -14 }, { dx: -18 - bw, dy: -14 },
+        { dx: -bw / 2, dy: -44 }, { dx: -bw / 2, dy: 20 },
+        { dx: 20, dy: 16 }, { dx: -20 - bw, dy: 16 },
+        { dx: -bw / 2, dy: -74 }, { dx: -bw / 2, dy: 50 }
       ];
       var chosen = candidates[0];
       for (var c = 0; c < candidates.length; c++) {
@@ -1127,17 +1193,29 @@
       }
       var lx = Math.max(6, Math.min(W - bw - 6, x + chosen.dx));
       var ly = Math.max(6, Math.min(H - bh - 6, y + chosen.dy));
+      var isAct = idx === activeMkIdx;
 
-      svg += '<g class="ga-pin-group" data-ga-ref="' + esc(mk.ref) + '" role="button" tabindex="0" aria-label="' + esc(mk.n + ' ' + mk.ref) + '">';
-      svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="18" class="ga-pin-pulse"></circle>';
-      svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="12.5" class="ga-pin-dot" filter="url(#gaPinShadow)"></circle>';
-      svg += '<text x="' + x.toFixed(1) + '" y="' + (y + 4.5).toFixed(1) + '" class="ga-pin-num">' + (idx + 1) + '</text>';
-      svg += '<rect x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="6" class="ga-pin-tag-bg" filter="url(#gaPinShadow)"></rect>';
-      svg += '<text x="' + (lx + 10).toFixed(1) + '" y="' + (ly + 18.5).toFixed(1) + '" class="ga-pin-tag-text">' + esc(fullLabel) + '</text>';
-      svg += '</g>';
+      var g = '<g class="ga-pin-group' + (isAct ? ' active' : '') + '" data-ga-scenemk="' + idx + '" data-ga-ref="' + esc(mk.ref) + '" role="button" tabindex="0" aria-label="' + esc(mk.n + ' ' + mk.ref) + '">';
+      if (isAct) {
+        g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="30" class="ga-pin-radar ga-radar-ring"></circle>';
+        g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="21" class="ga-pin-pulse active"></circle>';
+      } else {
+        g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="18" class="ga-pin-pulse"></circle>';
+      }
+      if (Math.hypot((lx + bw * 0.5) - x, (ly + bh * 0.5) - y) > 36) {
+        g += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (lx + bw * 0.5).toFixed(1) + '" y2="' + (ly + bh * 0.5).toFixed(1) + '" stroke="' + (isAct ? '#fde047' : 'rgba(255,255,255,0.72)') + '" stroke-width="' + (isAct ? '2' : '1.3') + '" stroke-dasharray="3 2"></line>';
+      }
+      g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isAct ? '14.5' : '12.5') + '" class="ga-pin-dot' + (isAct ? ' active' : '') + '" filter="url(#gaPinShadow)"></circle>';
+      g += '<text x="' + x.toFixed(1) + '" y="' + (y + 4.5).toFixed(1) + '" class="ga-pin-num">' + (idx + 1) + '</text>';
+      g += '<rect x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="6" class="ga-pin-tag-bg' + (isAct ? ' active' : '') + '" filter="url(#gaPinShadow)"></rect>';
+      g += '<text x="' + (lx + bw * 0.5).toFixed(1) + '" y="' + (ly + 18.5).toFixed(1) + '" text-anchor="middle" class="ga-pin-tag-text' + (isAct ? ' active' : '') + '">' + esc(fullLabel) + '</text>';
+      g += '</g>';
+
+      if (isAct) activePinSvg += g;
+      else normalPinsSvg += g;
     });
 
-    svg += '</svg>';
+    svg += normalPinsSvg + activePinSvg + '</svg>';
     return svg;
   }
 
@@ -1215,6 +1293,332 @@
     '</div>';
   }
 
+  /* ---------- 六大聖經足跡軌跡：WGS84 精準聚焦＋方向箭頭＋防重疊標記 SVG ---------- */
+  function buildTrajectorySvg(traj, leg, region, imgPath) {
+    if (!traj || !leg || !region || !region.bbox) return '';
+    var minLat = region.bbox[0], minLon = region.bbox[1], maxLat = region.bbox[2], maxLon = region.bbox[3];
+    var rawW = region.imgW || 1080, rawH = region.imgH || 810;
+    var stops = leg.stops || [];
+    if (!stops.length) return '';
+
+    var uMin = 1, uMax = 0, vMin = 1, vMax = 0;
+    stops.forEach(function (st) {
+      var u = (st.lon - minLon) / (maxLon - minLon);
+      var v = (maxLat - st.lat) / (maxLat - minLat);
+      if (u < uMin) uMin = u;
+      if (u > uMax) uMax = u;
+      if (v < vMin) vMin = v;
+      if (v > vMax) vMax = v;
+    });
+
+    var W = 1000;
+    var H = Math.round(W * (rawH / rawW));
+    var cropX = 0, cropY = 0, cropW = rawW, cropH = rawH;
+    var spanFrac = Math.max(uMax - uMin, vMax - vMin);
+    var useFocus = !!(state.trajZoomFocus && spanFrac < 0.62);
+
+    if (useFocus) {
+      var pxW = Math.max(18, (uMax - uMin) * rawW);
+      var pxH = Math.max(18, (vMax - vMin) * rawH);
+      var pad = Math.max(pxW, pxH) * 0.34 + 46;
+      var maxZoom = (region.id === 'jerusalem_core') ? 3.8 : 3.0;
+      cropW = Math.max(rawW / maxZoom, Math.min(rawW, pxW + pad * 2));
+      cropH = Math.max(rawH / maxZoom, Math.min(rawH, pxH + pad * 2));
+      var targetRatio = Math.max(0.60, Math.min(0.84, cropH / cropW));
+      H = Math.round(W * targetRatio);
+      if (cropW / cropH > W / H) {
+        cropH = cropW * (H / W);
+      } else {
+        cropW = cropH * (W / H);
+      }
+      if (cropW > rawW) { cropW = rawW; cropH = cropW * (H / W); }
+      if (cropH > rawH) { cropH = rawH; cropW = cropH * (W / H); }
+      var cx = ((uMin + uMax) * 0.5) * rawW;
+      var cy = ((vMin + vMax) * 0.5) * rawH;
+      cropX = Math.max(0, Math.min(rawW - cropW, cx - cropW * 0.5));
+      cropY = Math.max(0, Math.min(rawH - cropH, cy - cropH * 0.5));
+    }
+
+    var scale = W / cropW;
+    function projX(lon) { return (((lon - minLon) / (maxLon - minLon)) * rawW - cropX) * scale; }
+    function projY(lat) { return (((maxLat - lat) / (maxLat - minLat)) * rawH - cropY) * scale; }
+
+    var routeCol = leg.color || '#f59e0b';
+    var svg = '<svg class="ga-traj-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(traj.title + ' - ' + leg.label) + '">';
+    svg += '<defs>' +
+      '<filter id="gaTrShadow" x="-30%" y="-30%" width="160%" height="160%">' +
+        '<feDropShadow dx="0" dy="2" stdDeviation="2.6" flood-color="#000" flood-opacity="0.68"/>' +
+      '</filter>' +
+      '<clipPath id="gaTrClip"><rect x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath>' +
+    '</defs>';
+
+    svg += '<g clip-path="url(#gaTrClip)">';
+    svg += '<image href="' + esc(verUrl(imgPath)) + '" x="' + (-cropX * scale).toFixed(1) + '" y="' + (-cropY * scale).toFixed(1) +
+      '" width="' + (rawW * scale).toFixed(1) + '" height="' + (rawH * scale).toFixed(1) + '" preserveAspectRatio="none" class="ga-traj-base-img"/>';
+
+    // 路線外框、主線與中點方向箭頭
+    var rawPts = stops.map(function (st) { return { x: projX(st.lon), y: projY(st.lat) }; });
+    if (rawPts.length > 1) {
+      var polyStr = rawPts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+      svg += '<polyline points="' + polyStr + '" class="ga-traj-casing"></polyline>';
+      svg += '<polyline points="' + polyStr + '" class="ga-traj-line" style="stroke:' + esc(routeCol) + '"></polyline>';
+      for (var s = 0; s < rawPts.length - 1; s++) {
+        var pA = rawPts[s], pB = rawPts[s + 1];
+        var dx = pB.x - pA.x, dy = pB.y - pA.y;
+        var segLen = Math.hypot(dx, dy);
+        if (segLen < 32) continue;
+        var mx = (pA.x + pB.x) * 0.5, my = (pA.y + pB.y) * 0.5;
+        var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        svg += '<polygon points="-6,-4.5 7,0 -6,4.5" fill="' + esc(routeCol) + '" stroke="#fff" stroke-width="1.4" transform="translate(' +
+          mx.toFixed(1) + ',' + my.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"></polygon>';
+      }
+    }
+
+    // 計算不重疊的站點圓釘座標（若兩站同點或過近則微幅拉開並連細線至原點）
+    var pinPos = [];
+    stops.forEach(function (st, idx) {
+      var tx = Math.max(18, Math.min(W - 18, rawPts[idx].x));
+      var ty = Math.max(18, Math.min(H - 18, rawPts[idx].y));
+      var px = tx, py = ty;
+      var nudged = false;
+      for (var tries = 0; tries < 12; tries++) {
+        var clash = false;
+        for (var j = 0; j < pinPos.length; j++) {
+          if (Math.hypot(px - pinPos[j].px, py - pinPos[j].py) < 25) { clash = true; break; }
+        }
+        if (!clash) break;
+        var a = (tries * 52 + 25) * Math.PI / 180;
+        var r = 24 + Math.floor(tries / 6) * 16;
+        px = Math.max(18, Math.min(W - 18, tx + Math.cos(a) * r));
+        py = Math.max(18, Math.min(H - 18, ty + Math.sin(a) * r));
+        nudged = true;
+      }
+      pinPos.push({ st: st, idx: idx, tx: tx, ty: ty, px: px, py: py, nudged: nudged });
+    });
+
+    // 預佔所有圓釘空間
+    var placed = pinPos.map(function (p) { return { x: p.px - 15, y: p.py - 15, w: 30, h: 30 }; });
+    function collides(box) {
+      for (var i = 0; i < placed.length; i++) {
+        var b = placed[i];
+        if (box.x < b.x + b.w + 3 && box.x + box.w + 3 > b.x && box.y < b.y + b.h + 2 && box.y + box.h + 2 > b.y) return true;
+      }
+      return false;
+    }
+
+    // 優先替目前聚焦站點安排最乾淨標籤位，其餘依序放置
+    var activeIdx = Math.max(0, Math.min(stops.length - 1, state.trajStopIdx || 0));
+    var orderIdxs = [activeIdx];
+    for (var k = 0; k < pinPos.length; k++) { if (k !== activeIdx) orderIdxs.push(k); }
+
+    var labelGeom = {};
+    var compass = [
+      [1, 0], [-1, 0], [0, -1], [0, 1],
+      [0.85, -0.85], [-0.85, -0.85], [0.85, 0.85], [-0.85, 0.85]
+    ];
+    var rings = [0, 26, 54, 86, 122, 160];
+
+    orderIdxs.forEach(function (idx) {
+      var item = pinPos[idx];
+      var shortN = item.st.n.split(/\s*[（(]/)[0] + (item.st.tentative ? '?' : '');
+      var lbl = item.st.seq + '. ' + shortN;
+      var estW = 16;
+      for (var ci = 0; ci < lbl.length; ci++) estW += lbl.charCodeAt(ci) > 255 ? 12.6 : 7.0;
+      var bw = Math.round(estW), bh = 23;
+      var picked = null;
+      for (var ri = 0; ri < rings.length && !picked; ri++) {
+        var d = rings[ri];
+        for (var ai = 0; ai < compass.length && !picked; ai++) {
+          var dx = compass[ai][0], dy = compass[ai][1];
+          var bx, by;
+          if (dx > 0.2) bx = item.px + 16 + d * dx;
+          else if (dx < -0.2) bx = item.px - 16 - bw + d * dx;
+          else bx = item.px - bw * 0.5;
+          if (dy < -0.2) by = item.py - 16 - bh + d * dy;
+          else if (dy > 0.2) by = item.py + 16 + d * dy;
+          else by = item.py - bh * 0.5;
+          var box = { x: bx, y: by, w: bw, h: bh };
+          if (bx >= 6 && bx + bw <= W - 6 && by >= 6 && by + bh <= H - 6 && !collides(box)) {
+            picked = { x: bx, y: by, w: bw, h: bh, lbl: lbl, dist: Math.hypot((bx + bw * 0.5) - item.px, (by + bh * 0.5) - item.py) };
+            placed.push(box);
+          }
+        }
+      }
+      if (!picked) {
+        var fx = Math.max(6, Math.min(W - bw - 6, item.px + 16));
+        var fy = Math.max(6, Math.min(H - bh - 6, item.py - bh * 0.5));
+        picked = { x: fx, y: fy, w: bw, h: bh, lbl: lbl, dist: Math.hypot((fx + bw * 0.5) - item.px, (fy + bh * 0.5) - item.py) };
+      }
+      labelGeom[idx] = picked;
+    });
+
+    // 先繪製所有引線，再繪製非聚焦點，最後繪製聚焦點（確保最清晰置頂）
+    var leadersSvg = '';
+    var pinsSvg = '';
+    var activePinSvg = '';
+
+    pinPos.forEach(function (item) {
+      var lg = labelGeom[item.idx];
+      var isAct = item.idx === activeIdx;
+      if (item.nudged) {
+        leadersSvg += '<circle cx="' + item.tx.toFixed(1) + '" cy="' + item.ty.toFixed(1) + '" r="3.2" fill="#fff" stroke="#0f172a" stroke-width="1.2"></circle>';
+        leadersSvg += '<line x1="' + item.tx.toFixed(1) + '" y1="' + item.ty.toFixed(1) + '" x2="' + item.px.toFixed(1) + '" y2="' + item.py.toFixed(1) + '" stroke="#fde047" stroke-width="1.4"></line>';
+      }
+      if (lg && lg.dist > 34) {
+        var lxC = lg.x + lg.w * 0.5, lyC = lg.y + lg.h * 0.5;
+        leadersSvg += '<line x1="' + item.px.toFixed(1) + '" y1="' + item.py.toFixed(1) + '" x2="' + lxC.toFixed(1) + '" y2="' + lyC.toFixed(1) +
+          '" stroke="' + (isAct ? '#fde047' : 'rgba(255,255,255,0.82)') + '" stroke-width="' + (isAct ? '1.8' : '1.2') + '" stroke-dasharray="3 2"></line>';
+      }
+
+      var dotCol = isAct ? '#dc2626' : routeCol;
+      var gStr = '<g class="ga-pin-group ga-traj-pin' + (isAct ? ' active' : '') + '" data-ga-trajstop="' + item.idx + '" role="button" tabindex="0" aria-label="' + esc('第 ' + item.st.seq + ' 站 ' + item.st.n + ' ' + item.st.ref) + '">';
+      if (isAct) {
+        gStr += '<circle cx="' + item.px.toFixed(1) + '" cy="' + item.py.toFixed(1) + '" r="28" fill="rgba(239,68,68,0.22)" stroke="#fde047" stroke-width="2" class="ga-radar-ring"></circle>';
+        gStr += '<circle cx="' + item.px.toFixed(1) + '" cy="' + item.py.toFixed(1) + '" r="19" fill="rgba(250,204,21,0.38)" stroke="#fde047" stroke-width="1.6"></circle>';
+      }
+      gStr += '<circle cx="' + item.px.toFixed(1) + '" cy="' + item.py.toFixed(1) + '" r="' + (isAct ? '13.5' : '11.5') + '" fill="' + esc(dotCol) + '" stroke="#ffffff" stroke-width="' + (isAct ? '2.8' : '2.2') + '" filter="url(#gaTrShadow)"></circle>';
+      gStr += '<text x="' + item.px.toFixed(1) + '" y="' + (item.py + 4.3).toFixed(1) + '" class="ga-pin-num">' + item.st.seq + '</text>';
+      if (lg) {
+        gStr += '<rect x="' + lg.x.toFixed(1) + '" y="' + lg.y.toFixed(1) + '" width="' + lg.w + '" height="' + lg.h + '" rx="5.5" fill="' +
+          (isAct ? 'rgba(127,29,29,0.95)' : 'rgba(15,23,42,0.88)') + '" stroke="' + (isAct ? '#fde047' : 'rgba(255,255,255,0.62)') +
+          '" stroke-width="' + (isAct ? '1.8' : '1.1') + '" filter="url(#gaTrShadow)"></rect>';
+        gStr += '<text x="' + (lg.x + lg.w * 0.5).toFixed(1) + '" y="' + (lg.y + 15.8).toFixed(1) + '" text-anchor="middle" fill="' +
+          (isAct ? '#fef08a' : '#f8fafc') + '" font-size="11.8" font-weight="700" font-family="sans-serif">' + esc(lg.lbl) + '</text>';
+      }
+      gStr += '</g>';
+      if (isAct) activePinSvg += gStr;
+      else pinsSvg += gStr;
+    });
+
+    svg += leadersSvg + pinsSvg + activePinSvg + '</g></svg>';
+    return svg;
+  }
+
+  /* ---------- 主視圖 0：六大聖經足跡與移動軌跡（出埃及・入迦南・以利亞・尼希米・耶穌・保羅） ---------- */
+  function renderTrajectoriesTabHtml(atlas, dem) {
+    var trajs = atlas.trajectories || [];
+    if (!trajs.length) return '<p class="placeholder">聖經足跡軌跡資料載入中…</p>';
+
+    var activeTraj = findTrajectory(state.trajId) || trajs[0];
+    state.trajId = activeTraj.id;
+    var legs = activeTraj.legs || [];
+    if (state.trajLegIdx < 0 || state.trajLegIdx >= legs.length) state.trajLegIdx = 0;
+    var activeLeg = legs[state.trajLegIdx] || legs[0];
+    var stops = (activeLeg && activeLeg.stops) || [];
+    if (state.trajStopIdx < 0 || state.trajStopIdx >= stops.length) state.trajStopIdx = 0;
+    var activeStop = stops[state.trajStopIdx] || stops[0];
+    var region = (dem && dem.regions && activeLeg && dem.regions[activeLeg.regionId]) || null;
+
+    var trajCards = trajs.map(function (t) {
+      var on = t.id === activeTraj.id;
+      return '<button type="button" class="ga-traj-card' + (on ? ' active' : '') + '" data-ga-traj="' + esc(t.id) + '" aria-pressed="' + on + '">' +
+        '<span class="ga-traj-icon">' + esc(t.icon) + '</span>' +
+        '<span class="ga-traj-card-body">' +
+          '<strong>' + esc(t.shortTitle) + '</strong>' +
+          '<small>' + t.legs.length + ' 階段 · ' + t.totalStops + ' 處經文地點</small>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+
+    var legPills = legs.map(function (lg, idx) {
+      var on = idx === state.trajLegIdx;
+      return '<button type="button" class="ga-leg-pill' + (on ? ' active' : '') + '" data-ga-trajleg="' + idx + '" aria-pressed="' + on + '">' +
+        '<span class="ga-leg-dot" style="background:' + esc(lg.color) + '"></span>' +
+        '<span>' + esc(lg.label) + '</span>' +
+        '<span class="ga-leg-cnt">' + lg.stopCount + ' 站</span>' +
+      '</button>';
+    }).join('');
+
+    var stageHtml = '';
+    if (state.trajLayerMode === '3d' && region) {
+      stageHtml = build3DStageHtml(region, activeTraj.shortTitle + ' · ' + activeLeg.label) +
+        '<div class="ga-map-caption"><span>🧊 <strong>3D 地形軌跡模式</strong> · 共標示 ' + stops.length + ' 處經文地點（點擊旗標切換站點）</span><span>' + esc(region.nameZh.split('（')[0]) + '</span></div>';
+    } else if (region) {
+      var imgPath = state.trajLayerMode === 'sat' ? region.satMapPath : region.topoMapPath;
+      var modeTitle = state.trajLayerMode === 'sat' ? '🛰️ NASA 無雲真實衛星軌跡圖' : '🏔️ SRTM 等高暈渲地形軌跡圖';
+      stageHtml = '<div class="ga-map-canvas-wrap ga-traj-map-wrap">' +
+        buildTrajectorySvg(activeTraj, activeLeg, region, imgPath) +
+      '</div>' +
+      '<div class="ga-map-caption"><span>' + modeTitle + ' · <strong>' + stops.length + ' / ' + stops.length + ' 處地點完整標示</strong>（含方向箭頭與防重疊標籤，點編號釘檢視經文）</span><span>' + esc(region.nameZh.split('（')[0]) + ' · 約 ' + activeLeg.approxKm + ' km</span></div>';
+    }
+
+    var spotlightHtml = activeStop ? (
+      '<div class="ga-traj-spotlight">' +
+        '<div class="ga-spot-head">' +
+          '<div class="ga-spot-title-wrap">' +
+            '<span class="ga-spot-seq" style="background:' + esc(activeLeg.color) + '">第 ' + activeStop.seq + ' / ' + stops.length + ' 站</span>' +
+            '<h4 class="ga-spot-name">' + esc(activeStop.n) + (activeStop.tentative ? ' <small class="ga-tentative-tag">傳統考證位置</small>' : '') + '</h4>' +
+            '<span class="ga-elev-pill">⛰️ 海拔 ' + esc(fmtElev(activeStop.elevM)) + '</span>' +
+            '<span class="ga-coord-chip">' + activeStop.lat.toFixed(3) + '°N, ' + activeStop.lon.toFixed(3) + '°E</span>' +
+          '</div>' +
+          '<div class="ga-spot-nav">' +
+            '<button type="button" class="kb-pill-btn" data-ga-trajstep="-1"' + (state.trajStopIdx <= 0 ? ' disabled' : '') + '>◀ 上一站</button>' +
+            '<button type="button" class="kb-pill-btn" data-ga-trajstep="1"' + (state.trajStopIdx >= stops.length - 1 ? ' disabled' : '') + '>下一站 ▶</button>' +
+            '<button type="button" class="kb-pill-btn ga-spot-read-btn ref-scripture-jump" data-ref="' + esc(activeStop.ref) + '">📖 閱讀 ' + esc(activeStop.ref) + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="ga-spot-event">' + esc(activeStop.event) + '</p>' +
+        '<blockquote class="ga-spot-quote">「' + esc(activeStop.verseQuote) + '」<cite class="ref-scripture-jump" data-ref="' + esc(activeStop.ref) + '">—— ' + esc(activeStop.ref) + '（和合本）</cite></blockquote>' +
+      '</div>'
+    ) : '';
+
+    var stopListHtml = stops.map(function (st, idx) {
+      var on = idx === state.trajStopIdx;
+      return '<div class="ga-mk-item ga-traj-stop-item' + (on ? ' active' : '') + '" data-ga-trajstop="' + idx + '" role="button" tabindex="0" title="點選即可在地圖與 3D 模型上標示此站點">' +
+        '<span class="ga-mk-badge" style="background:' + esc(on ? '#dc2626' : activeLeg.color) + '">' + st.seq + '</span>' +
+        '<div class="ga-mk-body">' +
+          '<div class="ga-mk-top">' +
+            '<strong>' + esc(st.n) + (st.tentative ? ' ?' : '') + '</strong>' +
+            '<span class="ga-elev-pill">' + esc(fmtElev(st.elevM)) + '</span>' +
+          '</div>' +
+          '<div class="ga-mk-role">' + esc(st.event.slice(0, 44)) + (st.event.length > 44 ? '…' : '') + '</div>' +
+          '<div class="ga-mk-actions">' +
+            '<span class="ga-mk-pin-status">' + (on ? '📍 地圖／3D 標示中' : '📌 點選標示位置') + '</span>' +
+            '<span class="ref-scripture-jump" data-ref="' + esc(st.ref) + '">📖 ' + esc(st.ref) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    return '<div class="ga-traj-selector" role="tablist" aria-label="選擇六大聖經足跡軌跡">' + trajCards + '</div>' +
+      '<article class="ga-scene-showcase ga-traj-showcase" id="gaTrajShowcase">' +
+        '<header class="ga-scene-header">' +
+          '<div class="ga-scene-title-wrap">' +
+            '<span class="ga-scene-order-badge">' + esc(activeTraj.icon) + ' ' + esc(activeTraj.period) + ' · 共 ' + activeTraj.totalStops + ' 站 · 約 ' + activeTraj.approxKm + ' km</span>' +
+            '<h3 class="ga-scene-title">' + esc(activeTraj.title) + '</h3>' +
+            '<p class="ga-scene-subtitle">' + esc(activeTraj.subtitle) + '</p>' +
+          '</div>' +
+        '</header>' +
+        '<p class="ga-traj-summary">' + esc(activeTraj.summary) + '</p>' +
+        (activeTraj.caveat ? '<p class="ga-traj-caveat">ℹ️ ' + esc(activeTraj.caveat) + '</p>' : '') +
+
+        '<div class="ga-leg-bar" role="tablist" aria-label="選擇路線階段">' + legPills + '</div>' +
+        '<div class="ga-leg-desc-banner" style="border-left-color:' + esc(activeLeg.color) + '">' +
+          '<strong>' + esc(activeLeg.label) + '（' + esc(activeLeg.scriptureRange) + '）</strong>' +
+          '<span>' + esc(activeLeg.summary) + '</span>' +
+        '</div>' +
+
+        '<div class="ga-layer-switcher" role="tablist" aria-label="切換軌跡地圖圖層">' +
+          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'topo' ? ' active' : '') + '" data-ga-trajlayer="topo">🏔️ 等高暈渲地形軌跡</button>' +
+          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === '3d' ? ' active' : '') + '" data-ga-trajlayer="3d">🧊 3D 立體地形軌跡</button>' +
+          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'sat' ? ' active' : '') + '" data-ga-trajlayer="sat">🛰️ 真實無雲衛星軌跡</button>' +
+          (state.trajLayerMode !== '3d'
+            ? '<button type="button" class="ga-layer-btn ga-focus-toggle' + (state.trajZoomFocus ? ' active' : '') + '" data-ga-trajfocus="1">' +
+                (state.trajZoomFocus ? '🔍 聚焦本段路線（點擊看全區）' : '🗺️ 完整區域全景（點擊放大聚焦）') +
+              '</button>'
+            : '') +
+        '</div>' +
+
+        '<div class="ga-stage-grid">' +
+          '<div class="ga-stage-main">' + stageHtml + spotlightHtml + '</div>' +
+          '<aside class="ga-stage-side ga-traj-side">' +
+            '<div class="ga-side-head">📍 本段經文地點（點選即於地圖／3D 標示，共 ' + stops.length + ' 站）</div>' +
+            '<div class="ga-mk-list ga-traj-mk-list">' + stopListHtml + '</div>' +
+          '</aside>' +
+        '</div>' +
+      '</article>';
+  }
+
   /* ---------- 主視圖 1：創世至啟示 36 大場景圖集 ---------- */
   function renderScenesTabHtml(atlas, dem) {
     var q = (state.searchQuery || '').trim().toLowerCase();
@@ -1287,12 +1691,21 @@
       '<div class="ga-map-caption"><span>📜 <strong>' + esc(archival.titleZh) + '</strong></span><span>' + esc(archival.source) + ' · ' + esc(archival.license) + '</span></div>';
     }
 
+    var activeMkIdx = (typeof state.sceneMarkerIdx === 'number' && state.sceneMarkerIdx >= 0 && state.sceneMarkerIdx < (activeScene.markers || []).length)
+      ? state.sceneMarkerIdx : 0;
+    state.sceneMarkerIdx = activeMkIdx;
+
     var markersHtml = (activeScene.markers || []).map(function (mk, idx) {
-      return '<div class="ga-mk-item">' +
-        '<span class="ga-mk-badge">' + (idx + 1) + '</span>' +
+      var on = idx === activeMkIdx;
+      return '<div class="ga-mk-item ga-scene-mk-item' + (on ? ' active' : '') + '" data-ga-scenemk="' + idx + '" role="button" tabindex="0" title="點選即可在地圖與 3D 模型上標示此地點">' +
+        '<span class="ga-mk-badge' + (on ? ' active' : '') + '">' + (idx + 1) + '</span>' +
         '<div class="ga-mk-body">' +
           '<div class="ga-mk-top"><strong>' + esc(mk.n) + '</strong><span class="ga-elev-pill">' + esc(fmtElev(mk.elevM)) + '</span></div>' +
-          '<div class="ga-mk-role">' + esc(mk.role) + ' · <span class="ref-scripture-jump" data-ref="' + esc(mk.ref) + '">📖 ' + esc(mk.ref) + '</span></div>' +
+          '<div class="ga-mk-role">' + esc(mk.role) + '</div>' +
+          '<div class="ga-mk-actions">' +
+            '<span class="ga-mk-pin-status">' + (on ? '📍 地圖／3D 標示中' : '📌 點選標示位置') + '</span>' +
+            '<span class="ref-scripture-jump" data-ref="' + esc(mk.ref) + '">📖 ' + esc(mk.ref) + '</span>' +
+          '</div>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -1342,7 +1755,7 @@
       '<div class="ga-stage-grid">' +
         '<div class="ga-stage-main">' + stageHtml + '</div>' +
         '<aside class="ga-stage-side">' +
-          '<div class="ga-side-head">📍 本場景核心座標與海拔地標</div>' +
+          '<div class="ga-side-head">📍 本場景地標清單（點選地名即於地圖／3D 標示）</div>' +
           '<div class="ga-mk-list">' + markersHtml + '</div>' +
           '<div class="ga-coord-meta">中心座標：' + activeScene.coords[0].toFixed(3) + '°N, ' + activeScene.coords[1].toFixed(3) + '°E · 基準海拔 ' + fmtElev(activeScene.elevM) + '</div>' +
         '</aside>' +
@@ -1491,6 +1904,16 @@
     var html = '<div class="wb-card ga-wb-geo-box">' +
       '<div class="wb-card-title">🗺️ ' + (isExactChap ? ('本章（第 ' + chap + ' 章）聖經地理現場') : '本卷核心聖經地理與 3D 地形背景') + '</div>';
 
+    var trajIds = (atlas.bookTrajectoryMap && atlas.bookTrajectoryMap[String(bookNo)]) || [];
+    if (trajIds.length) {
+      var trObj = findTrajectory(trajIds[0]);
+      if (trObj) {
+        html += '<button type="button" class="wb-btn-fullstudy ga-open-traj-btn" data-ga-opentraj="' + esc(trObj.id) + '" style="width:100%;cursor:pointer;margin-bottom:8px;">' +
+          '<span>' + esc(trObj.icon) + ' 開啟「' + esc(trObj.shortTitle) + '」' + trObj.totalStops + ' 站完整移動軌跡圖</span>' +
+        '</button>';
+      }
+    }
+
     ids.slice(0, 2).forEach(function (sid) {
       var sc = findScene(sid);
       if (!sc) return;
@@ -1513,7 +1936,7 @@
   }
 
   /* ---------- 綁定 3D 舞台事件 ---------- */
-  function bind3DStageEvents(container, onJumpScripture) {
+  function bind3DStageEvents(container, onJumpScripture, onReRender) {
     var stageEl = container.querySelector('#ga3DStageBox');
     if (!stageEl) return;
     var canvas = stageEl.querySelector('#ga3DCanvas');
@@ -1523,10 +1946,30 @@
     var region = dem && dem.regions && dem.regions[rid];
     if (!canvas || !region) return;
 
-    var activeScene = (state.subTab === 'scenes') ? findScene(state.sceneId) : null;
+    var activeScene = null;
     var markers = [];
-    if (activeScene) {
-      markers = activeScene.markers || [];
+    var renderOpts = {};
+    if (state.subTab === 'trajectories') {
+      var activeTraj = findTrajectory(state.trajId);
+      var activeLeg = activeTraj && activeTraj.legs && activeTraj.legs[state.trajLegIdx];
+      if (activeLeg && activeLeg.stops) {
+        markers = activeLeg.stops;
+        activeScene = {
+          pathCoords: activeLeg.stops.map(function (st) { return [st.lat, st.lon]; })
+        };
+        renderOpts = {
+          isTrajectory: true,
+          routeColor: activeLeg.color,
+          activeStopIdx: state.trajStopIdx,
+          compactLabels: activeLeg.stops.length >= 6
+        };
+      }
+    } else if (state.subTab === 'scenes') {
+      activeScene = findScene(state.sceneId);
+      markers = (activeScene && activeScene.markers) || [];
+      renderOpts = {
+        activeStopIdx: typeof state.sceneMarkerIdx === 'number' ? state.sceneMarkerIdx : 0
+      };
     } else if (atlas && atlas.scenes) {
       atlas.scenes.forEach(function (s) {
         if (s.regionId === rid && s.markers && s.markers[0]) markers.push(s.markers[0]);
@@ -1535,7 +1978,7 @@
     }
 
     function redraw() {
-      render3DSceneToCanvas(stageEl, region, activeScene, markers);
+      render3DSceneToCanvas(stageEl, region, activeScene, markers, renderOpts);
     }
     redraw();
 
@@ -1614,6 +2057,22 @@
     var pinsOv = stageEl.querySelector('#ga3DPinsOverlay');
     if (pinsOv) {
       pinsOv.addEventListener('click', function (e) {
+        var tStop = e.target.closest ? e.target.closest('[data-ga-trajstop]') : null;
+        if (tStop) {
+          var tIdx = parseInt(tStop.getAttribute('data-ga-trajstop'), 10) || 0;
+          state.trajStopIdx = tIdx;
+          if (markers[tIdx]) focus3DCameraOnMarker(region, markers[tIdx]);
+          if (onReRender) onReRender();
+          return;
+        }
+        var sMk = e.target.closest ? e.target.closest('[data-ga-scenemk]') : null;
+        if (sMk) {
+          var sIdx = parseInt(sMk.getAttribute('data-ga-scenemk'), 10) || 0;
+          state.sceneMarkerIdx = sIdx;
+          if (markers[sIdx]) focus3DCameraOnMarker(region, markers[sIdx]);
+          if (onReRender) onReRender();
+          return;
+        }
         var g = e.target.closest ? e.target.closest('[data-ga-ref]') : null;
         if (g && onJumpScripture) onJumpScripture(g.getAttribute('data-ga-ref'));
       });
@@ -1678,14 +2137,16 @@
     }
 
     var navHtml = '<div class="ga-top-subtabs" role="tablist" aria-label="聖經地理子分頁">' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'trajectories' ? ' active' : '') + '" data-ga-subtab="trajectories">👣 六大聖經足跡與移動軌跡</button>' +
       '<button type="button" class="ga-subtab-btn' + (state.subTab === 'scenes' ? ' active' : '') + '" data-ga-subtab="scenes">🧊 創世至啟示 36 大地理場景</button>' +
       '<button type="button" class="ga-subtab-btn' + (state.subTab === 'dem_lab' ? ' active' : '') + '" data-ga-subtab="dem_lab">🏔️ 3D 地形模型實驗室與古地圖</button>' +
       '<button type="button" class="ga-subtab-btn' + (state.subTab === 'framework' ? ' active' : '') + '" data-ga-subtab="framework">🧭 五縱帶・氣候水文・地形剖面</button>' +
-      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'routes_places' ? ' active' : '') + '" data-ga-subtab="routes_places">🚩 七大動線與百處地名百科</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'routes_places' ? ' active' : '') + '" data-ga-subtab="routes_places">🚩 九大動線示意圖與百處地名百科</button>' +
     '</div>';
 
     var bodyHtml = '';
-    if (state.subTab === 'scenes') bodyHtml = renderScenesTabHtml(atlas, dem);
+    if (state.subTab === 'trajectories') bodyHtml = renderTrajectoriesTabHtml(atlas, dem);
+    else if (state.subTab === 'scenes') bodyHtml = renderScenesTabHtml(atlas, dem);
     else if (state.subTab === 'framework') bodyHtml = renderFrameworkTabHtml(atlas, dem);
     else if (state.subTab === 'dem_lab') bodyHtml = renderDemLabTabHtml(dem);
     else bodyHtml = legacyRoutesAndPlacesHtmlFn ? legacyRoutesAndPlacesHtmlFn() : '';
@@ -1717,15 +2178,122 @@
     container.querySelectorAll('[data-ga-scene]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.sceneId = btn.getAttribute('data-ga-scene');
+        state.sceneMarkerIdx = 0;
         state.panX = 0; state.panY = 0;
         onReRender();
         var show = container.querySelector('#gaSceneShowcase');
         if (show) show.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     });
+    container.querySelectorAll('.ga-scene-mk-item').forEach(function (itemEl) {
+      itemEl.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.ref-scripture-jump')) return;
+        var idx = parseInt(itemEl.getAttribute('data-ga-scenemk'), 10) || 0;
+        state.sceneMarkerIdx = idx;
+        var scObj = findScene(state.sceneId);
+        var regObj = scObj && dem && dem.regions && dem.regions[scObj.regionId];
+        var mkObj = scObj && scObj.markers && scObj.markers[idx];
+
+        // 零閃爍即時更新右側選中態
+        container.querySelectorAll('.ga-scene-mk-item').forEach(function (el2) {
+          var isOn = parseInt(el2.getAttribute('data-ga-scenemk'), 10) === idx;
+          el2.classList.toggle('active', isOn);
+          var bd = el2.querySelector('.ga-mk-badge');
+          if (bd) bd.classList.toggle('active', isOn);
+          var st = el2.querySelector('.ga-mk-pin-status');
+          if (st) st.textContent = isOn ? '📍 地圖／3D 標示中' : '📌 點選標示位置';
+        });
+
+        // 3D 模式：直接平移聚焦鏡頭＋繪製發光雷達標記（零重載零閃爍！）
+        var stg = container.querySelector('#ga3DStageBox');
+        if (state.layerMode === '3d' && stg && regObj && scObj) {
+          if (mkObj) focus3DCameraOnMarker(regObj, mkObj);
+          render3DSceneToCanvas(stg, regObj, scObj, scObj.markers || [], { activeStopIdx: idx });
+          return;
+        }
+        // 2D 等高／衛星模式：即時替換疊層 SVG 高亮該地標
+        var wrap2d = container.querySelector('.ga-map-canvas-wrap');
+        if (wrap2d && regObj && scObj) {
+          var oldSvg = wrap2d.querySelector('.ga-overlay-svg');
+          if (oldSvg) {
+            oldSvg.outerHTML = buildGeoOverlaySvg(scObj, regObj);
+            wrap2d.querySelectorAll('[data-ga-scenemk]').forEach(function (g) {
+              g.addEventListener('click', function () {
+                var gi = parseInt(g.getAttribute('data-ga-scenemk'), 10) || 0;
+                var targetCard = container.querySelector('.ga-scene-mk-item[data-ga-scenemk="' + gi + '"]');
+                if (targetCard) targetCard.click();
+              });
+            });
+            return;
+          }
+        }
+        onReRender();
+      });
+    });
     container.querySelectorAll('[data-ga-layer]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.layerMode = btn.getAttribute('data-ga-layer');
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-traj]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.trajId = btn.getAttribute('data-ga-traj');
+        state.trajLegIdx = 0;
+        state.trajStopIdx = 0;
+        state.panX = 0; state.panY = 0;
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-trajleg]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.trajLegIdx = parseInt(btn.getAttribute('data-ga-trajleg'), 10) || 0;
+        state.trajStopIdx = 0;
+        state.panX = 0; state.panY = 0;
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-trajlayer]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.trajLayerMode = btn.getAttribute('data-ga-trajlayer') || 'topo';
+        if (state.trajLayerMode === '3d') {
+          state.panX = 0; state.panY = 0;
+          var trObj = findTrajectory(state.trajId);
+          var lgObj = trObj && trObj.legs && trObj.legs[state.trajLegIdx];
+          state.zoom = (lgObj && lgObj.regionId === 'jerusalem_core') ? 1.85 : 1.15;
+        }
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-trajfocus]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.trajZoomFocus = !state.trajZoomFocus;
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-trajstep]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var delta = parseInt(btn.getAttribute('data-ga-trajstep'), 10) || 0;
+        var trObj = findTrajectory(state.trajId);
+        var lgObj = trObj && trObj.legs && trObj.legs[state.trajLegIdx];
+        var maxI = (lgObj && lgObj.stops ? lgObj.stops.length : 1) - 1;
+        state.trajStopIdx = Math.max(0, Math.min(maxI, (state.trajStopIdx || 0) + delta));
+        if (state.trajLayerMode === '3d' && lgObj && dem && dem.regions && dem.regions[lgObj.regionId]) {
+          focus3DCameraOnMarker(dem.regions[lgObj.regionId], lgObj.stops[state.trajStopIdx]);
+        }
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-trajstop]').forEach(function (elStop) {
+      elStop.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.ref-scripture-jump')) return;
+        var idx = parseInt(elStop.getAttribute('data-ga-trajstop'), 10) || 0;
+        state.trajStopIdx = idx;
+        var trObj = findTrajectory(state.trajId);
+        var lgObj = trObj && trObj.legs && trObj.legs[state.trajLegIdx];
+        if (state.trajLayerMode === '3d' && lgObj && dem && dem.regions && dem.regions[lgObj.regionId]) {
+          focus3DCameraOnMarker(dem.regions[lgObj.regionId], lgObj.stops[idx]);
+        }
         onReRender();
       });
     });
@@ -1738,7 +2306,7 @@
         var stg = container.querySelector('#ga3DStageBox');
         if (stg && stg._lastRenderState) {
           var s = stg._lastRenderState;
-          render3DSceneToCanvas(stg, s.region, s.scene, s.markers);
+          render3DSceneToCanvas(stg, s.region, s.scene, s.markers, s.opts);
         }
       });
     });
@@ -1751,7 +2319,7 @@
         var stg = container.querySelector('#ga3DStageBox');
         if (stg && stg._lastRenderState) {
           var s = stg._lastRenderState;
-          render3DSceneToCanvas(stg, s.region, s.scene, s.markers);
+          render3DSceneToCanvas(stg, s.region, s.scene, s.markers, s.opts);
         }
       });
     });
@@ -1768,7 +2336,17 @@
         if (dem && dem.regions && dem.regions[rid]) exportRegionObj(dem.regions[rid]);
       });
     });
-    container.querySelectorAll('.ga-map-canvas-wrap [data-ga-ref]').forEach(function (g) {
+    container.querySelectorAll('.ga-map-canvas-wrap [data-ga-scenemk]').forEach(function (g) {
+      g.addEventListener('click', function () {
+        var idx = parseInt(g.getAttribute('data-ga-scenemk'), 10) || 0;
+        var targetCard = container.querySelector('.ga-scene-mk-item[data-ga-scenemk="' + idx + '"]');
+        if (targetCard) {
+          targetCard.click();
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+    container.querySelectorAll('.ga-map-canvas-wrap [data-ga-ref]:not([data-ga-scenemk])').forEach(function (g) {
       g.addEventListener('click', function () {
         var r = g.getAttribute('data-ga-ref');
         if (r && onJumpScripture) onJumpScripture(r);
@@ -1792,7 +2370,14 @@
       });
     }
 
-    bind3DStageEvents(container, onJumpScripture);
+    bind3DStageEvents(container, onJumpScripture, onReRender);
+
+    var actStopItem = container.querySelector('.ga-traj-stop-item.active');
+    var stopListWrap = container.querySelector('.ga-traj-mk-list');
+    if (actStopItem && stopListWrap && stopListWrap.scrollHeight > stopListWrap.clientHeight) {
+      var topOff = actStopItem.offsetTop - stopListWrap.offsetTop - stopListWrap.clientHeight * 0.35;
+      stopListWrap.scrollTop = Math.max(0, topOff);
+    }
 
     var actChip = container.querySelector('.ga-scene-chip.active');
     var strip = container.querySelector('.ga-scene-strip');
@@ -1807,16 +2392,30 @@
       state.eraFilter = 'all';
       state.searchQuery = '';
       state.sceneId = sceneId;
+      state.sceneMarkerIdx = 0;
       state.panX = 0;
       state.panY = 0;
     }
     if (layerMode) state.layerMode = layerMode;
   }
 
+  function selectTrajectory(trajId, legIdx, layerMode) {
+    state.subTab = 'trajectories';
+    if (trajId) {
+      state.trajId = trajId;
+      state.trajLegIdx = typeof legIdx === 'number' ? legIdx : 0;
+      state.trajStopIdx = 0;
+      state.panX = 0;
+      state.panY = 0;
+    }
+    if (layerMode) state.trajLayerMode = layerMode;
+  }
+
   window.BibliaGeographyAtlas = {
     state: state,
     renderPanel: renderPanel,
     renderWorkbenchGeoCardsHtml: renderWorkbenchGeoCardsHtml,
-    selectScene: selectScene
+    selectScene: selectScene,
+    selectTrajectory: selectTrajectory
   };
 })(window);
