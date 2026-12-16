@@ -41,34 +41,70 @@ for (let b = 1; b <= 66; b++) {
   if (!Array.isArray(list) || list.length === 0) err('書卷 #' + b + ' 無任何地理場景對應');
 }
 
-// 2. 檢查所有實體圖檔簽章與大小
+// 2. 檢查所有實體圖檔簽章、解析度 (強制驗證 ≥1080p Full HD 規範) 與 16-bit DEM
 let totalImgBytes = 0;
 let imgCount = 0;
-function checkImg(relPath) {
+function getImageDims(buf, relPath) {
+  if (relPath.endsWith('.png') && buf.slice(0, 4).toString('hex') === '89504e47') {
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  }
+  if (relPath.endsWith('.jpg') && buf.slice(0, 2).toString('hex') === 'ffd8') {
+    let i = 2;
+    while (i < buf.length - 9) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const marker = buf[i + 1];
+      if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+        return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+      }
+      if (marker === 0xd8 || marker === 0xd9 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+        i += 2;
+      } else {
+        i += 2 + buf.readUInt16BE(i + 2);
+      }
+    }
+  }
+  return null;
+}
+
+function checkImg(relPath, minSidePx, exactSidePx) {
   const full = path.join(APP, relPath);
   if (!fs.existsSync(full)) return err('缺少圖檔: ' + relPath);
   const buf = fs.readFileSync(full);
   totalImgBytes += buf.length;
   imgCount++;
-  if (relPath.endsWith('.png') && buf.slice(0, 4).toString('hex') !== '89504e47') {
-    err('無效 PNG 檔頭: ' + relPath);
+  const dims = getImageDims(buf, relPath);
+  if (!dims) return err('無法解析影像尺寸或檔頭損毀: ' + relPath);
+  if (minSidePx && (dims.w < minSidePx || dims.h < minSidePx)) {
+    err(`解析度未達 ${minSidePx}p (${dims.w}x${dims.h}): ${relPath}`);
   }
-  if (relPath.endsWith('.jpg') && buf.slice(0, 2).toString('hex') !== 'ffd8') {
-    err('無效 JPEG 檔頭: ' + relPath);
+  if (exactSidePx && (dims.w !== exactSidePx || dims.h !== exactSidePx)) {
+    err(`16-bit 3D DEM 貼圖尺寸應為 ${exactSidePx}x${exactSidePx}，實際 ${dims.w}x${dims.h}: ${relPath}`);
   }
-  if (buf.length > 1000 * 1024) {
-    warn('圖檔超過 1MB (' + Math.round(buf.length / 1024) + ' KB): ' + relPath);
+  if (buf.length > 1800 * 1024) {
+    warn('圖檔超過 1.8MB (' + Math.round(buf.length / 1024) + ' KB): ' + relPath);
   }
+  return dims;
 }
+
 Object.values(DEM.regions).forEach((r) => {
-  checkImg(r.topoMapPath);
-  checkImg(r.satMapPath);
-  checkImg(r.heightmapPath);
+  const tDim = checkImg(r.topoMapPath, 1080, 0);
+  const sDim = checkImg(r.satMapPath, 1080, 0);
+  const hDim = checkImg(r.heightmapPath, 1080, 0);
+  checkImg(r.dem16Path, 0, r.dem16Size || 512);
+  if (tDim && (tDim.w !== r.imgW || tDim.h !== r.imgH)) {
+    err(`區域 ${r.id} topoMap 實際尺寸 ${tDim.w}x${tDim.h} 與宣告 ${r.imgW}x${r.imgH} 不符`);
+  }
+  if (sDim && (sDim.w !== r.imgW || sDim.h !== r.imgH)) {
+    err(`區域 ${r.id} satMap 實際尺寸 ${sDim.w}x${sDim.h} 與宣告 ${r.imgW}x${r.imgH} 不符`);
+  }
+  if (hDim && (hDim.w !== r.imgW || hDim.h !== r.imgH)) {
+    err(`區域 ${r.id} heightmap 實際尺寸 ${hDim.w}x${hDim.h} 與宣告 ${r.imgW}x${r.imgH} 不符`);
+  }
   if (!Array.isArray(r.elevGrid) || r.elevGrid.length !== r.gridRows || r.elevGrid[0].length !== r.gridCols) {
     err('3D DEM 網格維度不符: ' + r.id);
   }
 });
-DEM.archivalMaps.forEach((a) => checkImg(a.path));
+DEM.archivalMaps.forEach((a) => checkImg(a.path, 0, 0));
 
 // 3. 檢查所有場景與 markers 是否落在 region bbox 之內
 ATLAS.scenes.forEach((sc) => {
