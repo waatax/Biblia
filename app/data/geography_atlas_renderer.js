@@ -8,7 +8,7 @@
 (function (window) {
   'use strict';
 
-  var MAP_ASSET_V = '54';
+  var MAP_ASSET_V = '55';
 
   var state = {
     subTab: 'trajectories',  // 'trajectories' | 'scenes' | 'dem_lab' | 'framework' | 'routes_places'
@@ -24,6 +24,7 @@
     trajLayerMode: 'topo',   // 'topo' | '3d' | 'sat'
     trajZoomFocus: true,
     // 3D 互動相機與渲染狀態
+    dragMode: 'pan',         // 'pan' (左鍵/單指拖曳移動) | 'rotate' (左鍵/單指360°旋轉)
     yaw: -0.56,
     pitch: 0.60,
     zoom: 1.12,
@@ -1067,8 +1068,15 @@
 
   /* ---------- 建立共用的 3D 舞台 HTML ---------- */
   function build3DStageHtml(region, titlePrefix) {
+    var isPan = state.dragMode === 'pan';
     return '<div class="ga-3d-stage" id="ga3DStageBox" data-region="' + esc(region.id) + '">' +
       '<div class="ga-3d-toolbar">' +
+        '<div class="ga-3d-ctl-group">' +
+          '<span class="ga-3d-lbl">拖曳模式：</span>' +
+          '<button type="button" class="ga-mini-btn ga-mode-btn' + (isPan ? ' active' : '') + '" data-ga-dragmode="pan" title="左鍵或單指拖曳自由平移移動 3D 地形">✋ 拖曳移動</button>' +
+          '<button type="button" class="ga-mini-btn ga-mode-btn' + (!isPan ? ' active' : '') + '" data-ga-dragmode="rotate" title="左鍵或單指拖曳 360° 旋轉與俯仰角度">🔄 旋轉視角</button>' +
+          '<button type="button" class="ga-mini-btn" data-ga-recenter="1" title="將 3D 地形移回正中央">⌖ 置中</button>' +
+        '</div>' +
         '<div class="ga-3d-ctl-group">' +
           '<span class="ga-3d-lbl">圖層著色：</span>' +
           [
@@ -1109,10 +1117,31 @@
         '</div>' +
       '</div>' +
       '<div class="ga-3d-viewport">' +
-        '<canvas id="ga3DCanvas" class="ga-3d-canvas" aria-label="' + esc(titlePrefix || region.nameZh) + ' 3D 立體地形圖"></canvas>' +
+        '<canvas id="ga3DCanvas" class="ga-3d-canvas ' + (isPan ? 'mode-pan' : 'mode-rotate') + '" tabindex="0" aria-label="' + esc(titlePrefix || region.nameZh) + ' 3D 立體地形圖（支援拖曳移動、旋轉與縮放）"></canvas>' +
         '<div id="ga3DPinsOverlay" class="ga-3d-pins-overlay"></div>' +
         '<div id="ga3DHudStats" class="ga-3d-hud-stats">正在繪製 3D 地形…</div>' +
-        '<div class="ga-3d-hud-help">🖱️ 拖曳旋轉 · 滾輪／雙指縮放 · Shift+拖曳平移 · 點擊旗標直達經文</div>' +
+        '<div class="ga-3d-navpad" role="group" aria-label="3D 地形移動與旋轉控制盤">' +
+          '<div class="ga-3d-dpad">' +
+            '<span class="ga-dpad-blank"></span>' +
+            '<button type="button" class="ga-dpad-btn" data-ga-pan="0,1" title="向上移動地形 (W / ↑)">▲</button>' +
+            '<span class="ga-dpad-blank"></span>' +
+            '<button type="button" class="ga-dpad-btn" data-ga-pan="1,0" title="向左移動地形 (A / ←)">◀</button>' +
+            '<button type="button" class="ga-dpad-btn ga-dpad-center" data-ga-recenter="1" title="地形置中 (R)">⌖</button>' +
+            '<button type="button" class="ga-dpad-btn" data-ga-pan="-1,0" title="向右移動地形 (D / →)">▶</button>' +
+            '<span class="ga-dpad-blank"></span>' +
+            '<button type="button" class="ga-dpad-btn" data-ga-pan="0,-1" title="向下移動地形 (S / ↓)">▼</button>' +
+            '<span class="ga-dpad-blank"></span>' +
+          '</div>' +
+          '<div class="ga-3d-rot-row">' +
+            '<button type="button" class="ga-dpad-btn" data-ga-rot="-0.28" title="左轉視角 (Q)">↺</button>' +
+            '<button type="button" class="ga-dpad-btn" data-ga-rot="0.28" title="右轉視角 (E)">↻</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="ga3DHudHelp" class="ga-3d-hud-help">' +
+          (isPan
+            ? '✋ 左鍵／單指拖曳移動地形 · 右鍵／Shift+拖曳 360°旋轉 · 滾輪／雙指縮放平移 · 方向鍵微移'
+            : '🔄 左鍵／單指 360°旋轉 · 右鍵／Shift+拖曳／雙指移動地形 · 滾輪縮放 · 方向鍵微移') +
+        '</div>' +
       '</div>' +
     '</div>';
   }
@@ -1984,23 +2013,64 @@
 
     var pointers = {};
     var prevPinchDist = 0;
+    var prevPinchMid = null;
+    var panClamp = 1.55;
 
-    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    canvas.addEventListener('pointerdown', function (e) {
-      pointers[e.pointerId] = { x: e.clientX, y: e.clientY, button: e.button, shift: e.shiftKey };
+    function applyScreenPan(dx, dy) {
+      var panScale = 0.0032 / Math.max(0.45, state.zoom);
+      var yBoost = 1.0 / Math.max(0.38, Math.sin(state.pitch));
+      var cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+      // 精準相機投影平面映射：向右拖(dx>0)地圖右移、向下拖(dy>0)地圖下移，360°皆直覺跟手
+      state.panX += (-dx * cosY - dy * sinY * yBoost) * panScale;
+      state.panY += (dx * sinY - dy * cosY * yBoost) * panScale;
+      state.panX = Math.max(-panClamp, Math.min(panClamp, state.panX));
+      state.panY = Math.max(-panClamp, Math.min(panClamp, state.panY));
+    }
+
+    function syncDragModeUI() {
+      var isPan = state.dragMode === 'pan';
+      canvas.classList.toggle('mode-pan', isPan);
+      canvas.classList.toggle('mode-rotate', !isPan);
+      stageEl.querySelectorAll('[data-ga-dragmode]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-ga-dragmode') === state.dragMode);
+      });
+      var helpEl = stageEl.querySelector('#ga3DHudHelp');
+      if (helpEl) {
+        helpEl.textContent = isPan
+          ? '✋ 左鍵／單指拖曳移動地形 · 右鍵／Shift+拖曳 360°旋轉 · 滾輪／雙指縮放平移 · 方向鍵微移'
+          : '🔄 左鍵／單指 360°旋轉 · 右鍵／Shift+拖曳／雙指移動地形 · 滾輪縮放 · 方向鍵微移';
+      }
+    }
+
+    var viewport = stageEl.querySelector('.ga-3d-viewport') || canvas;
+    var suppressPinClickUntil = 0;
+
+    viewport.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    viewport.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.ga-3d-navpad')) return;
+      if (e.button === 1) e.preventDefault();
+      pointers[e.pointerId] = {
+        x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY,
+        moved: false, button: e.button, shift: e.shiftKey
+      };
+      canvas.classList.add('dragging');
       var ids = Object.keys(pointers);
       if (ids.length === 2) {
         var p0 = pointers[ids[0]], p1 = pointers[ids[1]];
         prevPinchDist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        prevPinchMid = { x: (p0.x + p1.x) * 0.5, y: (p0.y + p1.y) * 0.5 };
       }
-      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
     });
 
-    canvas.addEventListener('pointermove', function (e) {
+    viewport.addEventListener('pointermove', function (e) {
       if (!pointers[e.pointerId]) return;
       var prev = pointers[e.pointerId];
       var dx = e.clientX - prev.x;
       var dy = e.clientY - prev.y;
+      if (!prev.moved && Math.hypot(e.clientX - prev.startX, e.clientY - prev.startY) >= 5) {
+        prev.moved = true;
+      }
       pointers[e.pointerId].x = e.clientX;
       pointers[e.pointerId].y = e.clientY;
 
@@ -2008,21 +2078,26 @@
       if (ids.length === 2) {
         var p0 = pointers[ids[0]], p1 = pointers[ids[1]];
         var dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        var mid = { x: (p0.x + p1.x) * 0.5, y: (p0.y + p1.y) * 0.5 };
         if (prevPinchDist > 10 && dist > 10) {
-          state.zoom = Math.max(0.55, Math.min(4.5, state.zoom * (dist / prevPinchDist)));
-          redraw();
+          state.zoom = Math.max(0.55, Math.min(4.8, state.zoom * (dist / prevPinchDist)));
+        }
+        if (prevPinchMid) {
+          applyScreenPan(mid.x - prevPinchMid.x, mid.y - prevPinchMid.y);
         }
         prevPinchDist = dist;
+        prevPinchMid = mid;
+        redraw();
         return;
       }
 
-      if (e.shiftKey || prev.button === 2) {
-        var panScale = 0.0028 / Math.max(0.5, state.zoom);
-        var cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
-        state.panX -= (dx * cosY - dy * sinY) * panScale;
-        state.panY -= (-dx * sinY - dy * cosY) * panScale;
-        state.panX = Math.max(-1.2, Math.min(1.2, state.panX));
-        state.panY = Math.max(-1.2, Math.min(1.2, state.panY));
+      if (!prev.moved) return;
+
+      // 主模式決定左鍵/單指動作，右鍵/中鍵/Shift/Alt 則自動切換為另一動作
+      var altAction = (e.shiftKey || e.altKey || prev.button === 2 || prev.button === 1);
+      var shouldPan = (state.dragMode === 'pan') ? !altAction : altAction;
+      if (shouldPan) {
+        applyScreenPan(dx, dy);
       } else {
         state.yaw -= dx * 0.0075;
         state.pitch = Math.max(0.14, Math.min(1.48, state.pitch + dy * 0.0065));
@@ -2031,16 +2106,80 @@
     });
 
     function upPtr(e) {
+      var rec = pointers[e.pointerId];
+      if (rec && rec.moved) suppressPinClickUntil = Date.now() + 260;
       delete pointers[e.pointerId];
+      if (!Object.keys(pointers).length) canvas.classList.remove('dragging');
       prevPinchDist = 0;
+      prevPinchMid = null;
     }
-    canvas.addEventListener('pointerup', upPtr);
-    canvas.addEventListener('pointercancel', upPtr);
+    viewport.addEventListener('pointerup', upPtr);
+    viewport.addEventListener('pointercancel', upPtr);
 
-    canvas.addEventListener('wheel', function (e) {
+    canvas.addEventListener('dblclick', function () {
+      state.panX = 0; state.panY = 0;
+      redraw();
+    });
+
+    canvas.addEventListener('keydown', function (e) {
+      var stepPx = 42;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); applyScreenPan(0, stepPx); redraw(); }
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); applyScreenPan(0, -stepPx); redraw(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); applyScreenPan(stepPx, 0); redraw(); }
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); applyScreenPan(-stepPx, 0); redraw(); }
+      else if (e.key === 'q' || e.key === 'Q') { e.preventDefault(); state.yaw -= 0.18; redraw(); }
+      else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); state.yaw += 0.18; redraw(); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); state.zoom = Math.min(4.8, state.zoom * 1.15); redraw(); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); state.zoom = Math.max(0.55, state.zoom * 0.87); redraw(); }
+      else if (e.key === 'r' || e.key === 'R' || e.key === '0') { e.preventDefault(); state.panX = 0; state.panY = 0; redraw(); }
+    });
+
+    stageEl.querySelectorAll('[data-ga-dragmode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.dragMode = btn.getAttribute('data-ga-dragmode') || 'pan';
+        syncDragModeUI();
+      });
+    });
+
+    stageEl.querySelectorAll('[data-ga-recenter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.panX = 0; state.panY = 0;
+        redraw();
+      });
+    });
+
+    function bindHoldAction(btn, fn) {
+      var holdTimer = null;
+      var stopHold = function () {
+        if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+      };
+      btn.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        fn();
+        stopHold();
+        holdTimer = setInterval(fn, 45);
+      });
+      btn.addEventListener('pointerup', stopHold);
+      btn.addEventListener('pointerleave', stopHold);
+      btn.addEventListener('pointercancel', stopHold);
+    }
+
+    stageEl.querySelectorAll('[data-ga-pan]').forEach(function (btn) {
+      var parts = (btn.getAttribute('data-ga-pan') || '0,0').split(',');
+      var px = (parseFloat(parts[0]) || 0) * 32;
+      var py = (parseFloat(parts[1]) || 0) * 32;
+      bindHoldAction(btn, function () { applyScreenPan(px, py); redraw(); });
+    });
+
+    stageEl.querySelectorAll('[data-ga-rot]').forEach(function (btn) {
+      var delta = (parseFloat(btn.getAttribute('data-ga-rot')) || 0) * 0.5;
+      bindHoldAction(btn, function () { state.yaw += delta; redraw(); });
+    });
+
+    viewport.addEventListener('wheel', function (e) {
       e.preventDefault();
       var factor = e.deltaY < 0 ? 1.13 : 0.885;
-      state.zoom = Math.max(0.55, Math.min(4.5, state.zoom * factor));
+      state.zoom = Math.max(0.55, Math.min(4.8, state.zoom * factor));
       redraw();
     }, { passive: false });
 
@@ -2057,6 +2196,7 @@
     var pinsOv = stageEl.querySelector('#ga3DPinsOverlay');
     if (pinsOv) {
       pinsOv.addEventListener('click', function (e) {
+        if (Date.now() < suppressPinClickUntil) return;
         var tStop = e.target.closest ? e.target.closest('[data-ga-trajstop]') : null;
         if (tStop) {
           var tIdx = parseInt(tStop.getAttribute('data-ga-trajstop'), 10) || 0;

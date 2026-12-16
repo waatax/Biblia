@@ -355,9 +355,9 @@ var BIBLIA = (function () {
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
   var GEO_SCRIPTS = [
-    'data/bible_geography_dem.js?v=54',
-    'data/bible_geography_atlas.js?v=54',
-    'data/geography_atlas_renderer.js?v=54'
+    'data/bible_geography_dem.js?v=55',
+    'data/bible_geography_atlas.js?v=55',
+    'data/geography_atlas_renderer.js?v=55'
   ];
 
   var REF_SCRIPTS = [
@@ -369,10 +369,10 @@ var BIBLIA = (function () {
     'data/book_studies_nt.js',
     'data/book_guide_renderer.js',
     'data/timeline_data.js',
-    'data/bible_chronology.js?v=54',
-    'data/ref_infographics.js?v=54',
+    'data/bible_chronology.js?v=55',
+    'data/ref_infographics.js?v=55',
     'data/reader_tutorial.js',
-    'data/knowledge_base.js?v=54',
+    'data/knowledge_base.js?v=55',
     'data/challenge_data.js',
     'data/hermeneutics_guide.js'
   ].concat(GEO_SCRIPTS);
