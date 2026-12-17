@@ -416,9 +416,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 10px 14px;
+  padding: 8px 13px;
 }
 
 .ul-orient-left {
@@ -427,12 +427,13 @@
   gap: 8px;
   flex-wrap: wrap;
   min-width: 0;
+  flex: 1 1 240px;
 }
 
 .ul-genre-chip {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  padding: 3px 9px;
+  padding: 2.5px 9px;
   border-radius: 999px;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -441,17 +442,17 @@
 }
 
 .ul-book-hook {
-  font-size: 0.86rem;
+  font-size: 0.83rem;
   font-weight: 600;
   color: var(--fg);
   line-height: 1.4;
 }
 
 .ul-mastered-pill {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  color: #16a34a;
-  background: rgba(22, 163, 74, 0.14);
+  color: var(--ok, #16a34a);
+  background: color-mix(in srgb, var(--ok, #16a34a) 14%, transparent);
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -459,7 +460,7 @@
 .ul-orient-tools {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
@@ -469,7 +470,7 @@
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--fg-dim);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -483,7 +484,7 @@
 }
 
 .ul-orient-body {
-  padding: 0 14px 13px;
+  padding: 0 13px 10px;
   border-top: 1px dashed var(--line);
 }
 
@@ -494,35 +495,35 @@
 .ul-orient-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  padding-top: 10px;
+  gap: 10px;
+  padding-top: 8px;
 }
 
 .ul-orient-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
   color: var(--g-color, var(--accent));
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .ul-orient-text {
-  margin: 0 0 6px;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  margin: 0 0 4px;
+  font-size: 0.81rem;
+  line-height: 1.5;
   color: var(--fg);
 }
 
 .ul-orient-pitfall {
   margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
+  font-size: 0.76rem;
+  line-height: 1.4;
   color: var(--fg-dim);
 }
 
 .ul-orient-qs {
   margin: 0;
   padding-left: 18px;
-  font-size: 0.84rem;
+  font-size: 0.81rem;
   line-height: 1.55;
   color: var(--fg);
 }

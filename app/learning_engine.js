@@ -275,7 +275,7 @@
       dailyLoops: {},         // "YYYY-MM-DD": { see: bool, do: bool, feedback: bool }
       streak: 0,
       lastActiveDay: '',
-      orientCollapsed: false
+      orientCollapsed: null   // null = 依螢幕寬度自動決定（手機預設收合，直接見經文）
     };
     try {
       var raw = JSON.parse(localStorage.getItem(LEARN_KEY) || 'null');
@@ -652,8 +652,12 @@
     // 記錄今日「看 (See)」完成
     markDailyStep('see');
 
+    var isCollapsed = (typeof st.orientUserPref === 'boolean')
+      ? st.orientUserPref
+      : ((typeof window !== 'undefined' && window.innerWidth < 900) ? true : !!st.orientCollapsed);
+
     var box = document.createElement('section');
-    box.className = 'ul-orient-card' + (st.orientCollapsed ? ' is-collapsed' : '');
+    box.className = 'ul-orient-card' + (isCollapsed ? ' is-collapsed' : '');
     box.setAttribute('aria-label', '本章讀懂導航');
     box.style.setProperty('--g-color', genre.color);
 
@@ -675,7 +679,7 @@
         '<div class="ul-orient-tools">' +
           '<button type="button" class="ul-mini-btn" data-action="blur-toggle" title="暫時遮蔽經文，回想自己記得多少">🙈 遮蔽回想</button>' +
           '<button type="button" class="ul-mini-btn" data-action="jump-station" title="跳到章末回想與小問答">📝 章末回想</button>' +
-          '<button type="button" class="ul-mini-btn ul-toggle-btn" data-action="collapse" aria-expanded="' + (!st.orientCollapsed) + '">' + (st.orientCollapsed ? '展開讀經提示 ▾' : '收合 ▴') + '</button>' +
+          '<button type="button" class="ul-mini-btn ul-toggle-btn" data-action="collapse" aria-expanded="' + (!isCollapsed) + '">' + (isCollapsed ? '展開讀經提示 ▾' : '收合 ▴') + '</button>' +
         '</div>' +
       '</div>' +
       '<div class="ul-orient-body">' +
@@ -712,6 +716,7 @@
         collapseBtn.setAttribute('aria-expanded', String(!collapsed));
         var cur = loadState();
         cur.orientCollapsed = collapsed;
+        cur.orientUserPref = collapsed;
         saveState(cur);
       });
     }

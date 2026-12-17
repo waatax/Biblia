@@ -355,13 +355,13 @@ var BIBLIA = (function () {
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
   var GEO_SCRIPTS = [
-    'data/bible_geography_dem.js?v=56',
-    'data/bible_geography_atlas.js?v=56',
-    'data/geography_atlas_renderer.js?v=56'
+    'data/bible_geography_dem.js?v=57',
+    'data/bible_geography_atlas.js?v=57',
+    'data/geography_atlas_renderer.js?v=57'
   ];
 
   var WORD_STUDY_SCRIPTS = [
-    'data/word_studies.js?v=56'
+    'data/word_studies.js?v=57'
   ];
 
   var REF_SCRIPTS = [
@@ -373,10 +373,10 @@ var BIBLIA = (function () {
     'data/book_studies_nt.js',
     'data/book_guide_renderer.js',
     'data/timeline_data.js',
-    'data/bible_chronology.js?v=56',
-    'data/ref_infographics.js?v=56',
+    'data/bible_chronology.js?v=57',
+    'data/ref_infographics.js?v=57',
     'data/reader_tutorial.js',
-    'data/knowledge_base.js?v=56',
+    'data/knowledge_base.js?v=57',
     'data/challenge_data.js',
     'data/hermeneutics_guide.js'
   ].concat(WORD_STUDY_SCRIPTS, GEO_SCRIPTS);
@@ -2892,6 +2892,9 @@ var BIBLIA = (function () {
     if (el.refView) el.refView.hidden = true;
     if (el.searchView) el.searchView.hidden = true;
     el.readerView.hidden = false;
+    if (workbenchState.isOpen && window.innerWidth <= 900) {
+      toggleWorkbench(false);
+    }
     measureLayout();
     go(no, chap, cb, options);
   }

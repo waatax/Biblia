@@ -16939,3 +16939,595 @@ button.ig-row:hover { background: color-mix(in srgb, var(--accent) 7%, transpare
     margin-left: 0;
   }
 }
+
+/* ==========================================================================
+ * v57 全站 UI/UX 典藏美感與人因工學旗艦精修系統
+ *   1. 全站毛玻璃頂欄、和風視覺層次、微互動節奏、等寬數字與無障礙焦點環
+ *   2. 閱讀器桌機頂欄零溢位 (1280–1560px)、浮動翻章箭頭零遮擋、手機觸控靶區 ≥40px
+ *   3. 首頁 4×2 均衡快捷列、2×2 等高對齊卡片、統一五主題色彩語彙與金句典藏質感
+ *   4. 補充資料兩排零孤兒導覽列、水平捲動漸層提示、3D 雙層精簡工作室控制帶與 WCAG 高對比
+ * ========================================================================== */
+
+/* --- A. 全站基礎質感、毛玻璃頂欄與滾動對齊 --- */
+html {
+  scroll-behavior: smooth;
+}
+.view,
+.ref-main,
+.plan-main,
+.search-main,
+.ga-scene-showcase {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ref-main {
+  overflow-x: clip;
+}
+.bar {
+  background: var(--bg-glass) !important;
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.04);
+}
+html.dark .bar,
+html.oled .bar {
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.36);
+}
+.vno,
+.ga-coord-chip,
+.ga-coord-meta,
+.ga-elev-pill,
+.plan-metric-val,
+.pager-loc,
+.size-val,
+.audio-time {
+  font-variant-numeric: tabular-nums;
+}
+:is(button, a, select, input, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#gaSceneShowcase,
+#gaTrajShowcase,
+.ga-3d-stage,
+.ref-panel,
+#startPickCard,
+#startPlanCard {
+  scroll-margin-top: 68px;
+}
+
+/* --- B. 閱讀器桌機頂欄零溢位（1280–1560px 精準分級顯示標籤） --- */
+@media (min-width: 1280px) and (max-width: 1560px) {
+  #readerBar .bar-main {
+    gap: 5px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  #readerBar .bar-main > .btn {
+    padding-left: 9px;
+    padding-right: 9px;
+    font-size: 0.8125rem;
+  }
+  /* 次要全域跳轉鍵於中階桌機以俐落圖示膠囊呈現（附完整 title 提示），核心研讀鍵保留文字 */
+  #readerBar .btn-home .btn-text,
+  #readerBar .fullscreen-nav-btn .btn-text,
+  #readerBar .zen-nav-btn .btn-text,
+  #readerBar .study-nav-btn .btn-text,
+  #readerBar .plan-nav-btn .btn-text,
+  #readerBar .memory-nav-btn .btn-text,
+  #readerBar .challenge-nav-btn .btn-text {
+    display: none;
+  }
+}
+
+/* 側邊浮動翻章箭頭：僅於寬螢幕留白充足且未開啟雙欄研經台／寬屏時顯示，絕不遮擋卡片與按鈕 */
+@media (max-width: 1479px) {
+  .side-nav-btn {
+    display: none !important;
+  }
+}
+body.widescreen-mode .side-nav-btn,
+.reader-main-wrap.with-workbench ~ .side-nav-btn,
+#readerView:has(.reader-main-wrap.with-workbench) .side-nav-btn {
+  display: none !important;
+}
+
+/* 手機版閱讀器頂欄觸控靶區升級（≥40px）與零裁切寬度計算 */
+@media (max-width: 599px) {
+  #readerBar .bar-main {
+    min-height: 50px;
+    gap: 4px;
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+  #readerBar .ctl-book select {
+    max-width: 6.4em;
+    min-height: 40px;
+    padding: 4px 6px;
+  }
+  #readerBar .ctl-chap select {
+    max-width: 3.8em;
+    min-height: 40px;
+    padding: 4px 5px;
+  }
+  #readerBar .bar-main .audio-nav-btn,
+  #readerBar .bar-main .version-nav-btn,
+  #readerBar .bar-main .btn-aa-top,
+  #readerBar .bar-main .mobile-menu-btn {
+    min-height: 40px;
+    min-width: 38px;
+    padding: 4px 7px;
+  }
+  #readerBar .bar-main .mobile-menu-btn {
+    min-width: 40px;
+    font-size: 1.08rem;
+  }
+}
+@media (max-width: 460px) {
+  #readerBar .bar-main .audio-nav-btn .btn-text,
+  #readerBar .bar-main .version-nav-btn .btn-text {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .reader-study-workbench {
+    height: min(62dvh, 520px);
+    max-height: 64dvh;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28);
+  }
+  .reader-study-workbench::before {
+    content: '';
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+    margin: 7px auto 2px;
+    flex-shrink: 0;
+  }
+  .workbench-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 4px;
+    padding-right: 14px;
+  }
+  .workbench-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .workbench-tabs .wb-tab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+/* --- C. 首頁和風典藏美學重塑（#startView） --- */
+.start-brand {
+  justify-content: center;
+  gap: 14px;
+}
+.start-logo {
+  border-radius: 14px;
+  box-shadow: var(--sh-2);
+  transition: transform 0.28s var(--ease);
+}
+.start-logo:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+.start-title {
+  font-family: var(--font-cinzel);
+  letter-spacing: 0.08em;
+}
+.start-tagline {
+  text-wrap: balance;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.start-resume-btn {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hi) 100%);
+  box-shadow: var(--sh-2);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), filter 0.18s ease;
+}
+.start-resume-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-3);
+  filter: brightness(1.03);
+}
+.start-card {
+  transition: border-color 0.2s ease, box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+}
+.start-daily-card {
+  position: relative;
+  border-top: 3px solid var(--accent);
+  background: linear-gradient(165deg, var(--bg-alt) 0%, color-mix(in srgb, var(--accent-soft) 55%, var(--bg-alt)) 100%);
+}
+.daily-verse-quote {
+  font-family: var(--font-serif);
+  letter-spacing: 0.02em;
+}
+@media (max-width: 599px) {
+  .daily-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .daily-head-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .daily-head-right {
+    flex-shrink: 0;
+  }
+  .pick {
+    flex-wrap: nowrap;
+    gap: 7px;
+  }
+  .pick .pick-label {
+    flex: 0 0 auto;
+    width: auto;
+    font-size: 0.8rem;
+  }
+  .pick .pick-book {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .pick .pick-chap {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 92px;
+    white-space: nowrap;
+  }
+  .pick-block {
+    flex-wrap: wrap;
+  }
+}
+
+/* 4×2 均衡快捷列（8 項無空位） */
+.start-quick {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.start-quick-tile {
+  box-shadow: var(--sh-1);
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease, transform 0.16s var(--ease), box-shadow 0.18s ease;
+}
+.start-quick-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-2);
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg-alt));
+}
+@media (min-width: 1060px) {
+  .start-quick {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .start-quick-tile {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 62px;
+    padding: 8px 6px;
+    font-size: 0.84rem;
+  }
+}
+
+/* 2×2 等高平衡首頁功能卡片 */
+.start-grid {
+  align-items: stretch;
+}
+@media (min-width: 900px) {
+  .start-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.start-grid > .start-card {
+  display: flex;
+  flex-direction: column;
+}
+.start-grid > .start-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  box-shadow: var(--sh-3);
+}
+.start-grid > .start-card .start-plan-body {
+  flex: 1 1 auto;
+}
+.start-grid > .start-card .start-plan-actions {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.start-plan-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.start-ref-chips {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.start-ref-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.start-ref-actions .go-ref {
+  flex: 1.35 1 140px;
+}
+.start-ref-actions .go-ref-sub,
+.start-ref-actions .go-tutorial {
+  flex: 1 1 100px;
+  text-align: center;
+  justify-content: center;
+}
+
+/* --- D. 聖經補充資料導覽列精簡（2 排均衡無孤兒 + 手機滑動邊緣提示） --- */
+.ref-main {
+  padding-top: 16px;
+}
+.ref-hero {
+  padding: 16px 22px;
+  margin-bottom: 14px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 60%, var(--bg-alt)) 0%, var(--bg-alt) 78%);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+}
+.ref-main-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.32rem, 1.1rem + 0.9vw, 1.65rem);
+  letter-spacing: 0.02em;
+}
+.ref-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.87rem;
+  color: var(--fg-dim);
+}
+.ref-nav-tabs {
+  gap: 5px 6px;
+  padding: 8px 10px;
+  margin-bottom: 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+}
+.ref-tab-group {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg-alt) 75%, transparent);
+  color: var(--fg-mute);
+  min-width: auto;
+}
+.ref-tab-btn {
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  min-height: 33px;
+  border-radius: 8px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ref-tab-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--sh-1);
+}
+/* 桌機僅在第 2 個大類後換行，呈現完美 2 排（無第 3 排孤兒！） */
+@media (min-width: 900px) {
+  .ref-tab-break:not(.row) {
+    flex-basis: 8px;
+    height: 18px;
+    border-left: 1px solid var(--line);
+    margin: 0 2px;
+  }
+  .ref-tab-break.row {
+    flex-basis: 100%;
+    height: 2px;
+    border: none;
+    margin: 0;
+  }
+}
+@media (max-width: 899px) {
+  .ref-nav-tabs {
+    padding: 7px 18px 7px 8px;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+  }
+  .ref-tab-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 0.83rem;
+  }
+}
+
+/* --- E. 聖經地理圖集、3D 精簡雙層工作室控制帶與 WCAG 高對比色彩統一 --- */
+.ga-top-subtabs {
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+}
+.ga-subtab-btn {
+  padding: 7px 12px;
+  font-size: 0.83rem;
+  min-height: 36px;
+  white-space: nowrap;
+}
+/* 修復所有深淺主題下的高對比文字（深色／OLED 暖金底配深墨字，對比度 > 8.5:1！） */
+.ga-subtab-btn.active,
+.ga-era-pill.active,
+.ga-scene-order-badge,
+.ga-layer-btn.active,
+.ga-mini-btn.active,
+.ga-export-btn,
+.ga-mode-btn.active,
+.ga-spot-read-btn {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border-color: var(--accent) !important;
+}
+.ga-subtab-btn.active,
+.ga-layer-btn.active {
+  box-shadow: var(--sh-1);
+}
+.ga-scene-showcase {
+  padding: 15px 16px;
+  box-shadow: var(--sh-2);
+}
+.ga-scene-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 1rem + 0.55vw, 1.32rem);
+}
+
+/* 精簡 3D 雙層控制帶元件 */
+.ga-3d-stage {
+  box-shadow: var(--sh-2);
+  border-radius: 13px;
+}
+.ga-3d-toolbar {
+  padding: 6px 10px;
+  gap: 6px 10px;
+}
+.ga-seg-pill {
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+.ga-seg-pill .ga-mini-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 9px;
+}
+.ga-3d-select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 165px;
+}
+.ga-3d-select-sm {
+  max-width: 118px;
+}
+.ga-3d-select:hover,
+.ga-3d-select:focus {
+  border-color: var(--accent);
+}
+.ga-3d-canvas {
+  height: clamp(390px, 56vh, 510px);
+}
+
+/* 手機版地理圖集：子分頁單行滑動、六大足跡精簡 3×2，讓地圖立刻出現在首屏！ */
+@media (max-width: 720px) {
+  .ga-top-subtabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+    padding-right: 16px;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+  }
+  .ga-top-subtabs::-webkit-scrollbar {
+    display: none;
+  }
+  .ga-subtab-btn {
+    flex: 0 0 auto;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+  .ga-traj-selector {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .ga-traj-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 3px;
+    padding: 7px 6px;
+  }
+  .ga-traj-icon {
+    font-size: 1.15rem;
+  }
+  .ga-traj-card-body strong {
+    font-size: 0.78rem;
+  }
+  .ga-traj-card-body small {
+    display: none;
+  }
+  .ref-hero {
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .ref-subtitle {
+    display: none;
+  }
+  .ga-scene-header {
+    margin-bottom: 8px;
+  }
+  .ga-scene-subtitle {
+    display: none;
+  }
+  .ga-scene-order-badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    margin-bottom: 4px;
+  }
+  .ga-traj-summary,
+  .ga-traj-caveat {
+    font-size: 0.82rem;
+    margin-bottom: 8px;
+  }
+  .ga-leg-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .ga-leg-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .ga-leg-pill {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    padding: 5px 9px;
+  }
+  .ga-layer-switcher {
+    gap: 6px;
+  }
+  .ga-layer-btn {
+    flex: 1 1 30%;
+    padding: 7px 8px;
+    font-size: 0.78rem;
+  }
+  .ga-3d-canvas {
+    height: 360px;
+  }
+}
+
+/* 尊重系統減少動態偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

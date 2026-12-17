@@ -1066,54 +1066,57 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
-  /* ---------- 建立共用的 3D 舞台 HTML ---------- */
+  /* ---------- 建立共用的 3D 舞台 HTML（精簡雙層專業工作帶，釋放最大 3D 視野） ---------- */
   function build3DStageHtml(region, titlePrefix) {
     var isPan = state.dragMode === 'pan';
+    var shaders = [
+      ['topo_tex', '🏔️ 等高地形貼圖'],
+      ['sat_tex', '🛰️ 衛星影像貼圖'],
+      ['hypso_gpu', '🧭 動態等高地貌'],
+      ['clay_relief', '🪨 立體浮雕'],
+      ['wire_3d', '🕸️ 三維網格']
+    ];
+    var exags = [1.5, 3.0, 5.0, 7.0];
     return '<div class="ga-3d-stage" id="ga3DStageBox" data-region="' + esc(region.id) + '">' +
-      '<div class="ga-3d-toolbar">' +
-        '<div class="ga-3d-ctl-group">' +
-          '<span class="ga-3d-lbl">拖曳模式：</span>' +
-          '<button type="button" class="ga-mini-btn ga-mode-btn' + (isPan ? ' active' : '') + '" data-ga-dragmode="pan" title="左鍵或單指拖曳自由平移移動 3D 地形">✋ 拖曳移動</button>' +
-          '<button type="button" class="ga-mini-btn ga-mode-btn' + (!isPan ? ' active' : '') + '" data-ga-dragmode="rotate" title="左鍵或單指拖曳 360° 旋轉與俯仰角度">🔄 旋轉視角</button>' +
+      '<div class="ga-3d-toolbar ga-3d-mainbar">' +
+        '<div class="ga-3d-ctl-group ga-seg-pill">' +
+          '<button type="button" class="ga-mini-btn ga-mode-btn' + (isPan ? ' active' : '') + '" data-ga-dragmode="pan" title="左鍵或單指拖曳自由平移移動 3D 地形">✋ 移動</button>' +
+          '<button type="button" class="ga-mini-btn ga-mode-btn' + (!isPan ? ' active' : '') + '" data-ga-dragmode="rotate" title="左鍵或單指拖曳 360° 旋轉與俯仰角度">🔄 旋轉</button>' +
           '<button type="button" class="ga-mini-btn" data-ga-recenter="1" title="將 3D 地形移回正中央">⌖ 置中</button>' +
         '</div>' +
         '<div class="ga-3d-ctl-group">' +
-          '<span class="ga-3d-lbl">圖層著色：</span>' +
-          [
-            ['topo_tex', '🏔️ 等高地形貼圖'],
-            ['sat_tex', '🛰️ 衛星影像貼圖'],
-            ['hypso_gpu', '🧭 動態等高地貌'],
-            ['clay_relief', '🪨 立體浮雕'],
-            ['wire_3d', '🕸️ 三維網格']
-          ].map(function (m) {
-            return '<button type="button" class="ga-mini-btn' + (state.shader === m[0] ? ' active' : '') + '" data-ga-shader="' + m[0] + '">' + m[1] + '</button>';
-          }).join('') +
-        '</div>' +
-        '<div class="ga-3d-ctl-group">' +
-          '<span class="ga-3d-lbl">高程誇張：</span>' +
-          [1.5, 3.0, 5.0, 7.0].map(function (v) {
-            return '<button type="button" class="ga-mini-btn' + (state.exag === v ? ' active' : '') + '" data-ga-exag="' + v + '">' + v + '×</button>';
-          }).join('') +
+          '<select id="gaShaderSelect" class="ga-3d-select" aria-label="3D 圖層著色模式" title="切換 3D 地形表面貼圖與著色模式">' +
+            shaders.map(function (m) {
+              return '<option value="' + m[0] + '"' + (state.shader === m[0] ? ' selected' : '') + '>' + m[1] + '</option>';
+            }).join('') +
+          '</select>' +
+          '<select id="gaExagSelect" class="ga-3d-select ga-3d-select-sm" aria-label="高程誇張倍率" title="調整海拔立體起伏倍率">' +
+            exags.map(function (v) {
+              return '<option value="' + v + '"' + (state.exag === v ? ' selected' : '') + '>⛰️ ' + v + '×</option>';
+            }).join('') +
+          '</select>' +
+          '<select id="gaCamSelect" class="ga-3d-select ga-3d-select-sm" aria-label="相機預設視角" title="切換 3D 預設鏡頭視角">' +
+            '<option value="classic">🎥 經典斜視</option>' +
+            '<option value="low">🦅 低空俯衝</option>' +
+            '<option value="east">🌅 東向西眺</option>' +
+            '<option value="top">🧭 垂直俯視</option>' +
+          '</select>' +
         '</div>' +
       '</div>' +
       '<div class="ga-3d-toolbar ga-3d-subbar">' +
         '<div class="ga-3d-ctl-group">' +
           '<label class="ga-sun-label" title="拖動改變太陽照射方位角，觀察山谷雨影與裂谷光影">' +
-            '<span>☀️ 日照 <strong id="gaSunDegVal">' + state.sunDeg + '°</strong></span>' +
+            '<span>☀️ <strong id="gaSunDegVal">' + state.sunDeg + '°</strong></span>' +
             '<input type="range" id="gaSunSlider" min="0" max="360" step="5" value="' + state.sunDeg + '" class="ga-sun-slider">' +
           '</label>' +
-          '<button type="button" class="ga-mini-btn' + (state.showPins3D ? ' active' : '') + '" data-ga-togglepins="1">📍 地標</button>' +
-          '<button type="button" class="ga-mini-btn" data-ga-cam="classic">經典斜視</button>' +
-          '<button type="button" class="ga-mini-btn" data-ga-cam="low">低空俯衝</button>' +
-          '<button type="button" class="ga-mini-btn" data-ga-cam="east">東向西眺</button>' +
-          '<button type="button" class="ga-mini-btn" data-ga-cam="top">垂直俯視</button>' +
+          '<button type="button" class="ga-mini-btn' + (state.showPins3D ? ' active' : '') + '" data-ga-togglepins="1" title="顯示或隱藏 3D 經文地標旗桿">📍 地標</button>' +
         '</div>' +
         '<div class="ga-3d-ctl-group">' +
           '<button type="button" class="ga-mini-btn" data-ga-zoom="1.25" title="放大">＋</button>' +
           '<button type="button" class="ga-mini-btn" data-ga-zoom="0.8" title="縮小">－</button>' +
-          '<button type="button" class="ga-mini-btn" data-ga-fullscreen="1">⛶ 全螢幕</button>' +
-          '<button type="button" class="ga-mini-btn ga-export-btn" data-ga-snap="1">📸 儲存立體圖</button>' +
-          '<button type="button" class="ga-mini-btn" data-ga-export-obj="' + esc(region.id) + '">📥 .OBJ 模型</button>' +
+          '<button type="button" class="ga-mini-btn" data-ga-fullscreen="1" title="切換全螢幕檢視">⛶ 全螢幕</button>' +
+          '<button type="button" class="ga-mini-btn ga-export-btn" data-ga-snap="1" title="儲存目前 3D 立體地形為 PNG 圖檔">📸 截圖</button>' +
+          '<button type="button" class="ga-mini-btn" data-ga-export-obj="' + esc(region.id) + '" title="匯出 Wavefront .OBJ 三維地形模型">📥 .OBJ</button>' +
         '</div>' +
       '</div>' +
       '<div class="ga-3d-viewport">' +
@@ -1618,22 +1621,15 @@
             '<p class="ga-scene-subtitle">' + esc(activeTraj.subtitle) + '</p>' +
           '</div>' +
         '</header>' +
-        '<p class="ga-traj-summary">' + esc(activeTraj.summary) + '</p>' +
-        (activeTraj.caveat ? '<p class="ga-traj-caveat">ℹ️ ' + esc(activeTraj.caveat) + '</p>' : '') +
 
         '<div class="ga-leg-bar" role="tablist" aria-label="選擇路線階段">' + legPills + '</div>' +
-        '<div class="ga-leg-desc-banner" style="border-left-color:' + esc(activeLeg.color) + '">' +
-          '<strong>' + esc(activeLeg.label) + '（' + esc(activeLeg.scriptureRange) + '）</strong>' +
-          '<span>' + esc(activeLeg.summary) + '</span>' +
-        '</div>' +
-
         '<div class="ga-layer-switcher" role="tablist" aria-label="切換軌跡地圖圖層">' +
-          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'topo' ? ' active' : '') + '" data-ga-trajlayer="topo">🏔️ 等高暈渲地形軌跡</button>' +
-          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === '3d' ? ' active' : '') + '" data-ga-trajlayer="3d">🧊 3D 立體地形軌跡</button>' +
-          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'sat' ? ' active' : '') + '" data-ga-trajlayer="sat">🛰️ 真實無雲衛星軌跡</button>' +
+          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'topo' ? ' active' : '') + '" data-ga-trajlayer="topo">🏔️ 等高地形</button>' +
+          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === '3d' ? ' active' : '') + '" data-ga-trajlayer="3d">🧊 3D 地形</button>' +
+          '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'sat' ? ' active' : '') + '" data-ga-trajlayer="sat">🛰️ 衛星地圖</button>' +
           (state.trajLayerMode !== '3d'
             ? '<button type="button" class="ga-layer-btn ga-focus-toggle' + (state.trajZoomFocus ? ' active' : '') + '" data-ga-trajfocus="1">' +
-                (state.trajZoomFocus ? '🔍 聚焦本段路線（點擊看全區）' : '🗺️ 完整區域全景（點擊放大聚焦）') +
+                (state.trajZoomFocus ? '🔍 聚焦本段（看全區）' : '🗺️ 全區全景（放大聚焦）') +
               '</button>'
             : '') +
         '</div>' +
@@ -1645,6 +1641,13 @@
             '<div class="ga-mk-list ga-traj-mk-list">' + stopListHtml + '</div>' +
           '</aside>' +
         '</div>' +
+
+        '<div class="ga-leg-desc-banner" style="border-left-color:' + esc(activeLeg.color) + '">' +
+          '<strong>' + esc(activeLeg.label) + '（' + esc(activeLeg.scriptureRange) + '）</strong>' +
+          '<span>' + esc(activeLeg.summary) + '</span>' +
+        '</div>' +
+        '<p class="ga-traj-summary">' + esc(activeTraj.summary) + '</p>' +
+        (activeTraj.caveat ? '<p class="ga-traj-caveat">ℹ️ ' + esc(activeTraj.caveat) + '</p>' : '') +
       '</article>';
   }
 
@@ -2218,15 +2221,39 @@
       });
     }
 
+    function applyCamPreset(preset) {
+      state.panX = 0; state.panY = 0;
+      if (preset === 'classic') { state.yaw = -0.56; state.pitch = 0.60; state.zoom = 1.12; }
+      else if (preset === 'low') { state.yaw = -0.35; state.pitch = 0.25; state.zoom = 1.60; }
+      else if (preset === 'east') { state.yaw = 1.48; state.pitch = 0.44; state.zoom = 1.25; }
+      else if (preset === 'top') { state.yaw = 0.0; state.pitch = 1.46; state.zoom = 1.18; }
+      redraw();
+    }
+
+    var shaderSel = stageEl.querySelector('#gaShaderSelect');
+    if (shaderSel) {
+      shaderSel.addEventListener('change', function () {
+        state.shader = shaderSel.value || 'topo_tex';
+        redraw();
+      });
+    }
+    var exagSel = stageEl.querySelector('#gaExagSelect');
+    if (exagSel) {
+      exagSel.addEventListener('change', function () {
+        state.exag = parseFloat(exagSel.value) || 3.0;
+        redraw();
+      });
+    }
+    var camSel = stageEl.querySelector('#gaCamSelect');
+    if (camSel) {
+      camSel.addEventListener('change', function () {
+        applyCamPreset(camSel.value);
+      });
+    }
+
     stageEl.querySelectorAll('[data-ga-cam]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var preset = btn.getAttribute('data-ga-cam');
-        state.panX = 0; state.panY = 0;
-        if (preset === 'classic') { state.yaw = -0.56; state.pitch = 0.60; state.zoom = 1.12; }
-        else if (preset === 'low') { state.yaw = -0.35; state.pitch = 0.25; state.zoom = 1.60; }
-        else if (preset === 'east') { state.yaw = 1.48; state.pitch = 0.44; state.zoom = 1.25; }
-        else if (preset === 'top') { state.yaw = 0.0; state.pitch = 1.46; state.zoom = 1.18; }
-        redraw();
+        applyCamPreset(btn.getAttribute('data-ga-cam'));
       });
     });
 
