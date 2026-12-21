@@ -24,6 +24,18 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from gen_geography_atlas.scenes_ot import SCENES_OT
 from gen_geography_atlas.scenes_nt import ERAS, MACRO_FRAMEWORK, SCENES_NT
 from gen_geography_atlas.trajectories import TRAJECTORIES
+from gen_geography_atlas.human_geo import (
+    CLIMOGRAPHS,
+    FIVE_ZONES_HUMAN_EXTRA,
+    REGION_HUMAN_GEO,
+    SCENE_HUMAN_GEO,
+    SEVEN_SPECIES_AND_TRADES,
+    TRAJECTORY_HUMAN_GEO,
+)
+from gen_geography_atlas.era_economy import (
+    ERA_ECONOMY_DOSSIERS,
+    WEIGHTS_AND_CURRENCIES,
+)
 
 OUT_JS = os.path.join(ROOT, "app", "data", "bible_geography_atlas.js")
 DEM_JS = os.path.join(ROOT, "app", "data", "bible_geography_dem.js")
@@ -203,11 +215,63 @@ def compile_trajectories(dem_data, books_by_zh):
             "books": tr["books"],
             "summary": tr["summary"],
             "caveat": tr.get("caveat", ""),
+            "humanGeo": TRAJECTORY_HUMAN_GEO[tr["id"]],
             "totalStops": tr_stops,
             "approxKm": int(round(tr_km)),
             "legs": compiled_legs,
         })
     return compiled, book_traj_map, total_stops
+
+
+def verify_ref_list(refs, books_by_zh):
+    for raw in refs or []:
+        first = raw.split(",")[0].split(";")[0].strip()
+        get_unv_verse(first, books_by_zh)
+
+
+def compile_era_economy(books_by_zh, valid_scene_ids, valid_traj_ids):
+    compiled = []
+    for idx, era in enumerate(ERA_ECONOMY_DOSSIERS, start=1):
+        assert era["order"] == idx, f"時代政經順序不連續: {era['id']}"
+        for sid in era.get("sceneIds", []):
+            assert sid in valid_scene_ids, f"時代 {era['id']} 無效 sceneId: {sid}"
+        for tid in era.get("trajIds", []):
+            assert tid in valid_traj_ids, f"時代 {era['id']} 無效 trajId: {tid}"
+        for ind in era.get("majorIndustries", []):
+            verify_ref_list(ind.get("refs", []), books_by_zh)
+        compiled_cases = []
+        for cs in era.get("exegeticalCases", []):
+            v_text, b_no, ch_no, v_no = get_unv_verse(cs["quoteRef"], books_by_zh)
+            compiled_cases.append({
+                "title": cs["title"],
+                "quoteRef": cs["quoteRef"],
+                "verseQuote": v_text,
+                "jumpBookNo": b_no,
+                "jumpChap": ch_no,
+                "jumpVerse": v_no,
+                "insight": cs["insight"],
+            })
+        item = dict(era)
+        item["exegeticalCases"] = compiled_cases
+        compiled.append(item)
+    return compiled
+
+
+# 全本 66 卷對應之主要時代政經檔案 ID（供閱讀器工作台與 66 卷導讀直連）
+BOOK_ERA_ECONOMY_MAP = {
+    1: "era1", 18: "era1",
+    2: "era2", 3: "era2", 4: "era2", 5: "era2",
+    6: "era3", 7: "era3", 8: "era3",
+    9: "era4", 10: "era4", 11: "era4", 12: "era4", 13: "era4", 14: "era4",
+    19: "era4", 20: "era4", 21: "era4", 22: "era4", 28: "era4", 29: "era4", 30: "era4", 32: "era4", 33: "era4",
+    15: "era5", 16: "era5", 17: "era5", 23: "era5", 24: "era5", 25: "era5", 26: "era5", 27: "era5",
+    31: "era5", 34: "era5", 35: "era5", 36: "era5", 37: "era5", 38: "era5", 39: "era5",
+    40: "era6", 41: "era6", 42: "era6", 43: "era6",
+    44: "era7", 45: "era7", 46: "era7", 47: "era7", 48: "era7", 49: "era7", 50: "era7", 51: "era7",
+    52: "era7", 53: "era7", 54: "era7", 55: "era7", 56: "era7", 57: "era7", 58: "era7", 59: "era7",
+    60: "era7", 61: "era7", 62: "era7", 63: "era7", 64: "era7", 65: "era7",
+    66: "era8",
+}
 
 
 # 為未直接作為主場景的書卷補齊最密切的聖經地理場景對應（達成 66 卷 100% 覆蓋）
@@ -297,6 +361,8 @@ def main():
                     chapter_scene_map[ck].append(sc["id"])
 
         entry = dict(sc)
+        assert sc["id"] in SCENE_HUMAN_GEO, f"場景缺少人文地理資料: {sc['id']}"
+        entry["humanGeo"] = SCENE_HUMAN_GEO[sc["id"]]
         entry["verseQuote"] = v_text
         entry["jumpBookNo"] = b_no
         entry["jumpChap"] = ch_no
@@ -316,22 +382,55 @@ def main():
 
     compiled_trajectories, book_traj_map, total_traj_stops = compile_trajectories(dem_data, books_by_zh)
 
+    # 合併五縱帶人文地理擴充並檢驗氣候圖、七大特產、貨幣度量衡與九大時代政經檔案
+    macro_enriched = dict(MACRO_FRAMEWORK)
+    enriched_zones = []
+    for z in MACRO_FRAMEWORK["fiveZones"]:
+        ze = dict(z)
+        ze.update(FIVE_ZONES_HUMAN_EXTRA[z["zoneNo"]])
+        enriched_zones.append(ze)
+    macro_enriched["fiveZones"] = enriched_zones
+
+    for rid in valid_regions:
+        assert rid in REGION_HUMAN_GEO, f"缺少 DEM 區域人文地理資料: {rid}"
+    for cg in CLIMOGRAPHS:
+        assert len(cg["tempMean"]) == 12 and len(cg["rainMm"]) == 12, f"氣候圖月份數異常: {cg['id']}"
+        for bv in cg.get("biblicalVerses", []):
+            get_unv_verse(bv["ref"], books_by_zh)
+    for sp in SEVEN_SPECIES_AND_TRADES:
+        verify_ref_list(sp.get("refs", []), books_by_zh)
+    for wc in WEIGHTS_AND_CURRENCIES:
+        verify_ref_list(wc.get("refs", []), books_by_zh)
+
+    valid_scene_ids = {s["id"] for s in compiled_scenes}
+    valid_traj_ids = {t["id"] for t in compiled_trajectories}
+    compiled_era_economy = compile_era_economy(books_by_zh, valid_scene_ids, valid_traj_ids)
+    book_era_econ_str = {str(k): v for k, v in BOOK_ERA_ECONOMY_MAP.items()}
+    assert len(book_era_econ_str) == 66, "BOOK_ERA_ECONOMY_MAP 必須 100% 覆蓋 66 卷"
+
     atlas_payload = {
-        "version": "1.1.0",
+        "version": "2.0.0",
         "sceneCount": len(compiled_scenes),
         "trajectoryCount": len(compiled_trajectories),
         "trajectoryStopCount": total_traj_stops,
-        "macroFramework": MACRO_FRAMEWORK,
+        "eraEconomyCount": len(compiled_era_economy),
+        "macroFramework": macro_enriched,
+        "climographs": CLIMOGRAPHS,
+        "sevenSpecies": SEVEN_SPECIES_AND_TRADES,
+        "regionHumanGeo": REGION_HUMAN_GEO,
         "eras": ERAS,
+        "eraEconomy": compiled_era_economy,
+        "weightsAndCurrencies": WEIGHTS_AND_CURRENCIES,
         "scenes": compiled_scenes,
         "trajectories": compiled_trajectories,
         "bookSceneMap": book_scene_map,
         "chapterSceneMap": chapter_scene_map,
         "bookTrajectoryMap": book_traj_map,
+        "bookEraEconomyMap": book_era_econ_str,
     }
 
     header = (
-        "/* Biblia — 聖經地理全景圖集資料庫（創世記至啟示錄 36 大核心場景＋六大聖經足跡軌跡・氣候地質水文・多圖層與 3D 地形關聯）\n"
+        "/* Biblia — 聖經地理全景圖集與人文政經資料庫（創世記至啟示錄 36 大核心場景＋六大聖經足跡軌跡＋人文氣候農產＋九大時代政經產業）\n"
         " * 由 scripts/build_geography_atlas.py 自動編譯與內建和合本經文校驗產生。\n"
         " */\n"
         "window.BIBLIA_GEOGRAPHY_ATLAS = "
@@ -340,7 +439,8 @@ def main():
         f.write(header + json.dumps(atlas_payload, ensure_ascii=False, indent=2) + ";\n")
 
     print(
-        f"[SUCCESS] 已編譯 36 大聖經地理場景、{len(compiled_trajectories)} 大聖經足跡軌跡（共 {total_traj_stops} 站，100% 和合本逐字核對與零裁切定位）、"
+        f"[SUCCESS] 已編譯 36 大聖經地理場景（100% 含人文氣候農產）、{len(compiled_trajectories)} 大聖經足跡軌跡（共 {total_traj_stops} 站）、"
+        f"{len(compiled_era_economy)} 大時代政經與產業專題、{len(CLIMOGRAPHS)} 組實測氣候農曆圖、"
         f"66 卷全覆蓋映射與 {len(chapter_scene_map)} 個精準章節錨點 -> "
         f"{OUT_JS} ({os.path.getsize(OUT_JS)//1024} KB)"
     )

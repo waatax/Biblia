@@ -11,12 +11,18 @@
   var MAP_ASSET_V = '55';
 
   var state = {
-    subTab: 'trajectories',  // 'trajectories' | 'scenes' | 'dem_lab' | 'framework' | 'routes_places'
+    subTab: 'trajectories',  // 'trajectories' | 'scenes' | 'era_economy' | 'framework' | 'dem_lab' | 'routes_places'
     eraFilter: 'all',
     sceneId: 'sc01',
     sceneMarkerIdx: 0,
     layerMode: '3d',         // '3d' | 'topo' | 'sat' | 'archival'
     searchQuery: '',
+    showClimateHud: true,    // 地圖浮動人文氣候農產 HUD 圖層開關
+    climographId: 'jerusalem',
+    // 九大時代政經與產業狀態
+    eraEconId: 'era1',
+    eraEconView: 'detail',   // 'detail' | 'matrix' | 'currency'
+    eraEconSearch: '',
     // 六大聖經足跡與移動軌跡狀態
     trajId: 'tr_jesus',
     trajLegIdx: 0,
@@ -95,6 +101,202 @@
       if (dem.transects[i].id === id) return dem.transects[i];
     }
     return null;
+  }
+
+  function findEraEconomy(atlas, id) {
+    if (!atlas || !atlas.eraEconomy || !atlas.eraEconomy.length) return null;
+    for (var i = 0; i < atlas.eraEconomy.length; i++) {
+      if (atlas.eraEconomy[i].id === id) return atlas.eraEconomy[i];
+    }
+    return atlas.eraEconomy[0];
+  }
+
+  function findClimograph(atlas, id) {
+    if (!atlas || !atlas.climographs || !atlas.climographs.length) return null;
+    for (var i = 0; i < atlas.climographs.length; i++) {
+      if (atlas.climographs[i].id === id) return atlas.climographs[i];
+    }
+    return atlas.climographs[0];
+  }
+
+  /* ---------- 人文氣候浮動地圖 HUD 與雨量刻度條 ---------- */
+  function buildRainGaugeHtml(minMm, maxMm) {
+    var hi = Math.max(minMm || 0, maxMm || 0);
+    var lo = Math.min(minMm || 0, maxMm || 0);
+    var avg = (lo + hi) * 0.5;
+    var pct = Math.max(4, Math.min(100, Math.round((avg / 1200) * 100)));
+    var threshPct = Math.round((200 / 1200) * 100); // 200mm 無灌溉旱農極限線
+    var lvl = avg < 150 ? '極乾旱荒漠' : (avg < 300 ? '半乾旱臨界' : (avg < 550 ? '地中海旱農' : '濕潤豐雨區'));
+    var colClass = avg < 150 ? 'arid' : (avg < 300 ? 'semi' : (avg < 550 ? 'med' : 'wet'));
+    return '<div class="ga-rain-gauge" title="年均雨量相對 200mm 旱農極限線刻度">' +
+      '<div class="ga-rain-track">' +
+        '<div class="ga-rain-fill ' + colClass + '" style="width:' + pct + '%"></div>' +
+        '<span class="ga-rain-thresh" style="left:' + threshPct + '%" title="200mm 無灌溉旱農臨界線"></span>' +
+      '</div>' +
+      '<span class="ga-rain-lvl ' + colClass + '">' + lvl + '</span>' +
+    '</div>';
+  }
+
+  function buildClimateHudHtml(opts) {
+    if (!state.showClimateHud || !opts) return '';
+    var crops = (opts.crops || []).slice(0, 4).map(function (c) {
+      return '<span class="ga-hud-crop">' + esc(c) + '</span>';
+    }).join('');
+    return '<div class="ga-climate-hud" aria-label="人文地理與氣候摘要">' +
+      '<div class="ga-climate-hud-row">' +
+        '<span class="ga-hud-kpi">🌡️ ' + esc(opts.temp || '') + '</span>' +
+        '<span class="ga-hud-kpi">🌧️ ' + esc(opts.rain || '') + '</span>' +
+      '</div>' +
+      (crops ? '<div class="ga-climate-hud-crops">🌾 ' + crops + '</div>' : '') +
+      (opts.zone ? '<div class="ga-climate-hud-zone">' + esc(opts.zone) + '</div>' : '') +
+    '</div>';
+  }
+
+  function renderHumanGeoDashboardHtml(sc, atlas) {
+    var hg = sc && sc.humanGeo;
+    if (!hg) return '';
+    var eraObj = findEraEconomy(atlas, sc.eraId);
+    var cropChips = (hg.crops || []).map(function (c) {
+      return '<span class="ga-crop-chip">' + esc(c) + '</span>';
+    }).join('');
+    var indChips = (hg.industries || []).map(function (ind) {
+      return '<span class="ga-ind-chip">' + esc(ind) + '</span>';
+    }).join('');
+    return '<section class="ga-hg-dashboard" aria-label="本場景人文地理、氣候與農產數據">' +
+      '<div class="ga-hg-head">' +
+        '<div class="ga-hg-head-left">' +
+          '<h4 class="ga-hg-title">🌡️ 人文地理・氣候農產與地方產業檔案</h4>' +
+          '<span class="ga-hg-zone-badge">' + esc(hg.climateZone) + '</span>' +
+        '</div>' +
+        (eraObj
+          ? '<button type="button" class="kb-pill-btn ga-era-econ-jump" data-ga-openeraecon="' + esc(eraObj.id) + '">' +
+              '🏛️ 深入「' + esc(eraObj.eraName.split('：')[0]) + '」政經與產業 ➔' +
+            '</button>'
+          : '') +
+      '</div>' +
+      '<div class="ga-hg-kpi-grid">' +
+        '<div class="ga-hg-kpi-card">' +
+          '<div class="ga-hg-kpi-lbl">🌡️ 平均溫度與冬夏節律</div>' +
+          '<div class="ga-hg-kpi-val">' + esc(hg.avgTempC) + '</div>' +
+          '<div class="ga-hg-temp-pills">' +
+            '<span class="ga-temp-pill summer">☀️ 夏 ' + esc(hg.summerTempC) + '</span>' +
+            '<span class="ga-temp-pill winter">❄️ 冬 ' + esc(hg.winterTempC) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ga-hg-kpi-card">' +
+          '<div class="ga-hg-kpi-lbl">🌧️ 年降雨量與季節水文</div>' +
+          '<div class="ga-hg-kpi-val">' + esc(hg.annualRainMm) + '</div>' +
+          buildRainGaugeHtml(hg.rainMinMm, hg.rainMaxMm) +
+          '<div class="ga-hg-kpi-sub">' + esc(hg.rainSeason) + '</div>' +
+        '</div>' +
+        '<div class="ga-hg-kpi-card">' +
+          '<div class="ga-hg-kpi-lbl">🌾 代表農作物與特產</div>' +
+          '<div class="ga-chip-cloud">' + cropChips + '</div>' +
+        '</div>' +
+        '<div class="ga-hg-kpi-card">' +
+          '<div class="ga-hg-kpi-lbl">⚒️ 當時地方主要產業</div>' +
+          '<div class="ga-chip-cloud">' + indChips + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* ---------- 12 個月 WMO/IMS 聖地氣候與基色農曆互動 SVG 雙軸圖 ---------- */
+  function renderClimographSvg(cg) {
+    if (!cg || !cg.tempMean || !cg.rainMm) return '';
+    var W = 900, H = 318;
+    var padL = 56, padR = 54, padT = 62, padB = 42;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var maxRain = 160;
+    var minT = 0, maxT = 36;
+    var colW = pw / 12;
+
+    function xCenter(i) { return padL + (i + 0.5) * colW; }
+    function yRain(mm) { return padT + ph - (Math.min(maxRain, Math.max(0, mm)) / maxRain) * ph; }
+    function yTemp(t) { return padT + ph - ((Math.min(maxT, Math.max(minT, t)) - minT) / (maxT - minT)) * ph; }
+
+    var svg = '<svg class="ga-climo-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(cg.name) + ' 12 個月溫度降雨與農曆對照圖">';
+    svg += '<defs>' +
+      '<linearGradient id="gaRainBarGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#0284c7" stop-opacity="0.90"/>' +
+        '<stop offset="100%" stop-color="#38bdf8" stop-opacity="0.38"/>' +
+      '</linearGradient>' +
+    '</defs>';
+
+    // 乾季背景底色（5月–9月：滴雨不降靠露水）
+    var dryX = padL + 4 * colW;
+    svg += '<rect x="' + dryX.toFixed(1) + '" y="' + padT + '" width="' + (5 * colW).toFixed(1) + '" height="' + ph + '" class="ga-climo-dryband"></rect>';
+    svg += '<text x="' + (dryX + 2.5 * colW).toFixed(1) + '" y="' + (padT + 16) + '" text-anchor="middle" class="ga-climo-drylbl">☀️ 夏乾季（5–9 月幾乎無雨・倚靠夏夜甘露與蓄水池）</text>';
+
+    // 頂部《基色農曆》與猶太三大朝聖節期色帶
+    var seasons = [
+      { s: 0, e: 2.5, lbl: '冬雨播種・除草', cls: 'winter' },
+      { s: 2.5, e: 4.2, lbl: '春雨・逾越節割大麥', cls: 'spring' },
+      { s: 4.2, e: 5.8, lbl: '五旬節割小麥', cls: 'wheat' },
+      { s: 5.8, e: 8.2, lbl: '修葡萄・採夏果無花果', cls: 'summer' },
+      { s: 8.2, e: 10.2, lbl: '住棚節・收葡萄橄欖', cls: 'autumn' },
+      { s: 10.2, e: 12, lbl: '秋雨犁田撒種', cls: 'winter' }
+    ];
+    seasons.forEach(function (se) {
+      var bx = padL + se.s * colW + 1.5;
+      var bw = (se.e - se.s) * colW - 3;
+      svg += '<rect x="' + bx.toFixed(1) + '" y="10" width="' + bw.toFixed(1) + '" height="24" rx="5" class="ga-climo-seband ' + se.cls + '"></rect>';
+      svg += '<text x="' + (bx + bw * 0.5).toFixed(1) + '" y="26" text-anchor="middle" class="ga-climo-selbl">' + esc(se.lbl) + '</text>';
+    });
+    svg += '<text x="' + padL + '" y="50" class="ga-climo-axistitle rain">🌧️ 月降雨量 (mm)</text>';
+    svg += '<text x="' + (W - padR) + '" y="50" text-anchor="end" class="ga-climo-axistitle temp">🌡️ 月均溫 (°C)</text>';
+
+    // 水平網格與雙側軸標籤
+    [0, 40, 80, 120, 160].forEach(function (rv) {
+      var gy = yRain(rv);
+      svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" class="ga-tr-grid"></line>';
+      svg += '<text x="' + (padL - 7) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" class="ga-climo-axnum rain">' + rv + '</text>';
+    });
+    [0, 9, 18, 27, 36].forEach(function (tv) {
+      var gy = yTemp(tv);
+      svg += '<text x="' + (W - padR + 7) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="start" class="ga-climo-axnum temp">' + tv + '°</text>';
+    });
+
+    // 降雨量柱狀圖 + 月份標籤（智慧避開溫度折線，100% 零重疊）
+    var monthsZh = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+    for (var i = 0; i < 12; i++) {
+      var mm = cg.rainMm[i];
+      var xc = xCenter(i);
+      var barW = colW * 0.52;
+      var by = yRain(mm);
+      var tyMonth = yTemp(cg.tempMean[i]);
+      var bh = Math.max(0, (padT + ph) - by);
+      if (bh > 0.5) {
+        svg += '<rect x="' + (xc - barW * 0.5).toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="url(#gaRainBarGrad)"></rect>';
+      }
+      if (mm >= 1) {
+        var topLblY = Math.max(padT + 12, by - 4);
+        var clashesTemp = Math.abs(topLblY - tyMonth) < 18 || Math.abs(topLblY - (tyMonth - 9)) < 14;
+        if (clashesTemp && bh >= 17) {
+          svg += '<text x="' + xc.toFixed(1) + '" y="' + (by + 13).toFixed(1) + '" text-anchor="middle" class="ga-climo-val-in">' + mm + '</text>';
+        } else {
+          var safeY = clashesTemp ? Math.min(padT + ph - 3, by + 12) : topLblY;
+          svg += '<text x="' + xc.toFixed(1) + '" y="' + safeY.toFixed(1) + '" text-anchor="middle" class="ga-climo-val rain">' + mm + '</text>';
+        }
+      }
+      svg += '<text x="' + xc.toFixed(1) + '" y="' + (H - 15) + '" text-anchor="middle" class="ga-tr-axis-txt">' + monthsZh[i] + '</text>';
+    }
+
+    // 溫度折線 + 圓點 + 數值
+    var tPts = [];
+    for (var j = 0; j < 12; j++) {
+      tPts.push(xCenter(j).toFixed(1) + ',' + yTemp(cg.tempMean[j]).toFixed(1));
+    }
+    svg += '<polyline points="' + tPts.join(' ') + '" class="ga-climo-tline-casing"></polyline>';
+    svg += '<polyline points="' + tPts.join(' ') + '" class="ga-climo-tline"></polyline>';
+    for (var k = 0; k < 12; k++) {
+      var tx = xCenter(k), ty = yTemp(cg.tempMean[k]);
+      svg += '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="4.5" class="ga-climo-tdot"></circle>';
+      svg += '<text x="' + tx.toFixed(1) + '" y="' + (ty - 9).toFixed(1) + '" text-anchor="middle" class="ga-climo-val temp">' + cg.tempMean[k].toFixed(0) + '°</text>';
+    }
+
+    svg += '</svg>';
+    return svg;
   }
 
   /* ==========================================================================
@@ -1067,7 +1269,7 @@
   }
 
   /* ---------- 建立共用的 3D 舞台 HTML（精簡雙層專業工作帶，釋放最大 3D 視野） ---------- */
-  function build3DStageHtml(region, titlePrefix) {
+  function build3DStageHtml(region, titlePrefix, climateHudHtml) {
     var isPan = state.dragMode === 'pan';
     var shaders = [
       ['topo_tex', '🏔️ 等高地形貼圖'],
@@ -1123,6 +1325,7 @@
         '<canvas id="ga3DCanvas" class="ga-3d-canvas ' + (isPan ? 'mode-pan' : 'mode-rotate') + '" tabindex="0" aria-label="' + esc(titlePrefix || region.nameZh) + ' 3D 立體地形圖（支援拖曳移動、旋轉與縮放）"></canvas>' +
         '<div id="ga3DPinsOverlay" class="ga-3d-pins-overlay"></div>' +
         '<div id="ga3DHudStats" class="ga-3d-hud-stats">正在繪製 3D 地形…</div>' +
+        (climateHudHtml || '') +
         '<div class="ga-3d-navpad" role="group" aria-label="3D 地形移動與旋轉控制盤">' +
           '<div class="ga-3d-dpad">' +
             '<span class="ga-dpad-blank"></span>' +
@@ -1561,15 +1764,25 @@
       '</button>';
     }).join('');
 
+    var regHg = (atlas.regionHumanGeo && region && atlas.regionHumanGeo[region.id]) || null;
+    var trajHg = activeTraj.humanGeo || null;
+    var trajHudHtml = regHg ? buildClimateHudHtml({
+      temp: regHg.tempRange,
+      rain: '年雨 ' + regHg.rainRange,
+      crops: regHg.crops,
+      zone: regHg.climateSummary
+    }) : '';
+
     var stageHtml = '';
     if (state.trajLayerMode === '3d' && region) {
-      stageHtml = build3DStageHtml(region, activeTraj.shortTitle + ' · ' + activeLeg.label) +
+      stageHtml = build3DStageHtml(region, activeTraj.shortTitle + ' · ' + activeLeg.label, trajHudHtml) +
         '<div class="ga-map-caption"><span>🧊 <strong>3D 地形軌跡模式</strong> · 共標示 ' + stops.length + ' 處經文地點（點擊旗標切換站點）</span><span>' + esc(region.nameZh.split('（')[0]) + '</span></div>';
     } else if (region) {
       var imgPath = state.trajLayerMode === 'sat' ? region.satMapPath : region.topoMapPath;
       var modeTitle = state.trajLayerMode === 'sat' ? '🛰️ NASA 無雲真實衛星軌跡圖' : '🏔️ SRTM 等高暈渲地形軌跡圖';
       stageHtml = '<div class="ga-map-canvas-wrap ga-traj-map-wrap">' +
         buildTrajectorySvg(activeTraj, activeLeg, region, imgPath) +
+        trajHudHtml +
       '</div>' +
       '<div class="ga-map-caption"><span>' + modeTitle + ' · <strong>' + stops.length + ' / ' + stops.length + ' 處地點完整標示</strong>（含方向箭頭與防重疊標籤，點編號釘檢視經文）</span><span>' + esc(region.nameZh.split('（')[0]) + ' · 約 ' + activeLeg.approxKm + ' km</span></div>';
     }
@@ -1627,6 +1840,7 @@
           '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'topo' ? ' active' : '') + '" data-ga-trajlayer="topo">🏔️ 等高地形</button>' +
           '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === '3d' ? ' active' : '') + '" data-ga-trajlayer="3d">🧊 3D 地形</button>' +
           '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'sat' ? ' active' : '') + '" data-ga-trajlayer="sat">🛰️ 衛星地圖</button>' +
+          '<button type="button" class="ga-layer-btn' + (state.showClimateHud ? ' active' : '') + '" data-ga-togglehud="1" title="在地圖上顯示或隱藏氣溫、降雨與農產摘要圖層">🌡️ 氣候農產圖層</button>' +
           (state.trajLayerMode !== '3d'
             ? '<button type="button" class="ga-layer-btn ga-focus-toggle' + (state.trajZoomFocus ? ' active' : '') + '" data-ga-trajfocus="1">' +
                 (state.trajZoomFocus ? '🔍 聚焦本段（看全區）' : '🗺️ 全區全景（放大聚焦）') +
@@ -1646,6 +1860,19 @@
           '<strong>' + esc(activeLeg.label) + '（' + esc(activeLeg.scriptureRange) + '）</strong>' +
           '<span>' + esc(activeLeg.summary) + '</span>' +
         '</div>' +
+        (trajHg
+          ? '<div class="ga-traj-hg-card">' +
+              '<div class="ga-traj-hg-head">' +
+                '<strong>🌡️ 本路線人文氣候・物產補給與時代政經脈絡</strong>' +
+                '<button type="button" class="kb-pill-btn ga-era-econ-jump" data-ga-openeraecon="' + esc(trajHg.eraId) + '">🏛️ 查看本時代政經與主要產業 ➔</button>' +
+              '</div>' +
+              '<div class="ga-traj-hg-grid">' +
+                '<div><span>🌦️ 沿途氣候：</span>' + esc(trajHg.climateTag) + '</div>' +
+                '<div><span>🌾 農產與補給：</span>' + esc(trajHg.suppliesAndCrops) + '</div>' +
+                '<div><span>🏛️ 時代政經背景：</span>' + esc(trajHg.polEconSummary) + '</div>' +
+              '</div>' +
+            '</div>'
+          : '') +
         '<p class="ga-traj-summary">' + esc(activeTraj.summary) + '</p>' +
         (activeTraj.caveat ? '<p class="ga-traj-caveat">ℹ️ ' + esc(activeTraj.caveat) + '</p>' : '') +
       '</article>';
@@ -1657,10 +1884,14 @@
     var filtered = (atlas.scenes || []).filter(function (sc) {
       if (state.eraFilter !== 'all' && sc.eraId !== state.eraFilter) return false;
       if (q) {
+        var hg = sc.humanGeo || {};
         var hay = [
           sc.title, sc.subtitle, sc.primaryRef, (sc.keyRefs || []).join(' '),
           sc.verseQuote, sc.terrainAndGeology, sc.climateAndHydrology,
           sc.strategicAndExegetical, sc.spiritualInsight,
+          hg.climateZone, hg.avgTempC, hg.annualRainMm, hg.rainSeason,
+          (hg.crops || []).join(' '), (hg.industries || []).join(' '),
+          hg.politicalEconomy, hg.exegeticalKey,
           (sc.markers || []).map(function (m) { return m.n + ' ' + m.role; }).join(' ')
         ].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
@@ -1700,20 +1931,30 @@
       '</button>';
     }).join('');
 
+    var scHg = activeScene.humanGeo || null;
+    var sceneHudHtml = scHg ? buildClimateHudHtml({
+      temp: '均溫 ' + scHg.avgTempC,
+      rain: '年雨 ' + scHg.annualRainMm,
+      crops: scHg.crops,
+      zone: scHg.climateZone
+    }) : '';
+
     var stageHtml = '';
     if (state.layerMode === '3d' && region) {
-      stageHtml = build3DStageHtml(region, activeScene.title) +
+      stageHtml = build3DStageHtml(region, activeScene.title, sceneHudHtml) +
         '<div class="ga-map-caption"><span>🧊 <strong>SRTM 3D 立體地形模型</strong> · 區域海拔 ' + fmtElev(region.minElevM) + ' ～ ' + fmtElev(region.maxElevM) + ' · 可自由拖曳旋轉與切換貼圖</span><span>NASA SRTM (Public Domain)</span></div>';
     } else if (state.layerMode === 'topo' && region) {
       stageHtml = '<div class="ga-map-canvas-wrap">' +
         '<img src="' + esc(verUrl(region.topoMapPath)) + '" alt="' + esc(region.nameZh) + ' SRTM 等高暈渲地形圖" class="ga-base-img" loading="eager">' +
         buildGeoOverlaySvg(activeScene, region) +
+        sceneHudHtml +
       '</div>' +
       '<div class="ga-map-caption"><span>🏔️ <strong>NASA SRTM 雙光源立體暈渲等高地形圖</strong>（等高距 ' + region.contourStepM + 'm · 點擊編號釘直達經文） · <a href="' + esc(verUrl(region.topoMapPath)) + '" target="_blank" rel="noopener">新視窗開圖 ↗</a></span><span>Public Domain (NASA/USGS)</span></div>';
     } else if (state.layerMode === 'sat' && region) {
       stageHtml = '<div class="ga-map-canvas-wrap">' +
         '<img src="' + esc(verUrl(region.satMapPath)) + '" alt="' + esc(region.nameZh) + ' NASA 無雲真實衛星圖" class="ga-base-img" loading="eager">' +
         buildGeoOverlaySvg(activeScene, region) +
+        sceneHudHtml +
       '</div>' +
       '<div class="ga-map-caption"><span>🛰️ <strong>NASA Landsat 無雲真實衛星＋海底地形圖</strong>（WGS84 [' + region.bbox.join(', ') + ']） · <a href="' + esc(verUrl(region.satMapPath)) + '" target="_blank" rel="noopener">新視窗開圖 ↗</a></span><span>Public Domain (NASA Earthdata)</span></div>';
     } else if (archival) {
@@ -1753,7 +1994,7 @@
     return '<div class="ga-filter-box">' +
       '<div class="ga-era-bar" role="tablist" aria-label="救贖歷史地理時代篩選">' + eraBtns + '</div>' +
       '<div class="ga-search-row">' +
-        '<input type="search" id="gaSceneSearch" class="kb-search-input" value="' + esc(state.searchQuery) + '" placeholder="🔍 搜尋 36 大聖經場景、地貌、氣候、水文或經文（如：雨影、黑門山、以拉谷、希西家水道、老底嘉、友拉革羅）...">' +
+        '<input type="search" id="gaSceneSearch" class="kb-search-input" value="' + esc(state.searchQuery) + '" placeholder="🔍 搜尋場景、溫度雨量、農作物、產業或經文...">' +
         (state.searchQuery ? '<button type="button" class="kb-pill-btn" data-ga-clearsearch="1">✕ 清除搜尋</button>' : '') +
       '</div>' +
       '<div class="ga-scene-strip" role="listbox" aria-label="選擇聖經地理場景">' + sceneChips + '</div>' +
@@ -1782,6 +2023,9 @@
         '<button type="button" class="ga-layer-btn' + (state.layerMode === 'topo' ? ' active' : '') + '" data-ga-layer="topo">🏔️ 等高暈渲地形圖</button>' +
         '<button type="button" class="ga-layer-btn' + (state.layerMode === 'sat' ? ' active' : '') + '" data-ga-layer="sat">🛰️ 真實無雲衛星圖</button>' +
         '<button type="button" class="ga-layer-btn' + (state.layerMode === 'archival' ? ' active' : '') + '" data-ga-layer="archival">📜 歷史古地圖／太空實拍</button>' +
+        (state.layerMode !== 'archival'
+          ? '<button type="button" class="ga-layer-btn ga-focus-toggle' + (state.showClimateHud ? ' active' : '') + '" data-ga-togglehud="1" title="在地圖畫面顯示或隱藏均溫、雨量與農作物浮動圖層">🌡️ 氣候農產圖層</button>'
+          : '') +
       '</div>' +
 
       '<div class="ga-stage-grid">' +
@@ -1792,6 +2036,8 @@
           '<div class="ga-coord-meta">中心座標：' + activeScene.coords[0].toFixed(3) + '°N, ' + activeScene.coords[1].toFixed(3) + '°E · 基準海拔 ' + fmtElev(activeScene.elevM) + '</div>' +
         '</aside>' +
       '</div>' +
+
+      renderHumanGeoDashboardHtml(activeScene, atlas) +
 
       (transect ? renderTransectSvg(transect) : '') +
 
@@ -1804,6 +2050,16 @@
           '<h4 class="ga-dossier-title">🌦️ 氣候、風向與水文生態</h4>' +
           '<p class="ga-dossier-text">' + esc(activeScene.climateAndHydrology) + '</p>' +
         '</section>' +
+        (scHg
+          ? '<section class="ga-dossier-card ga-dossier-polecon">' +
+              '<h4 class="ga-dossier-title">🏛️ 當時政經格局與地方產業實況</h4>' +
+              '<p class="ga-dossier-text">' + esc(scHg.politicalEconomy) + '</p>' +
+            '</section>' +
+            '<section class="ga-dossier-card ga-dossier-humangeo">' +
+              '<h4 class="ga-dossier-title">🌾 人文地理與農商背景讀經鑰匙</h4>' +
+              '<p class="ga-dossier-text">' + esc(scHg.exegeticalKey) + '</p>' +
+            '</section>'
+          : '') +
         '<section class="ga-dossier-card ga-dossier-exegetical">' +
           '<h4 class="ga-dossier-title">🔍 為何必看地圖？經文空間解經關鍵</h4>' +
           '<p class="ga-dossier-text">' + esc(activeScene.strategicAndExegetical) + '</p>' +
@@ -1816,19 +2072,84 @@
     '</article>';
   }
 
-  /* ---------- 主視圖 2：聖經自然地理總論 ---------- */
+  /* ---------- 主視圖 2：聖經自然與人文地理總論（氣候農曆圖・五縱帶・七大特產・地形剖面） ---------- */
   function renderFrameworkTabHtml(atlas, dem) {
     var mf = atlas.macroFramework || {};
+    var climoList = atlas.climographs || [];
+    var curClimo = findClimograph(atlas, state.climographId);
+
+    var climoSectionHtml = '';
+    if (curClimo) {
+      var climoPills = climoList.map(function (c) {
+        return '<button type="button" class="ga-era-pill' + (c.id === curClimo.id ? ' active' : '') + '" data-ga-climo="' + esc(c.id) + '">' +
+          esc(c.name.split('（')[0]) + ' (' + c.annualRainMm + 'mm)</button>';
+      }).join('');
+      var climoCrops = (curClimo.crops || []).map(function (cp) {
+        return '<span class="ga-crop-chip">' + esc(cp) + '</span>';
+      }).join('');
+      var climoVerses = (curClimo.biblicalVerses || []).map(function (bv) {
+        return '<div class="ga-climo-verse-item">' +
+          '<button type="button" class="ga-ref-pill ref-scripture-jump" data-ref="' + esc(bv.ref) + '">📖 ' + esc(bv.ref) + '</button>' +
+          '<span>' + esc(bv.note) + '</span>' +
+        '</div>';
+      }).join('');
+      climoSectionHtml = '<section class="ga-climo-panel" aria-label="聖地五大氣候區月均溫與月降雨互動對照圖">' +
+        '<div class="ga-climo-head">' +
+          '<div>' +
+            '<h3 class="ig-table-title" style="margin:0 0 4px;">🌡️ 聖地五大地形帶「溫度 × 降雨量 × 基色農曆」實測氣候圖 (WMO / IMS)</h3>' +
+            '<p class="ga-transect-sub" style="margin:0;">點選不同地形帶，直觀比較 25 公里內雨量驟跌 70% 的雨影奇觀，以及秋雨春雨如何決定聖經三大節期與收割時序</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ga-era-bar" style="margin:10px 0 12px;">' + climoPills + '</div>' +
+        '<div class="ga-climo-kpi-strip">' +
+          '<div class="ga-climo-stat"><span>所屬地形帶</span><strong>' + esc(curClimo.zoneTag) + '</strong></div>' +
+          '<div class="ga-climo-stat"><span>年均溫</span><strong>' + curClimo.avgTempC.toFixed(1) + '°C</strong></div>' +
+          '<div class="ga-climo-stat"><span>冬季 1 月</span><strong>' + esc(curClimo.winterRange.split('（')[0]) + '</strong></div>' +
+          '<div class="ga-climo-stat"><span>夏季 7–8 月</span><strong>' + esc(curClimo.summerRange.split('（')[0]) + '</strong></div>' +
+          '<div class="ga-climo-stat"><span>年總降雨量</span><strong class="rain-hl">' + curClimo.annualRainMm + ' mm</strong></div>' +
+        '</div>' +
+        '<div class="ga-transect-svg-wrap">' + renderClimographSvg(curClimo) + '</div>' +
+        '<div class="ga-climo-meta-grid">' +
+          '<div class="ga-climo-meta-box"><strong>🌾 主要農作物：</strong><div class="ga-chip-cloud" style="margin-top:6px;">' + climoCrops + '</div></div>' +
+          '<div class="ga-climo-meta-box"><strong>💧 水源與灌溉機制：</strong><p>' + esc(curClimo.waterSystem) + '</p></div>' +
+          '<div class="ga-climo-meta-box ga-climo-meta-wide"><strong>📅 基色農曆與讀經洞見：</strong><p>' + esc(curClimo.gezerInsight) + '</p></div>' +
+        '</div>' +
+        '<div class="ga-climo-verses">' + climoVerses + '</div>' +
+      '</section>';
+    }
+
     var zonesHtml = (mf.fiveZones || []).map(function (z) {
+      var zCrops = (z.crops || []).map(function (c) { return '<span class="ga-crop-chip">' + esc(c) + '</span>'; }).join('');
+      var zInds = (z.industries || []).map(function (ind) { return '<span class="ga-ind-chip">' + esc(ind) + '</span>'; }).join('');
       return '<div class="ga-zone-card">' +
         '<div class="ga-zone-num">第 ' + z.zoneNo + ' 縱帶</div>' +
         '<h4 class="ga-zone-name">' + esc(z.name) + '</h4>' +
         '<div class="ga-zone-badges">' +
           '<span class="ga-elev-pill">⛰️ ' + esc(z.elevRange) + '</span>' +
           '<span class="ga-rain-pill">🌧️ ' + esc(z.rainfall) + '</span>' +
+          (z.avgTemp ? '<span class="ga-temp-badge">🌡️ ' + esc(z.avgTemp) + '</span>' : '') +
         '</div>' +
         '<div class="ga-zone-geo"><strong>岩層地質：</strong>' + esc(z.geology) + '</div>' +
+        (z.waterStrategy ? '<div class="ga-zone-geo"><strong>水利農法：</strong>' + esc(z.waterStrategy) + '</div>' : '') +
+        (zCrops ? '<div class="ga-zone-chips"><strong>🌾 農作：</strong><div class="ga-chip-cloud">' + zCrops + '</div></div>' : '') +
+        (zInds ? '<div class="ga-zone-chips"><strong>⚒️ 產業：</strong><div class="ga-chip-cloud">' + zInds + '</div></div>' : '') +
         '<p class="ga-zone-role">' + esc(z.biblicalRole) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var speciesHtml = (atlas.sevenSpecies || []).map(function (sp) {
+      var refs = (sp.refs || []).map(function (r) {
+        return '<button type="button" class="ga-ref-pill ref-scripture-jump" data-ref="' + esc(r) + '">📖 ' + esc(r) + '</button>';
+      }).join('');
+      return '<div class="ga-dossier-card ga-species-card">' +
+        '<div class="ga-species-head">' +
+          '<span class="ga-species-icon">' + esc(sp.icon) + '</span>' +
+          '<div><h4 class="ga-dossier-title" style="margin:0;">' + esc(sp.name) + '</h4><small class="ga-species-cat">' + esc(sp.category) + '</small></div>' +
+        '</div>' +
+        '<div class="ga-species-meta"><strong>🌦️ 氣候與地形需求：</strong>' + esc(sp.climateNeed) + '</div>' +
+        '<div class="ga-species-meta"><strong>📅 農時與作業節律：</strong>' + esc(sp.season) + '</div>' +
+        '<p class="ga-dossier-text" style="margin-top:6px;">' + esc(sp.economicRole) + '</p>' +
+        '<div class="ga-keyrefs-row" style="margin-top:8px;">' + refs + '</div>' +
       '</div>';
     }).join('');
 
@@ -1858,8 +2179,11 @@
         '<h3>🧭 ' + esc(mf.title) + '</h3>' +
         '<p>' + esc(mf.lead) + '</p>' +
       '</div>' +
-      '<h3 class="ig-table-title" style="margin:18px 0 10px;">⛰️ 南黎凡特西至東「五大縱貫地形帶」結構矩陣</h3>' +
+      climoSectionHtml +
+      '<h3 class="ig-table-title" style="margin:22px 0 10px;">⛰️ 南黎凡特西至東「五大縱貫地形帶」自然與人文矩陣</h3>' +
       '<div class="ga-zones-grid">' + zonesHtml + '</div>' +
+      '<h3 class="ig-table-title" style="margin:24px 0 10px;">🌾 申命記 8:8「應許地七大特產」與古代關鍵民生工藝圖鑑</h3>' +
+      '<div class="ga-dossier-grid">' + speciesHtml + '</div>' +
       '<h3 class="ig-table-title" style="margin:22px 0 10px;">🌦️ 聖經氣候與水文解經四大定律</h3>' +
       '<div class="ga-dossier-grid">' + climateHtml + '</div>' +
       '<h3 class="ig-table-title" style="margin:22px 0 10px;">🛣️ 古代近東三大國際戰略與宣教走廊</h3>' +
@@ -1869,11 +2193,229 @@
     '</div>';
   }
 
+  /* ---------- 主視圖 NEW：九大聖經時代主要產業與政經狀況（補充資料＋地理圖集共用旗艦模組） ---------- */
+  function renderEraEconomyHtml(atlas) {
+    var eras = (atlas && atlas.eraEconomy) || [];
+    var currencies = (atlas && atlas.weightsAndCurrencies) || [];
+    if (!eras.length) return '<p class="placeholder">各時代政經與產業資料庫載入中...</p>';
+
+    var q = (state.eraEconSearch || '').trim().toLowerCase();
+    var filteredEras = eras.filter(function (e) {
+      if (!q) return true;
+      var hay = [
+        e.eraName, e.period, e.archaeologyPeriod, e.booksRange, e.headline,
+        e.summary, e.climateAndHumanEnv, e.politicalLandscape, e.economicSystem,
+        e.socialStructure,
+        (e.currencyAndTax && e.currencyAndTax.currency) || '',
+        (e.currencyAndTax && e.currencyAndTax.taxation) || '',
+        (e.currencyAndTax && e.currencyAndTax.tradeHubs) || '',
+        (e.majorIndustries || []).map(function (i) { return i.name + ' ' + i.detail + ' ' + i.archaeology; }).join(' '),
+        (e.exegeticalCases || []).map(function (c) { return c.title + ' ' + c.quoteRef + ' ' + c.verseQuote + ' ' + c.insight; }).join(' ')
+      ].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    var activeEra = findEraEconomy(atlas, state.eraEconId);
+    if (filteredEras.length && !filteredEras.some(function (e) { return e.id === activeEra.id; })) {
+      activeEra = filteredEras[0];
+      state.eraEconId = activeEra.id;
+    }
+
+    var viewSwitcher = '<div class="ga-econ-toolbar">' +
+      '<div class="ga-layer-switcher" role="tablist" aria-label="切換時代政經檢視模式" style="margin-bottom:0;">' +
+        '<button type="button" class="ga-layer-btn' + (state.eraEconView === 'detail' ? ' active' : '') + '" data-ga-econview="detail">🏛️ 分時代深度檔案 (' + eras.length + ' 大時期)</button>' +
+        '<button type="button" class="ga-layer-btn' + (state.eraEconView === 'matrix' ? ' active' : '') + '" data-ga-econview="matrix">📊 跨時代政經產業對照表</button>' +
+        '<button type="button" class="ga-layer-btn' + (state.eraEconView === 'currency' ? ' active' : '') + '" data-ga-econview="currency">🪙 聖經貨幣・度量衡與購買力換算</button>' +
+      '</div>' +
+      '<div class="ga-search-row" style="margin-top:10px;">' +
+        '<input type="search" id="gaEraEconSearch" class="kb-search-input" value="' + esc(state.eraEconSearch) + '" placeholder="🔍 搜尋時代、產業、貨幣、稅制、考古或經文...">' +
+        (state.eraEconSearch ? '<button type="button" class="kb-pill-btn" data-ga-cleareconsearch="1">✕ 清除</button>' : '') +
+      '</div>' +
+    '</div>';
+
+    var bodyHtml = '';
+
+    if (state.eraEconView === 'currency') {
+      var filteredCurr = currencies.filter(function (wc) {
+        if (!q) return true;
+        return [wc.category, wc.name, wc.era, wc.metric, wc.purchasingPower, (wc.refs || []).join(' ')].join(' ').toLowerCase().indexOf(q) !== -1;
+      });
+      var currRows = filteredCurr.map(function (wc) {
+        var rLinks = (wc.refs || []).map(function (r) {
+          return '<button type="button" class="ga-ref-pill ref-scripture-jump" data-ref="' + esc(r) + '">📖 ' + esc(r) + '</button>';
+        }).join('');
+        return '<tr>' +
+          '<td><span class="ga-econ-cat-tag">' + esc(wc.category) + '</span><br><strong>' + esc(wc.name) + '</strong></td>' +
+          '<td>' + esc(wc.era) + '</td>' +
+          '<td>' + esc(wc.metric) + '</td>' +
+          '<td>' + esc(wc.purchasingPower) + '</td>' +
+          '<td><div class="ga-keyrefs-row">' + rLinks + '</div></td>' +
+        '</tr>';
+      }).join('');
+      bodyHtml = '<div class="ga-econ-table-card">' +
+        '<h3 class="ig-table-title" style="margin:0 0 8px;">🪙 聖經貨幣、重量容量與古代物價購買力速查表</h3>' +
+        '<p class="ga-transect-sub" style="margin:0 0 12px;">從青銅時代的「稱量白銀舍客勒」、波斯「金達利克」到新約「得拿利烏斯銀錢」與「推羅聖殿銀幣」，讀懂聖經每一筆金額與比喻背後的真實生活重量。</p>' +
+        (filteredCurr.length
+          ? '<div class="timeline-table-wrap"><table class="ref-data-table ga-econ-table">' +
+              '<thead><tr><th>單位名稱</th><th>通行時代</th><th>現代公制換算</th><th>當時購買力與研經實例</th><th>核心經文</th></tr></thead>' +
+              '<tbody>' + currRows + '</tbody></table></div>'
+          : '<p class="placeholder">查無符合「' + esc(state.eraEconSearch) + '」之貨幣或度量衡條目。</p>') +
+      '</div>';
+    } else if (state.eraEconView === 'matrix') {
+      var rowsHtml = filteredEras.map(function (e) {
+        var inds = (e.majorIndustries || []).map(function (i) { return i.icon + ' ' + i.name; }).join(' · ');
+        return '<tr class="ga-econ-matrix-row" data-ga-pickera="' + esc(e.id) + '" role="button" tabindex="0" title="點選展開此時代完整政經檔案">' +
+          '<td><strong>' + esc(e.icon + ' ' + e.eraName) + '</strong><br><small class="ga-muted-sm">' + esc(e.period) + '</small><br><span class="ga-econ-arch-pill">' + esc(e.archaeologyPeriod.split('（')[0]) + '</span></td>' +
+          '<td>' + esc(e.booksRange) + '</td>' +
+          '<td>' + esc(inds) + '</td>' +
+          '<td>' + esc((e.currencyAndTax && e.currencyAndTax.currency) || '') + '</td>' +
+          '<td>' + esc(e.headline) + ' <span class="ga-row-open-cta">查看詳解 ➔</span></td>' +
+        '</tr>';
+      }).join('');
+      bodyHtml = '<div class="ga-econ-table-card">' +
+        '<h3 class="ig-table-title" style="margin:0 0 8px;">📊 創世記至啟示錄「九大歷史時期」主要產業與政經演變總覽</h3>' +
+        '<p class="ga-transect-sub" style="margin:0 0 12px;">點擊任一時期列，立即展開該時代完整的國際政治、稅制、四大核心產業與經文政經解讀實戰。</p>' +
+        (filteredEras.length
+          ? '<div class="timeline-table-wrap"><table class="ref-data-table ga-econ-table">' +
+              '<thead><tr><th>時代與考古分期</th><th>涵蓋書卷</th><th>主要產業結構</th><th>貨幣與交換制度</th><th>政經主軸與解經核心</th></tr></thead>' +
+              '<tbody>' + rowsHtml + '</tbody></table></div>'
+          : '<p class="placeholder">查無符合「' + esc(state.eraEconSearch) + '」之時代資料。</p>') +
+      '</div>';
+    } else {
+      var eraPills = eras.map(function (e) {
+        var on = activeEra && e.id === activeEra.id;
+        var matched = filteredEras.some(function (fe) { return fe.id === e.id; });
+        return '<button type="button" class="ga-era-pill' + (on ? ' active' : '') + (matched ? '' : ' dimmed') + '" data-ga-eraecon="' + esc(e.id) + '" title="' + esc(e.period + ' · ' + e.booksRange) + '">' +
+          esc(e.icon + ' ' + e.eraName.split('：')[0]) + '</button>';
+      }).join('');
+
+      if (!filteredEras.length || !activeEra) {
+        bodyHtml = '<div class="ga-era-bar" style="margin-bottom:12px;">' + eraPills + '</div>' +
+          '<p class="placeholder">找不到符合「' + esc(state.eraEconSearch) + '」的時代政經資料，請嘗試其他關鍵字。</p>';
+      } else {
+        var curIdx = eras.indexOf(activeEra);
+        var prevEra = curIdx > 0 ? eras[curIdx - 1] : null;
+        var nextEra = curIdx < eras.length - 1 ? eras[curIdx + 1] : null;
+        var ct = activeEra.currencyAndTax || {};
+
+        var industriesHtml = (activeEra.majorIndustries || []).map(function (ind) {
+          var rBtns = (ind.refs || []).map(function (r) {
+            return '<button type="button" class="ga-ref-pill ref-scripture-jump" data-ref="' + esc(r) + '">📖 ' + esc(r) + '</button>';
+          }).join('');
+          return '<div class="ga-ind-card">' +
+            '<div class="ga-ind-card-head"><span class="ga-ind-card-icon">' + esc(ind.icon) + '</span><h5>' + esc(ind.name) + '</h5></div>' +
+            '<p class="ga-dossier-text">' + esc(ind.detail) + '</p>' +
+            (ind.archaeology ? '<div class="ga-arch-evidence"><strong>🏺 考古與歷史文獻實證：</strong>' + esc(ind.archaeology) + '</div>' : '') +
+            '<div class="ga-keyrefs-row" style="margin-top:8px;">' + rBtns + '</div>' +
+          '</div>';
+        }).join('');
+
+        var casesHtml = (activeEra.exegeticalCases || []).map(function (cs, idx) {
+          return '<div class="ga-exeg-case-card">' +
+            '<div class="ga-exeg-case-head">' +
+              '<span class="ga-exeg-num">研經案例 ' + (idx + 1) + '</span>' +
+              '<h5>' + esc(cs.title) + '</h5>' +
+            '</div>' +
+            '<blockquote class="ga-spot-quote ga-exeg-quote">「' + esc(cs.verseQuote) + '」<cite class="ref-scripture-jump" data-ref="' + esc(cs.quoteRef) + '">—— ' + esc(cs.quoteRef) + '（和合本・點此閱讀本章）</cite></blockquote>' +
+            '<p class="ga-dossier-text">' + esc(cs.insight) + '</p>' +
+          '</div>';
+        }).join('');
+
+        var sceneLinksHtml = (activeEra.sceneIds || []).map(function (sid) {
+          var sc = findScene(sid);
+          if (!sc) return '';
+          return '<button type="button" class="kb-pill-btn ga-cross-scene-btn" data-ga-jumptoscene="' + esc(sc.id) + '">🗺️ #' + sc.order + ' ' + esc(sc.title.split('（')[0]) + '</button>';
+        }).join('');
+        var trajLinksHtml = (activeEra.trajIds || []).map(function (tid) {
+          var tr = findTrajectory(tid);
+          if (!tr) return '';
+          return '<button type="button" class="kb-pill-btn ga-cross-traj-btn" data-ga-jumptotraj="' + esc(tr.id) + '">' + esc(tr.icon) + ' ' + esc(tr.shortTitle) + ' 軌跡地圖</button>';
+        }).join('');
+
+        bodyHtml = '<div class="ga-era-bar" role="tablist" aria-label="選擇聖經歷史政經時期" style="margin-bottom:14px;">' + eraPills + '</div>' +
+          '<article class="ga-scene-showcase ga-econ-showcase" id="gaEraEconShowcase">' +
+            '<header class="ga-scene-header">' +
+              '<div class="ga-scene-title-wrap">' +
+                '<div class="ga-econ-badges-row">' +
+                  '<span class="ga-scene-order-badge">' + esc(activeEra.icon) + ' 第 ' + activeEra.order + ' / ' + eras.length + ' 時期 · ' + esc(activeEra.period) + '</span>' +
+                  '<span class="ga-econ-arch-pill">🏺 ' + esc(activeEra.archaeologyPeriod) + '</span>' +
+                  '<span class="ga-econ-books-pill">📚 ' + esc(activeEra.booksRange) + '</span>' +
+                '</div>' +
+                '<h3 class="ga-scene-title">' + esc(activeEra.eraName) + '</h3>' +
+                '<p class="ga-scene-subtitle">' + esc(activeEra.headline) + '</p>' +
+              '</div>' +
+              '<div class="ga-scene-nav-btns">' +
+                (prevEra ? '<button type="button" class="kb-pill-btn" data-ga-eraecon="' + esc(prevEra.id) + '">◀ 上一時期</button>' : '') +
+                (nextEra ? '<button type="button" class="kb-pill-btn" data-ga-eraecon="' + esc(nextEra.id) + '">下一時期 ▶</button>' : '') +
+              '</div>' +
+            '</header>' +
+
+            '<p class="ga-econ-lead">' + esc(activeEra.summary) + '</p>' +
+
+            '<div class="ga-econ-kpi-strip">' +
+              '<div class="ga-econ-kpi"><strong>🪙 貨幣與交易媒介</strong><span>' + esc(ct.currency || '') + '</span></div>' +
+              '<div class="ga-econ-kpi"><strong>⚖️ 稅賦與貢納體制</strong><span>' + esc(ct.taxation || '') + '</span></div>' +
+              '<div class="ga-econ-kpi"><strong>🛣️ 核心國際商貿幹線</strong><span>' + esc(ct.tradeHubs || '') + '</span></div>' +
+            '</div>' +
+
+            '<div class="ga-dossier-grid ga-econ-context-grid">' +
+              '<section class="ga-dossier-card ga-dossier-polecon">' +
+                '<h4 class="ga-dossier-title">🏛️ 政權格局與國際地緣政治</h4>' +
+                '<p class="ga-dossier-text">' + esc(activeEra.politicalLandscape) + '</p>' +
+              '</section>' +
+              '<section class="ga-dossier-card ga-dossier-exegetical">' +
+                '<h4 class="ga-dossier-title">📊 經濟制度、土地產權與貿易體系</h4>' +
+                '<p class="ga-dossier-text">' + esc(activeEra.economicSystem) + '</p>' +
+              '</section>' +
+              '<section class="ga-dossier-card ga-dossier-humangeo">' +
+                '<h4 class="ga-dossier-title">🌦️ 氣候人地環境與生計制約</h4>' +
+                '<p class="ga-dossier-text">' + esc(activeEra.climateAndHumanEnv) + '</p>' +
+              '</section>' +
+              '<section class="ga-dossier-card ga-dossier-spiritual">' +
+                '<h4 class="ga-dossier-title">👥 社會階層結構與百姓日常民生</h4>' +
+                '<p class="ga-dossier-text">' + esc(activeEra.socialStructure) + '</p>' +
+              '</section>' +
+            '</div>' +
+
+            '<h4 class="ig-table-title" style="margin:20px 0 10px;">⚒️ 本時代四大主要產業與考古實證</h4>' +
+            '<div class="ga-ind-grid">' + industriesHtml + '</div>' +
+
+            '<h4 class="ig-table-title" style="margin:22px 0 10px;">📖 經文政經解讀實戰：看懂產業與制度如何打開聖經原意</h4>' +
+            '<div class="ga-exeg-grid">' + casesHtml + '</div>' +
+
+            ((sceneLinksHtml || trajLinksHtml)
+              ? '<div class="ga-econ-crosslinks">' +
+                  '<div class="ga-econ-cross-title">🗺️ 立即前往本時代 3D 立體地形與地理場景：</div>' +
+                  '<div class="ga-econ-cross-btns">' + trajLinksHtml + sceneLinksHtml + '</div>' +
+                '</div>'
+              : '') +
+          '</article>';
+      }
+    }
+
+    return '<div class="ga-era-economy-wrap">' +
+      '<div class="ga-fw-hero">' +
+        '<h3>🏛️ 聖經九大歷史時代：主要產業、政經狀況與經文解讀全書</h3>' +
+        '<p>從族長時代稱量銀兩的青銅商道、埃及新王國積貨城勞役、士師時期非利士鐵器封鎖、所羅門紅海商隊與 LMLK 王室稅罈、巴比倫《阿爾耶胡都泥板》與波斯金達利克，到兩約之間希臘包稅制、第一世紀抹大拉醃魚業與羅馬銀錢，直至啟示錄老底嘉銀行與行會經濟抵制——完整還原每個時代的真實民生與政治經濟，讓難懂經文與比喻豁然開朗！</p>' +
+      '</div>' +
+      viewSwitcher +
+      bodyHtml +
+    '</div>';
+  }
+
   /* ---------- 主視圖 3：3D 地形模型實驗室與公有領域圖資庫 ---------- */
-  function renderDemLabTabHtml(dem) {
+  function renderDemLabTabHtml(dem, atlas) {
     if (!dem || !dem.regions) return '<p class="placeholder">3D DEM 高程資料載入中...</p>';
     var regIds = Object.keys(dem.regions);
     var curReg = dem.regions[state.activeRegion3D] || dem.regions[regIds[0]];
+    var regHgMap = (atlas && atlas.regionHumanGeo) || {};
+    var curRegHg = regHgMap[curReg.id] || null;
+    var curHud = curRegHg ? buildClimateHudHtml({
+      temp: curRegHg.tempRange,
+      rain: '年雨 ' + curRegHg.rainRange,
+      crops: curRegHg.crops,
+      zone: curRegHg.climateSummary
+    }) : '';
 
     var regPills = regIds.map(function (rid) {
       var r = dem.regions[rid];
@@ -1882,11 +2424,15 @@
 
     var regCards = regIds.map(function (rid) {
       var r = dem.regions[rid];
+      var rhg = regHgMap[rid];
       return '<div class="ga-dem-pack-card">' +
         '<img src="' + esc(verUrl(r.topoMapPath)) + '" alt="' + esc(r.nameZh) + '" class="ga-dem-thumb" loading="lazy">' +
         '<div class="ga-dem-pack-body">' +
           '<strong>' + esc(r.nameZh) + '</strong>' +
           '<div class="ga-dem-meta">WGS84: [' + r.bbox.join(', ') + '] · 海拔: ' + fmtElev(r.minElevM) + ' ～ ' + fmtElev(r.maxElevM) + '</div>' +
+          (rhg
+            ? '<div class="ga-dem-hg-line">🌡️ ' + esc(rhg.tempRange) + ' · 🌧️ ' + esc(rhg.rainRange) + ' · 🌾 ' + esc((rhg.crops || []).slice(0, 4).join('、')) + '</div>'
+            : '') +
           '<div class="ga-dem-links">' +
             '<button type="button" class="kb-pill-btn" data-ga-reg3d="' + esc(rid) + '">🧊 載入 3D 檢視台</button>' +
             '<button type="button" class="kb-pill-btn" data-ga-export-obj="' + esc(rid) + '">📥 匯出 .OBJ 模型</button>' +
@@ -1914,7 +2460,13 @@
         '<p>收錄 8 大聖經地理區輕量極速版等高地形圖、NASA 無雲衛星圖、灰階位移高程圖（Heightmap PNG）與即時 3D 互動檢視台。支援 360° 旋轉俯仰、動態日照光影、儲存立體圖 PNG，以及匯出帶貼圖座標的 Wavefront <code>.OBJ</code> 三維模型供 Blender / Three.js / 3D 列印建模。</p>' +
       '</div>' +
       '<div class="ga-era-bar" style="margin-bottom:10px;">' + regPills + '</div>' +
-      build3DStageHtml(curReg, curReg.nameZh) +
+      build3DStageHtml(curReg, curReg.nameZh, curHud) +
+      (curRegHg
+        ? '<div class="ga-leg-desc-banner" style="margin-top:10px;border-left-color:var(--accent);">' +
+            '<strong>🌡️ ' + esc(curReg.nameZh.split('（')[0]) + ' 人文氣候與經濟摘要</strong>' +
+            '<span>' + esc(curRegHg.climateSummary) + ' · 溫度：' + esc(curRegHg.tempRange) + ' · 雨量：' + esc(curRegHg.rainRange) + ' · 經濟定位：' + esc(curRegHg.economyNote) + '</span>' +
+          '</div>'
+        : '') +
       '<h3 class="ig-table-title" style="margin:24px 0 10px;">📦 八大聖經地理區 3D DEM 高程包與地圖下載</h3>' +
       '<div class="ga-dem-packs-grid">' + regCards + '</div>' +
       '<h3 class="ig-table-title" style="margin:24px 0 10px;">📜 十四幅公有領域歷史古地圖、浮雕模型與國際太空站實拍典藏</h3>' +
@@ -1934,7 +2486,7 @@
     if (!ids.length) return '';
 
     var html = '<div class="wb-card ga-wb-geo-box">' +
-      '<div class="wb-card-title">🗺️ ' + (isExactChap ? ('本章（第 ' + chap + ' 章）聖經地理現場') : '本卷核心聖經地理與 3D 地形背景') + '</div>';
+      '<div class="wb-card-title">🗺️ ' + (isExactChap ? ('本章（第 ' + chap + ' 章）聖經地理與人文政經') : '本卷核心聖經地理、氣候農產與時代政經') + '</div>';
 
     var trajIds = (atlas.bookTrajectoryMap && atlas.bookTrajectoryMap[String(bookNo)]) || [];
     if (trajIds.length) {
@@ -1946,19 +2498,35 @@
       }
     }
 
+    var eraEconId = atlas.bookEraEconomyMap && atlas.bookEraEconomyMap[String(bookNo)];
+    var eraEconObj = eraEconId ? findEraEconomy(atlas, eraEconId) : null;
+    if (eraEconObj) {
+      html += '<button type="button" class="wb-btn-fullstudy ga-open-eraecon-btn" data-ga-openeraecon="' + esc(eraEconObj.id) + '" style="width:100%;cursor:pointer;margin-bottom:8px;">' +
+        '<span>🏛️ 研讀本卷時代政經與主要產業（' + esc(eraEconObj.eraName.split('：')[0]) + '）</span>' +
+      '</button>';
+    }
+
     ids.slice(0, 2).forEach(function (sid) {
       var sc = findScene(sid);
       if (!sc) return;
       var reg = (dem && dem.regions && dem.regions[sc.regionId]) || null;
+      var hg = sc.humanGeo || null;
       html += '<div class="ga-wb-scene-item">' +
         (reg ? '<div class="ga-wb-thumb-wrap"><img src="' + esc(verUrl(reg.topoMapPath)) + '" alt="' + esc(sc.title) + '" class="ga-wb-thumb" loading="lazy"><span class="ga-wb-elev-tag">3D 地形 · 基準 ' + esc(fmtElev(sc.elevM)) + '</span></div>' : '') +
         '<div class="ga-wb-scene-title">#' + sc.order + ' ' + esc(sc.title) + '</div>' +
         '<div class="ga-wb-scene-sub">' + esc(sc.subtitle) + '</div>' +
-        '<p class="wb-text" style="margin-top:6px;"><strong>⛰️ 地形地質：</strong>' + esc(sc.terrainAndGeology.slice(0, 115)) + '…</p>' +
-        '<p class="wb-text" style="margin-top:4px;"><strong>🌦️ 氣候水文：</strong>' + esc(sc.climateAndHydrology.slice(0, 110)) + '…</p>' +
-        '<p class="wb-text" style="margin-top:4px;"><strong>🔍 地圖解經：</strong>' + esc(sc.strategicAndExegetical.slice(0, 115)) + '…</p>' +
+        (hg
+          ? '<div class="ga-wb-hg-pills">' +
+              '<span class="ga-wb-hg-pill">🌡️ ' + esc(hg.avgTempC) + '</span>' +
+              '<span class="ga-wb-hg-pill">🌧️ ' + esc(hg.annualRainMm) + '</span>' +
+              '<span class="ga-wb-hg-pill">🌾 ' + esc((hg.crops || []).slice(0, 3).join('、')) + '</span>' +
+            '</div>' +
+            '<p class="wb-text" style="margin-top:5px;"><strong>🏛️ 政經產業：</strong>' + esc(hg.politicalEconomy.slice(0, 105)) + '…</p>'
+          : '') +
+        '<p class="wb-text" style="margin-top:5px;"><strong>⛰️ 地形地質：</strong>' + esc(sc.terrainAndGeology.slice(0, 105)) + '…</p>' +
+        '<p class="wb-text" style="margin-top:4px;"><strong>🔍 地圖解經：</strong>' + esc(sc.strategicAndExegetical.slice(0, 110)) + '…</p>' +
         '<button type="button" class="wb-btn-fullstudy ga-open-atlas-btn" data-ga-openscene="' + esc(sc.id) + '" style="width:100%;cursor:pointer;margin-top:8px;">' +
-          '<span>🧊 開啟 3D 立體地形與等高／衛星地圖</span>' +
+          '<span>🧊 開啟 3D 立體地形與氣候農產詳解</span>' +
         '</button>' +
       '</div>';
     });
@@ -2294,6 +2862,91 @@
     });
   }
 
+  /* ---------- 綁定時代政經面板互動事件（供 #ref/era_economy 與 #ref/geography/era_economy 共用） ---------- */
+  function bindEraEconomyEvents(container, onReRender, onJumpScripture, onOpenGeoScene, onOpenGeoTraj) {
+    container.querySelectorAll('[data-ga-econview]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.eraEconView = btn.getAttribute('data-ga-econview') || 'detail';
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-eraecon]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.eraEconId = btn.getAttribute('data-ga-eraecon');
+        state.eraEconView = 'detail';
+        onReRender();
+        var sh = container.querySelector('#gaEraEconShowcase');
+        if (sh) sh.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+    container.querySelectorAll('[data-ga-pickera]').forEach(function (row) {
+      row.addEventListener('click', function () {
+        state.eraEconId = row.getAttribute('data-ga-pickera');
+        state.eraEconView = 'detail';
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-jumptoscene]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sid = btn.getAttribute('data-ga-jumptoscene');
+        if (onOpenGeoScene) {
+          onOpenGeoScene(sid);
+        } else {
+          selectScene(sid);
+          onReRender();
+        }
+      });
+    });
+    container.querySelectorAll('[data-ga-jumptotraj]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var tid = btn.getAttribute('data-ga-jumptotraj');
+        if (onOpenGeoTraj) {
+          onOpenGeoTraj(tid);
+        } else {
+          selectTrajectory(tid);
+          onReRender();
+        }
+      });
+    });
+    var eInput = container.querySelector('#gaEraEconSearch');
+    if (eInput) {
+      var eComp = false;
+      eInput.addEventListener('compositionstart', function () { eComp = true; });
+      eInput.addEventListener('compositionend', function () {
+        eComp = false;
+        state.eraEconSearch = eInput.value;
+        onReRender();
+        var ag = container.querySelector('#gaEraEconSearch');
+        if (ag) { ag.focus(); ag.setSelectionRange(ag.value.length, ag.value.length); }
+      });
+      eInput.addEventListener('input', function () {
+        if (eComp) return;
+        state.eraEconSearch = eInput.value;
+        onReRender();
+        var ag = container.querySelector('#gaEraEconSearch');
+        if (ag) { ag.focus(); ag.setSelectionRange(ag.value.length, ag.value.length); }
+      });
+    }
+    var eClr = container.querySelector('[data-ga-cleareconsearch]');
+    if (eClr) {
+      eClr.addEventListener('click', function () {
+        state.eraEconSearch = '';
+        onReRender();
+      });
+    }
+  }
+
+  /* ---------- 獨立入口：渲染 聖經補充資料 #ref/era_economy 面板 ---------- */
+  function renderEraEconomyPanel(container, onReRender, onJumpScripture, onOpenGeoScene, onOpenGeoTraj) {
+    var atlas = getAtlas();
+    if (!atlas) {
+      container.innerHTML = '<p class="placeholder">各時代政經與主要產業資料庫載入中...</p>';
+      return;
+    }
+    container.innerHTML = renderEraEconomyHtml(atlas);
+    bindEraEconomyEvents(container, onReRender, onJumpScripture, onOpenGeoScene, onOpenGeoTraj);
+  }
+
   /* ---------- 總入口：渲染 #ref/geography 面板並綁定互動 ---------- */
   function renderPanel(container, legacyRoutesAndPlacesHtmlFn, onReRender, onJumpScripture) {
     var atlas = getAtlas();
@@ -2306,16 +2959,18 @@
     var navHtml = '<div class="ga-top-subtabs" role="tablist" aria-label="聖經地理子分頁">' +
       '<button type="button" class="ga-subtab-btn' + (state.subTab === 'trajectories' ? ' active' : '') + '" data-ga-subtab="trajectories">👣 六大聖經足跡與移動軌跡</button>' +
       '<button type="button" class="ga-subtab-btn' + (state.subTab === 'scenes' ? ' active' : '') + '" data-ga-subtab="scenes">🧊 創世至啟示 36 大地理場景</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'era_economy' ? ' active' : '') + '" data-ga-subtab="era_economy">🏛️ 九大時代政經與主要產業</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'framework' ? ' active' : '') + '" data-ga-subtab="framework">🌡️ 氣候農曆・五縱帶・地形剖面</button>' +
       '<button type="button" class="ga-subtab-btn' + (state.subTab === 'dem_lab' ? ' active' : '') + '" data-ga-subtab="dem_lab">🏔️ 3D 地形模型實驗室與古地圖</button>' +
-      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'framework' ? ' active' : '') + '" data-ga-subtab="framework">🧭 五縱帶・氣候水文・地形剖面</button>' +
       '<button type="button" class="ga-subtab-btn' + (state.subTab === 'routes_places' ? ' active' : '') + '" data-ga-subtab="routes_places">🚩 九大動線示意圖與百處地名百科</button>' +
     '</div>';
 
     var bodyHtml = '';
     if (state.subTab === 'trajectories') bodyHtml = renderTrajectoriesTabHtml(atlas, dem);
     else if (state.subTab === 'scenes') bodyHtml = renderScenesTabHtml(atlas, dem);
+    else if (state.subTab === 'era_economy') bodyHtml = renderEraEconomyHtml(atlas);
     else if (state.subTab === 'framework') bodyHtml = renderFrameworkTabHtml(atlas, dem);
-    else if (state.subTab === 'dem_lab') bodyHtml = renderDemLabTabHtml(dem);
+    else if (state.subTab === 'dem_lab') bodyHtml = renderDemLabTabHtml(dem, atlas);
     else bodyHtml = legacyRoutesAndPlacesHtmlFn ? legacyRoutesAndPlacesHtmlFn() : '';
 
     container.innerHTML = navHtml + bodyHtml;
@@ -2400,6 +3055,26 @@
     container.querySelectorAll('[data-ga-layer]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.layerMode = btn.getAttribute('data-ga-layer');
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-togglehud]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.showClimateHud = !state.showClimateHud;
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-climo]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.climographId = btn.getAttribute('data-ga-climo') || 'jerusalem';
+        onReRender();
+      });
+    });
+    container.querySelectorAll('[data-ga-openeraecon]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var eid = btn.getAttribute('data-ga-openeraecon');
+        selectEraEconomy(eid, 'detail');
+        state.subTab = 'era_economy';
         onReRender();
       });
     });
@@ -2522,7 +3197,17 @@
 
     var sInput = container.querySelector('#gaSceneSearch');
     if (sInput) {
+      var sComp = false;
+      sInput.addEventListener('compositionstart', function () { sComp = true; });
+      sInput.addEventListener('compositionend', function () {
+        sComp = false;
+        state.searchQuery = sInput.value;
+        onReRender();
+        var again = container.querySelector('#gaSceneSearch');
+        if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+      });
       sInput.addEventListener('input', function () {
+        if (sComp) return;
         state.searchQuery = sInput.value;
         onReRender();
         var again = container.querySelector('#gaSceneSearch');
@@ -2535,6 +3220,10 @@
         state.searchQuery = '';
         onReRender();
       });
+    }
+
+    if (state.subTab === 'era_economy') {
+      bindEraEconomyEvents(container, onReRender, onJumpScripture);
     }
 
     bind3DStageEvents(container, onJumpScripture, onReRender);
@@ -2578,11 +3267,21 @@
     if (layerMode) state.trajLayerMode = layerMode;
   }
 
+  function selectEraEconomy(eraId, viewMode) {
+    if (eraId) {
+      state.eraEconId = eraId;
+      state.eraEconSearch = '';
+    }
+    if (viewMode) state.eraEconView = viewMode;
+  }
+
   window.BibliaGeographyAtlas = {
     state: state,
     renderPanel: renderPanel,
+    renderEraEconomyPanel: renderEraEconomyPanel,
     renderWorkbenchGeoCardsHtml: renderWorkbenchGeoCardsHtml,
     selectScene: selectScene,
-    selectTrajectory: selectTrajectory
+    selectTrajectory: selectTrajectory,
+    selectEraEconomy: selectEraEconomy
   };
 })(window);

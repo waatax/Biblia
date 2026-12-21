@@ -45,8 +45,8 @@
 })();
 </script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;700&display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=57">
-<link rel="stylesheet" href="learning.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
+<link rel="stylesheet" href="learning.css?v=58">
 <script>
 /* 直接開啟經文網址（#read/書卷/章）時，趁 reader.js 還在下載就先抓這一卷的和合本。 */
 (function () {
@@ -343,18 +343,18 @@
           <div class="start-plan-icon" aria-hidden="true">📚</div>
           <div class="start-plan-heading">
             <h2 class="start-plan-title">聖經補充資料</h2>
-            <span class="start-plan-subtitle">66卷深度導讀 · 聖經地理3D地形圖集 · 歷史時間表 · 每日研經釋義</span>
+            <span class="start-plan-subtitle">66卷深度導讀 · 3D地理氣候農產 · 九大時代政經產業 · 原文詞庫</span>
           </div>
         </div>
 
         <div class="start-plan-body start-ref-body">
-          <p class="start-memory-lead">一站式聖經百科、3D 地形圖集與希伯來／希臘原文神學詞庫，深度查考隨手可得。</p>
+          <p class="start-memory-lead">一站式聖經百科、3D 地形與人文氣候圖集、各時代政經產業研究與原文神學詞庫，深度查考隨手可得。</p>
           <div class="start-situations start-ref-chips">
-            <a href="#ref/geography" class="start-situation"><span aria-hidden="true">🗺️</span>3D 聖經地理與六大足跡</a>
+            <a href="#ref/geography" class="start-situation"><span aria-hidden="true">🗺️</span>3D 聖經地理・氣候農產</a>
+            <a href="#ref/era_economy" class="start-situation"><span aria-hidden="true">🏛️</span>各時代政經與主要產業</a>
             <a href="#ref/word_study" class="start-situation"><span aria-hidden="true">🔤</span>378 筆原文神學詞庫</a>
             <a href="#ref/book_study" class="start-situation"><span aria-hidden="true">📖</span>66 卷深度導讀大綱</a>
             <a href="#ref/timeline" class="start-situation"><span aria-hidden="true">⏳</span>歷史年表與猶太曆</a>
-            <a href="#ref/ot_survey" class="start-situation"><span aria-hidden="true">📜</span>舊約與新約總覽</a>
             <a href="#ref/audio" class="start-situation"><span aria-hidden="true">🎧</span>多語真人有聲聖經</a>
           </div>
         </div>
@@ -1270,7 +1270,7 @@
   <main class="ref-main" id="refMain">
     <div class="ref-hero">
       <h1 class="ref-main-title">聖經補充資料</h1>
-      <p class="ref-subtitle">書卷導讀、年代編排、地理路線與主題研究</p>
+      <p class="ref-subtitle">書卷導讀、年代編排、3D 地理氣候農產、各時代政經產業與主題研究</p>
     </div>
 
     <!-- 頁籤導覽：依用途分四組 -->
@@ -1285,6 +1285,7 @@
       <span class="ref-tab-group">年代與地理</span>
       <button type="button" class="ref-tab-btn" data-reftab="timeline" role="tab" aria-selected="false"><span aria-hidden="true">⏳</span> 年代與圖表</button>
       <button type="button" class="ref-tab-btn" data-reftab="geography" role="tab" aria-selected="false"><span aria-hidden="true">🗺️</span> 聖經地理圖集</button>
+      <button type="button" class="ref-tab-btn" data-reftab="era_economy" role="tab" aria-selected="false"><span aria-hidden="true">🏛️</span> 時代政經產業</button>
       <button type="button" class="ref-tab-btn" data-reftab="characters" role="tab" aria-selected="false"><span aria-hidden="true">👥</span> 關鍵人物</button>
       <span class="ref-tab-break row" aria-hidden="true"></span>
       <span class="ref-tab-group">主題研究</span>
@@ -1309,6 +1310,7 @@
     <div id="refPanelNtSurvey" class="ref-panel" hidden></div>
     <div id="refPanelProphecy" class="ref-panel" hidden></div>
     <div id="refPanelGeography" class="ref-panel" hidden></div>
+    <div id="refPanelEraEconomy" class="ref-panel" hidden></div>
     <div id="refPanelCharacters" class="ref-panel" hidden></div>
     <div id="refPanelWordStudy" class="ref-panel" hidden></div>
     <div id="refPanelApologetics" class="ref-panel" hidden></div>
@@ -1738,13 +1740,13 @@
 <!-- 首屏只載入必要的小檔（defer：不阻擋畫面、依序執行）。
      研經導讀、時間軸等約 2 MB 參考資料改在進入「聖經補充資料」時才載入；
      經文依「版本 × 書卷」分檔按需載入；Strong 索引只在 Strong 搜尋時載入。 -->
-<script defer src="data/plan_2026_q4.js?v=57"></script>
-<script defer src="data/plan_2026_q3.js?v=57"></script>
-<script defer src="data/plan_su101_2026.js?v=57"></script>
-<script defer src="data/golden_verses.js?v=57"></script>
-<script defer src="data/morph_codes.js?v=57"></script>
-<script defer src="reader.js?v=57"></script>
-<script defer src="learning_engine.js?v=57"></script>
+<script defer src="data/plan_2026_q4.js?v=58"></script>
+<script defer src="data/plan_2026_q3.js?v=58"></script>
+<script defer src="data/plan_su101_2026.js?v=58"></script>
+<script defer src="data/golden_verses.js?v=58"></script>
+<script defer src="data/morph_codes.js?v=58"></script>
+<script defer src="reader.js?v=58"></script>
+<script defer src="learning_engine.js?v=58"></script>
 <script>
 /* 首頁背誦卡：顯示個人進度 */
 (function () {
@@ -1776,7 +1778,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
-<script defer src="data/books.js?v=57"></script>
+<script defer src="data/books.js?v=58"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

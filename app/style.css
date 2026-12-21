@@ -17522,6 +17522,764 @@ body.widescreen-mode .side-nav-btn,
   }
 }
 
+/* ==========================================================================
+ * v58 聖經人文地理、氣候農產 HUD、12 個月氣候農曆雙軸圖與九大時代政經產業系統
+ * ========================================================================== */
+
+/* --- 1. 地圖浮動人文氣候農產 HUD (2D / 3D 非遮擋毛玻璃疊層) --- */
+.ga-climate-hud {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 5;
+  max-width: min(360px, calc(100% - 135px));
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.80);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  color: #f8fafc;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  pointer-events: none;
+  line-height: 1.42;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.ga-climate-hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fef3c7;
+  font-variant-numeric: tabular-nums;
+}
+.ga-climate-hud-crops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.71rem;
+  color: #e2e8f0;
+}
+.ga-hud-crop {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.24);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #d1fae5;
+  font-weight: 600;
+}
+.ga-climate-hud-zone {
+  margin-top: 3px;
+  font-size: 0.69rem;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 2. 場景人文地理・氣候農產儀表板 (Human Geo KPI Dashboard) --- */
+.ga-hg-dashboard {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 4px solid #0284c7;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.ga-hg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.ga-hg-head-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ga-hg-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--fg);
+}
+.ga-hg-zone-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(2, 132, 199, 0.13);
+  color: #0369a1;
+  border: 1px solid rgba(2, 132, 199, 0.28);
+}
+html.dark .ga-hg-zone-badge,
+html.oled .ga-hg-zone-badge {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.ga-era-econ-jump {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  color: var(--accent);
+  font-weight: 700;
+}
+.ga-era-econ-jump:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.ga-hg-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.ga-hg-kpi-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ga-hg-kpi-lbl {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--fg-mute);
+}
+.ga-hg-kpi-val {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.ga-hg-kpi-sub {
+  font-size: 0.76rem;
+  color: var(--fg-dim);
+  line-height: 1.45;
+}
+.ga-hg-temp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ga-temp-pill,
+.ga-temp-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ga-temp-pill.summer {
+  background: rgba(234, 88, 12, 0.13);
+  color: #c2410c;
+}
+.ga-temp-pill.winter {
+  background: rgba(2, 132, 199, 0.13);
+  color: #0369a1;
+}
+.ga-temp-badge {
+  background: rgba(217, 119, 6, 0.13);
+  color: #b45309;
+}
+html.dark .ga-temp-pill.summer,
+html.oled .ga-temp-pill.summer { color: #fdba74; background: rgba(234, 88, 12, 0.22); }
+html.dark .ga-temp-pill.winter,
+html.oled .ga-temp-pill.winter { color: #7dd3fc; background: rgba(2, 132, 199, 0.24); }
+html.dark .ga-temp-badge,
+html.oled .ga-temp-badge { color: #fcd34d; background: rgba(217, 119, 6, 0.22); }
+
+/* 雨量刻度條 (標示 200mm 無灌溉旱農極限) */
+.ga-rain-gauge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ga-rain-track {
+  position: relative;
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 65%, transparent);
+  overflow: visible;
+}
+.ga-rain-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.ga-rain-fill.arid { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.ga-rain-fill.semi { background: linear-gradient(90deg, #ca8a04, #eab308); }
+.ga-rain-fill.med  { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.ga-rain-fill.wet  { background: linear-gradient(90deg, #0369a1, #0d9488); }
+.ga-rain-thresh {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 13px;
+  background: #dc2626;
+  border-radius: 1px;
+}
+.ga-rain-lvl {
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ga-rain-lvl.arid, .ga-rain-lvl.semi { color: #b45309; }
+.ga-rain-lvl.med, .ga-rain-lvl.wet { color: #0369a1; }
+html.dark .ga-rain-lvl.arid, html.dark .ga-rain-lvl.semi,
+html.oled .ga-rain-lvl.arid, html.oled .ga-rain-lvl.semi { color: #fbbf24; }
+html.dark .ga-rain-lvl.med, html.dark .ga-rain-lvl.wet,
+html.oled .ga-rain-lvl.med, html.oled .ga-rain-lvl.wet { color: #7dd3fc; }
+
+/* 農作物與地方產業標籤雲 */
+.ga-chip-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ga-crop-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+}
+.ga-ind-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-soft));
+  color: var(--fg);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+}
+html.dark .ga-crop-chip,
+html.oled .ga-crop-chip {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.34);
+}
+
+/* 新增兩張政經與人文解經深度卡強調色條 */
+.ga-dossier-polecon {
+  border-left: 4px solid #7c3aed;
+}
+.ga-dossier-humangeo {
+  border-left: 4px solid #16a34a;
+}
+
+/* 軌跡人文氣候與政經脈絡條 */
+.ga-traj-hg-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 4px solid #0284c7;
+}
+.ga-traj-hg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+.ga-traj-hg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 14px;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--fg-dim);
+}
+.ga-traj-hg-grid span {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+/* --- 3. 12 個月 WMO/IMS 氣候與基色農曆雙軸互動 SVG 圖 --- */
+.ga-climo-panel {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 15px 16px;
+  margin-bottom: 18px;
+}
+.ga-climo-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ga-climo-stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ga-climo-stat span {
+  font-size: 0.72rem;
+  color: var(--fg-mute);
+}
+.ga-climo-stat strong {
+  font-size: 0.9rem;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.ga-climo-stat strong.rain-hl {
+  color: #0284c7;
+}
+html.dark .ga-climo-stat strong.rain-hl,
+html.oled .ga-climo-stat strong.rain-hl {
+  color: #38bdf8;
+}
+.ga-climo-svg {
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+  display: block;
+}
+.ga-climo-dryband {
+  fill: rgba(245, 158, 11, 0.09);
+}
+.ga-climo-drylbl {
+  fill: #b45309;
+  font-size: 11px;
+  font-weight: 700;
+}
+html.dark .ga-climo-drylbl,
+html.oled .ga-climo-drylbl {
+  fill: #fcd34d;
+}
+.ga-climo-seband.winter { fill: rgba(2, 132, 199, 0.16); stroke: rgba(2, 132, 199, 0.35); }
+.ga-climo-seband.spring { fill: rgba(22, 163, 74, 0.18); stroke: rgba(22, 163, 74, 0.38); }
+.ga-climo-seband.wheat  { fill: rgba(202, 138, 4, 0.18); stroke: rgba(202, 138, 4, 0.38); }
+.ga-climo-seband.summer { fill: rgba(234, 88, 12, 0.16); stroke: rgba(234, 88, 12, 0.35); }
+.ga-climo-seband.autumn { fill: rgba(147, 51, 234, 0.16); stroke: rgba(147, 51, 234, 0.35); }
+.ga-climo-selbl {
+  fill: var(--fg);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.ga-climo-axistitle {
+  font-size: 11px;
+  font-weight: 800;
+}
+.ga-climo-axistitle.rain,
+.ga-climo-axnum.rain,
+.ga-climo-val.rain {
+  fill: #0284c7;
+}
+.ga-climo-axistitle.temp,
+.ga-climo-axnum.temp,
+.ga-climo-val.temp {
+  fill: #dc2626;
+}
+html.dark .ga-climo-axistitle.rain, html.dark .ga-climo-axnum.rain, html.dark .ga-climo-val.rain,
+html.oled .ga-climo-axistitle.rain, html.oled .ga-climo-axnum.rain, html.oled .ga-climo-val.rain {
+  fill: #38bdf8;
+}
+html.dark .ga-climo-axistitle.temp, html.dark .ga-climo-axnum.temp, html.dark .ga-climo-val.temp,
+html.oled .ga-climo-axistitle.temp, html.oled .ga-climo-axnum.temp, html.oled .ga-climo-val.temp {
+  fill: #fb923c;
+}
+.ga-climo-axnum,
+.ga-climo-val {
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.ga-climo-val-in {
+  fill: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.ga-climo-tline-casing {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+.ga-climo-tline {
+  fill: none;
+  stroke: #ea580c;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ga-climo-tdot {
+  fill: #ea580c;
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.ga-climo-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.ga-climo-meta-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.ga-climo-meta-box p {
+  margin: 4px 0 0;
+  color: var(--fg-dim);
+}
+.ga-climo-meta-wide {
+  grid-column: 1 / -1;
+}
+.ga-climo-verses {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ga-climo-verse-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--fg-dim);
+}
+/* 五縱帶寬幅卡片排版（防止 1280px 窄欄截斷雨量與海拔膠囊） */
+.ga-zones-grid {
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+}
+.ga-zone-card .ga-elev-pill,
+.ga-zone-card .ga-rain-pill,
+.ga-zone-card .ga-temp-badge {
+  white-space: normal;
+  line-height: 1.38;
+  border-radius: 7px;
+  padding: 3px 8px;
+}
+.ga-zone-chips {
+  margin-bottom: 7px;
+  font-size: 0.78rem;
+}
+.ga-zone-chips strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--fg-dim);
+}
+.ga-species-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.ga-species-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.ga-species-cat {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+.ga-species-meta {
+  font-size: 0.82rem;
+  color: var(--fg-dim);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+.ga-dem-hg-line {
+  font-size: 0.76rem;
+  color: var(--fg-dim);
+  margin-bottom: 7px;
+  line-height: 1.45;
+}
+
+/* --- 4. 九大時代主要產業與政經狀況旗艦模組 --- */
+.ga-econ-toolbar {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.ga-era-pill.dimmed {
+  opacity: 0.48;
+}
+.ga-econ-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.ga-econ-arch-pill,
+.ga-econ-books-pill,
+.ga-econ-cat-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+.ga-econ-arch-pill {
+  background: rgba(124, 58, 237, 0.12);
+  color: #6d28d9;
+}
+.ga-econ-books-pill {
+  background: rgba(13, 148, 136, 0.13);
+  color: #0f766e;
+}
+.ga-econ-cat-tag {
+  background: rgba(180, 83, 9, 0.12);
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+html.dark .ga-econ-arch-pill, html.oled .ga-econ-arch-pill { color: #c4b5fd; background: rgba(139, 92, 246, 0.22); }
+html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; background: rgba(20, 184, 166, 0.22); }
+.ga-econ-lead {
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--fg);
+  background: var(--bg-soft);
+  border-left: 4px solid var(--accent);
+  padding: 11px 14px;
+  border-radius: 8px;
+  margin: 0 0 14px;
+}
+.ga-econ-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ga-econ-kpi {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ga-econ-kpi strong {
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+.ga-econ-kpi span {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.ga-ind-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ga-ind-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 11px;
+  padding: 13px 15px;
+}
+.ga-ind-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.ga-ind-card-icon {
+  font-size: 1.35rem;
+}
+.ga-ind-card-head h5 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.ga-arch-evidence {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  border: 1px dashed color-mix(in srgb, var(--accent) 34%, var(--line));
+  font-size: 0.81rem;
+  line-height: 1.55;
+  color: var(--fg-dim);
+}
+.ga-exeg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ga-exeg-case-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ga-exeg-case-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ga-exeg-num {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--accent);
+  color: #fff;
+}
+.ga-exeg-case-head h5 {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.ga-exeg-quote {
+  margin: 0;
+  font-size: 0.84rem;
+}
+.ga-econ-crosslinks {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.ga-econ-cross-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fg-dim);
+  margin-bottom: 8px;
+}
+.ga-econ-cross-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ga-econ-table-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.ga-econ-table td,
+.ga-econ-table th {
+  vertical-align: top;
+  line-height: 1.55;
+}
+.ga-econ-matrix-row {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.ga-econ-matrix-row:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg)) !important;
+}
+.ga-row-open-cta {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.ga-muted-sm {
+  color: var(--fg-mute);
+  font-size: 0.75rem;
+}
+
+/* 雙欄研經台人文地理微標籤 */
+.ga-wb-hg-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.ga-wb-hg-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background: color-mix(in srgb, #0284c7 11%, var(--bg));
+  border: 1px solid color-mix(in srgb, #0284c7 26%, var(--line));
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 淺色主題未選中膠囊與分頁按鈕對比精修 */
+.ga-econ-toolbar .ga-layer-btn:not(.active),
+.ga-era-economy-wrap .ga-era-pill:not(.active),
+.ga-climo-panel .ga-era-pill:not(.active) {
+  background: var(--bg);
+  color: var(--fg);
+  border-color: color-mix(in srgb, var(--fg-mute) 34%, var(--line));
+}
+.ga-econ-toolbar .ga-layer-btn:not(.active):hover,
+.ga-era-economy-wrap .ga-era-pill:not(.active):hover,
+.ga-climo-panel .ga-era-pill:not(.active):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 響應式斷點 */
+@media (max-width: 1080px) {
+  .ga-hg-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ga-exeg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .ga-traj-hg-grid,
+  .ga-econ-kpi-strip,
+  .ga-ind-grid,
+  .ga-climo-meta-grid {
+    grid-template-columns: 1fr;
+  }
+  .ga-climo-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ga-hg-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .ga-climate-hud {
+    display: none;
+  }
+  .ga-hg-dashboard,
+  .ga-climo-panel,
+  .ga-econ-table-card {
+    padding: 12px;
+  }
+}
+
 /* 尊重系統減少動態偏好 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -355,13 +355,13 @@ var BIBLIA = (function () {
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
   var GEO_SCRIPTS = [
-    'data/bible_geography_dem.js?v=57',
-    'data/bible_geography_atlas.js?v=57',
-    'data/geography_atlas_renderer.js?v=57'
+    'data/bible_geography_dem.js?v=58',
+    'data/bible_geography_atlas.js?v=58',
+    'data/geography_atlas_renderer.js?v=58'
   ];
 
   var WORD_STUDY_SCRIPTS = [
-    'data/word_studies.js?v=57'
+    'data/word_studies.js?v=58'
   ];
 
   var REF_SCRIPTS = [
@@ -373,10 +373,10 @@ var BIBLIA = (function () {
     'data/book_studies_nt.js',
     'data/book_guide_renderer.js',
     'data/timeline_data.js',
-    'data/bible_chronology.js?v=57',
-    'data/ref_infographics.js?v=57',
+    'data/bible_chronology.js?v=58',
+    'data/ref_infographics.js?v=58',
     'data/reader_tutorial.js',
-    'data/knowledge_base.js?v=57',
+    'data/knowledge_base.js?v=58',
     'data/challenge_data.js',
     'data/hermeneutics_guide.js'
   ].concat(WORD_STUDY_SCRIPTS, GEO_SCRIPTS);
@@ -741,7 +741,7 @@ var BIBLIA = (function () {
       'startRefBtn', 'startTutorialBtn', 'readerRefBtn', 'planRefBtn', 'refHomeBtn', 'refReaderBtn',
       'refPlanBtn', 'refThemeBtn', 'refNavTabs', 'refPanelSu101', 'refPanelIntros',
       'refPanelBookStudy', 'refPanelOtSurvey', 'refPanelNtSurvey',
-      'refPanelProphecy', 'refPanelGeography', 'refPanelCharacters', 'refPanelWordStudy',
+      'refPanelProphecy', 'refPanelGeography', 'refPanelEraEconomy', 'refPanelCharacters', 'refPanelWordStudy',
       'refPanelApologetics', 'refPanelCovenantsCreeds', 'refWidescreenBtn', 'refMain',
       'refPanelRevStudy', 'refPanelTimeline', 'refPanelReaderGuide', 'refPanelHermeneutics', 'refPanelLearning',
       'startDailyVerseCard', 'dailyVerseTheme', 'dailyVerseShuffleBtn', 'dailyVerseText',
@@ -2650,6 +2650,11 @@ var BIBLIA = (function () {
         else if (gs.subTab === 'scenes' && gs.sceneId) refHash += '/' + gs.sceneId;
         else if (gs.subTab) refHash += '/' + gs.subTab;
       }
+      if (refState && refState.activeTab === 'era_economy' && window.BibliaGeographyAtlas) {
+        var ge = window.BibliaGeographyAtlas.state;
+        if (ge.eraEconView === 'matrix' || ge.eraEconView === 'currency') refHash += '/' + ge.eraEconView;
+        else if (ge.eraEconId) refHash += '/' + ge.eraEconId;
+      }
       targetHash = refHash;
       stateObj = { view: 'ref', tab: refState.activeTab, bookNo: refState.currentBookStudyNo };
     } else if (el.searchView && !el.searchView.hidden) {
@@ -2741,11 +2746,19 @@ var BIBLIA = (function () {
             refState.pendingGeoTraj = subParam.toLowerCase();
           } else if (/^sc\d{2}$/i.test(subParam)) {
             refState.pendingGeoScene = subParam.toLowerCase();
-          } else if (['trajectories', 'scenes', 'framework', 'dem_lab', 'routes_places'].indexOf(subParam) !== -1) {
+          } else if (['trajectories', 'scenes', 'era_economy', 'framework', 'dem_lab', 'routes_places'].indexOf(subParam) !== -1) {
             refState.pendingGeoSubTab = subParam;
           } else {
             refState.pendingGeoSubTab = 'routes_places';
             refState.geoSearch = subParam;
+          }
+        }
+        if (refTab === 'era_economy' && subParam) {
+          if (subParam === 'matrix' || subParam === 'currency') {
+            refState.pendingEraEconView = subParam;
+          } else if (/^era[0-9a-z]+$/i.test(subParam)) {
+            refState.pendingEraEconId = subParam.toLowerCase();
+            refState.pendingEraEconView = 'detail';
           }
         }
         if (refTab === 'intros' && subParam) {
@@ -4263,6 +4276,7 @@ var BIBLIA = (function () {
           var tab = btn.getAttribute('data-reftab');
           refState.activeTab = tab;
           renderRefView();
+          updateHash();
         });
       });
     }
@@ -4328,6 +4342,7 @@ var BIBLIA = (function () {
     if (el.refPanelNtSurvey) el.refPanelNtSurvey.hidden = (refState.activeTab !== 'nt_survey');
     if (el.refPanelProphecy) el.refPanelProphecy.hidden = (refState.activeTab !== 'prophecy');
     if (el.refPanelGeography) el.refPanelGeography.hidden = (refState.activeTab !== 'geography');
+    if (el.refPanelEraEconomy) el.refPanelEraEconomy.hidden = (refState.activeTab !== 'era_economy');
     if (el.refPanelCharacters) el.refPanelCharacters.hidden = (refState.activeTab !== 'characters');
     if (el.refPanelWordStudy) el.refPanelWordStudy.hidden = (refState.activeTab !== 'word_study');
     if (el.refPanelApologetics) el.refPanelApologetics.hidden = (refState.activeTab !== 'apologetics');
@@ -4347,17 +4362,23 @@ var BIBLIA = (function () {
       return;
     }
 
-    // 聖經地理圖集採輕量快車道：僅載入 3 個地理小檔（~380 KB），不需苦等 5 MB 全套研經導讀與題庫
-    if (refState.activeTab === 'geography') {
+    // 聖經地理圖集與九大時代政經產業採輕量快車道：僅載入 3 個地理小檔，秒開免苦等全套 5 MB 參考檔
+    if (refState.activeTab === 'geography' || refState.activeTab === 'era_economy') {
+      var targetPanel = refState.activeTab === 'era_economy' ? el.refPanelEraEconomy : el.refPanelGeography;
       if (!geoDataReady()) {
-        if (el.refPanelGeography) el.refPanelGeography.innerHTML = '<div class="reader-skeleton ref-skeleton" role="status" aria-label="聖經地理圖集載入中">' +
+        if (targetPanel) targetPanel.innerHTML = '<div class="reader-skeleton ref-skeleton" role="status" aria-label="聖經地理與時代政經載入中">' +
           '<div class="sk-line" style="width:55%"></div><div class="sk-line"></div><div class="sk-line" style="width:80%"></div></div>';
+        var reqTab = refState.activeTab;
         ensureGeographyData(function () {
-          if (el.refView && !el.refView.hidden && refState.activeTab === 'geography') renderRefPanelGeography();
+          if (el.refView && !el.refView.hidden && refState.activeTab === reqTab) {
+            if (reqTab === 'era_economy') renderRefPanelEraEconomy();
+            else renderRefPanelGeography();
+          }
         });
         return;
       }
-      renderRefPanelGeography();
+      if (refState.activeTab === 'era_economy') renderRefPanelEraEconomy();
+      else renderRefPanelGeography();
       return;
     }
 
@@ -4402,6 +4423,7 @@ var BIBLIA = (function () {
     else if (refState.activeTab === 'nt_survey') renderRefPanelNtSurvey();
     else if (refState.activeTab === 'prophecy') renderRefPanelProphecy();
     else if (refState.activeTab === 'geography') renderRefPanelGeography();
+    else if (refState.activeTab === 'era_economy') renderRefPanelEraEconomy();
     else if (refState.activeTab === 'characters') renderRefPanelCharacters();
     else if (refState.activeTab === 'word_study') renderRefPanelWordStudy();
     else if (refState.activeTab === 'apologetics') renderRefPanelApologetics();
@@ -5663,6 +5685,40 @@ var BIBLIA = (function () {
     if (igG) igG.bind(container, igGCtx);
   }
 
+  /* ===================== 2B. 聖經九大時代主要產業與政經狀況面板 ===================== */
+  function renderRefPanelEraEconomy() {
+    var container = el.refPanelEraEconomy;
+    if (!container) return;
+
+    var ga = window.BibliaGeographyAtlas;
+    if (ga && typeof ga.renderEraEconomyPanel === 'function') {
+      if (refState.pendingEraEconId || refState.pendingEraEconView) {
+        ga.selectEraEconomy(refState.pendingEraEconId || null, refState.pendingEraEconView || null);
+        refState.pendingEraEconId = '';
+        refState.pendingEraEconView = '';
+      }
+      ga.renderEraEconomyPanel(
+        container,
+        function () {
+          renderRefPanelEraEconomy();
+          updateHash({ replace: true });
+        },
+        jumpToScriptureRef,
+        function (sceneId) {
+          ga.selectScene(sceneId);
+          showRef('geography');
+        },
+        function (trajId) {
+          ga.selectTrajectory(trajId);
+          showRef('geography');
+        }
+      );
+      bindScriptureJumpLinks(container);
+    } else {
+      container.innerHTML = '<div class="ref-empty-state">各時代政經與主要產業資料庫載入中...</div>';
+    }
+  }
+
   /* ===================== 3. 聖經關鍵人物志面板 ===================== */
   function renderRefPanelCharacters() {
     var container = el.refPanelCharacters;
@@ -6799,6 +6855,16 @@ var BIBLIA = (function () {
           window.BibliaGeographyAtlas.selectScene(sid);
         }
         showRef('geography');
+      });
+    });
+
+    el.workbenchBody.querySelectorAll('[data-ga-openeraecon]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var eid = btn.getAttribute('data-ga-openeraecon');
+        if (window.BibliaGeographyAtlas && eid) {
+          window.BibliaGeographyAtlas.selectEraEconomy(eid, 'detail');
+        }
+        showRef('era_economy');
       });
     });
 

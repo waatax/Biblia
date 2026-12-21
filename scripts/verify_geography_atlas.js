@@ -41,6 +41,53 @@ for (let b = 1; b <= 66; b++) {
   if (!Array.isArray(list) || list.length === 0) err('書卷 #' + b + ' 無任何地理場景對應');
 }
 
+// 1B. 檢查 36 場景人文地理、8 DEM 區域人文摘要、5 組氣候農曆圖、8 項七大特產與 9 大時代政經產業檔案
+ATLAS.scenes.forEach((sc) => {
+  const hg = sc.humanGeo;
+  if (!hg || !hg.avgTempC || !hg.annualRainMm || !Array.isArray(hg.crops) || !hg.crops.length || !Array.isArray(hg.industries) || !hg.industries.length || !hg.politicalEconomy || !hg.exegeticalKey) {
+    err(`場景 ${sc.id} 缺少完整人文地理資料 (humanGeo)`);
+  }
+});
+Object.keys(DEM.regions).forEach((rid) => {
+  if (!ATLAS.regionHumanGeo || !ATLAS.regionHumanGeo[rid]) err(`區域 ${rid} 缺少 regionHumanGeo 資料`);
+});
+if (!Array.isArray(ATLAS.climographs) || ATLAS.climographs.length < 5) {
+  err('預期至少 5 組實測氣候農曆圖 (climographs)');
+} else {
+  ATLAS.climographs.forEach((cg) => {
+    if (!Array.isArray(cg.tempMean) || cg.tempMean.length !== 12 || !Array.isArray(cg.rainMm) || cg.rainMm.length !== 12) {
+      err(`氣候圖 ${cg.id} 缺少 12 個月完整數值`);
+    }
+  });
+}
+if (!Array.isArray(ATLAS.sevenSpecies) || ATLAS.sevenSpecies.length < 8) {
+  err('預期至少 8 項聖經七大特產與工藝圖鑑');
+}
+if (!Array.isArray(ATLAS.eraEconomy) || ATLAS.eraEconomy.length !== 9) {
+  err('預期 9 大聖經時代政經與產業專題，實際為 ' + (ATLAS.eraEconomy ? ATLAS.eraEconomy.length : 0));
+} else {
+  ATLAS.eraEconomy.forEach((e) => {
+    if (!e.politicalLandscape || !e.economicSystem || !Array.isArray(e.majorIndustries) || e.majorIndustries.length < 4) {
+      err(`時代政經 ${e.id} 缺少完整政經或四大產業內容`);
+    }
+    if (!Array.isArray(e.exegeticalCases) || e.exegeticalCases.length < 3) {
+      err(`時代政經 ${e.id} 缺少至少 3 則經文解讀實戰`);
+    } else {
+      e.exegeticalCases.forEach((cs) => {
+        if (!cs.verseQuote || cs.verseQuote.length < 4) err(`時代政經 ${e.id} 經文案例缺少和合本引文: ${cs.quoteRef}`);
+      });
+    }
+  });
+}
+if (!Array.isArray(ATLAS.weightsAndCurrencies) || ATLAS.weightsAndCurrencies.length < 8) {
+  err('預期至少 8 項聖經貨幣與度量衡換算條目');
+}
+for (let b = 1; b <= 66; b++) {
+  if (!ATLAS.bookEraEconomyMap || !ATLAS.bookEraEconomyMap[String(b)]) {
+    err('書卷 #' + b + ' 缺少時代政經對應 (bookEraEconomyMap)');
+  }
+}
+
 // 2. 檢查所有實體圖檔簽章、解析度 (強制驗證 ≥1080p Full HD 規範) 與 16-bit DEM
 let totalImgBytes = 0;
 let imgCount = 0;
@@ -202,11 +249,38 @@ for (const sc of ATLAS.scenes) {
     renderedViews++;
   }
 }
-for (const tab of ['trajectories', 'framework', 'dem_lab', 'routes_places']) {
+for (const tab of ['trajectories', 'era_economy', 'framework', 'dem_lab', 'routes_places']) {
   RENDERER.state.subTab = tab;
   const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
   RENDERER.renderPanel(box, () => '<div>legacy</div>', () => {}, () => {});
   if (!box.innerHTML || box.innerHTML.length < 10) err(`子分頁渲染異常: ${tab}`);
+  renderedViews++;
+}
+// 模擬獨立時代政經面板 (#ref/era_economy) 3 種視圖 × 9 大時代渲染
+for (const viewMode of ['detail', 'matrix', 'currency']) {
+  if (viewMode === 'detail') {
+    for (const era of ATLAS.eraEconomy) {
+      RENDERER.selectEraEconomy(era.id, 'detail');
+      const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+      RENDERER.renderEraEconomyPanel(box, () => {}, () => {}, () => {}, () => {});
+      if (!box.innerHTML || box.innerHTML.length < 1200) err(`時代政經渲染異常: ${era.id}`);
+      renderedViews++;
+    }
+  } else {
+    RENDERER.selectEraEconomy('era1', viewMode);
+    const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+    RENDERER.renderEraEconomyPanel(box, () => {}, () => {}, () => {}, () => {});
+    if (!box.innerHTML || box.innerHTML.length < 800) err(`時代政經視圖渲染異常: ${viewMode}`);
+    renderedViews++;
+  }
+}
+// 模擬 5 組氣候農曆圖渲染
+RENDERER.state.subTab = 'framework';
+for (const cg of ATLAS.climographs) {
+  RENDERER.state.climographId = cg.id;
+  const box = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+  RENDERER.renderPanel(box, () => '<div>legacy</div>', () => {}, () => {});
+  if (!box.innerHTML || !box.innerHTML.includes('ga-climo-svg')) err(`氣候農曆圖渲染異常: ${cg.id}`);
   renderedViews++;
 }
 // 模擬六大聖經足跡所有路段於 topo / sat / 3d 渲染，確認每段站點 100% 標示於地圖與右側清單
@@ -249,7 +323,7 @@ for (let b = 1; b <= 66; b++) {
 }
 
 console.log(`=== Biblia Geography Atlas RPDCA Audit ===`);
-console.log(`場景數: ${ATLAS.scenes.length} | 六大軌跡: ${(ATLAS.trajectories || []).length} 條 / ${totalTrajLegs} 階段 / ${totalTrajStops} 站 | 3D DEM 區域: ${Object.keys(DEM.regions).length} | 剖面線: ${DEM.transects.length} | 實體圖檔: ${imgCount} 幅 (${(totalImgBytes / 1024 / 1024).toFixed(2)} MB) | 渲染視圖模擬: ${renderedViews} 次 | 和合本引句核對: ${quoteChecks} 處`);
+console.log(`場景數: ${ATLAS.scenes.length} (100% 人文氣候農產) | 六大軌跡: ${(ATLAS.trajectories || []).length} 條 / ${totalTrajLegs} 階段 / ${totalTrajStops} 站 | 時代政經: ${(ATLAS.eraEconomy || []).length} 大時期 | 氣候農曆圖: ${(ATLAS.climographs || []).length} 組 | 3D DEM 區域: ${Object.keys(DEM.regions).length} | 剖面線: ${DEM.transects.length} | 實體圖檔: ${imgCount} 幅 (${(totalImgBytes / 1024 / 1024).toFixed(2)} MB) | 渲染視圖模擬: ${renderedViews} 次 | 和合本引句核對: ${quoteChecks} 處`);
 if (warnings.length) {
   console.log(`\n[WARNINGS: ${warnings.length}]`);
   warnings.forEach((w) => console.log('  ⚠ ' + w));

@@ -1036,6 +1036,12 @@
         html += '<a href="' + atlasHref + '" class="stop-jump-btn" style="display:inline-flex;align-items:center;gap:5px;text-decoration:none;">' +
           '🗺️ #' + scObj.order + ' ' + escapeHtml(scObj.title.split('（')[0]) + ' (' + escapeHtml(scObj.primaryRef) + ')</a>';
       });
+      var gEraEconId = gAtlas.bookEraEconomyMap && gAtlas.bookEraEconomyMap[String(bookNo)];
+      if (gEraEconId) {
+        var econHref = (isStandalone ? 'index.html#ref/era_economy/' : '#ref/era_economy/') + gEraEconId;
+        html += '<a href="' + econHref + '" class="stop-jump-btn" style="display:inline-flex;align-items:center;gap:5px;text-decoration:none;">' +
+          '🏛️ 本卷時代主要產業與政經背景詳解</a>';
+      }
       html += '  </div>';
       html += '</div>';
     }
