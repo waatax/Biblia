@@ -135,7 +135,33 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 2 * r * math.asin(min(1.0, math.sqrt(a)))
 
 
+def load_jesus_red_letter():
+    p = os.path.join(ROOT, "app", "data", "jesus_red_letter.js")
+    if not os.path.exists(p):
+        return {}
+    raw = open(p, encoding="utf-8").read()
+    marker = "window.BIBLIA_JESUS_RED_LETTER = "
+    idx = raw.find(marker)
+    if idx < 0:
+        return {}
+    return json.loads(raw[idx + len(marker):].rstrip(";\n\r "))
+
+
+def extract_red_saying(ref_str, books_by_zh, rl_data):
+    v_text, b_no, ch_no, v_no = get_unv_verse(ref_str, books_by_zh)
+    spans_map = (rl_data.get("spans") or {}).get(str(b_no), {})
+    val = spans_map.get(f"{ch_no}:{v_no}")
+    if not val:
+        raise ValueError(f"redSayingRef {ref_str} 在 jesus_red_letter.js 中非耶穌紅字經節！")
+    if val == 1:
+        red_txt = v_text
+    else:
+        red_txt = "".join(v_text[s:e] for s, e in val)
+    return red_txt.strip()
+
+
 def compile_trajectories(dem_data, books_by_zh):
+    rl_data = load_jesus_red_letter()
     compiled = []
     book_traj_map = {}
     total_stops = 0
@@ -171,7 +197,7 @@ def compile_trajectories(dem_data, books_by_zh):
                 if prev_pt is not None:
                     leg_km += haversine_km(prev_pt[0], prev_pt[1], lat, lon)
                 prev_pt = (lat, lon)
-                compiled_stops.append({
+                stop_obj = {
                     "seq": s_idx,
                     "n": st["n"],
                     "lat": lat,
@@ -184,11 +210,21 @@ def compile_trajectories(dem_data, books_by_zh):
                     "jumpChap": ch_no,
                     "jumpVerse": v_no,
                     "tentative": bool(st.get("tentative", False)),
-                })
+                }
+                if st.get("dateTag"):
+                    stop_obj["dateTag"] = st["dateTag"]
+                if st.get("parallelRefs"):
+                    stop_obj["parallelRefs"] = st["parallelRefs"]
+                if st.get("footstepChap"):
+                    stop_obj["footstepChap"] = st["footstepChap"]
+                if st.get("redSayingRef"):
+                    stop_obj["redSayingRef"] = st["redSayingRef"]
+                    stop_obj["redSaying"] = extract_red_saying(st["redSayingRef"], books_by_zh, rl_data)
+                compiled_stops.append(stop_obj)
                 tr_stops += 1
                 total_stops += 1
             tr_km += leg_km
-            compiled_legs.append({
+            leg_obj = {
                 "id": leg["id"],
                 "label": leg["label"],
                 "scriptureRange": leg["scriptureRange"],
@@ -198,13 +234,20 @@ def compile_trajectories(dem_data, books_by_zh):
                 "approxKm": int(round(leg_km)),
                 "stopCount": len(compiled_stops),
                 "stops": compiled_stops,
-            })
+            }
+            if leg.get("dateSpan"):
+                leg_obj["dateSpan"] = leg["dateSpan"]
+            if leg.get("passoverAnchor"):
+                leg_obj["passoverAnchor"] = leg["passoverAnchor"]
+            if leg.get("footstepChaps"):
+                leg_obj["footstepChaps"] = leg["footstepChaps"]
+            compiled_legs.append(leg_obj)
         for b in tr.get("books", []):
             bs = str(b)
             book_traj_map.setdefault(bs, [])
             if tr["id"] not in book_traj_map[bs]:
                 book_traj_map[bs].append(tr["id"])
-        compiled.append({
+        tr_obj = {
             "id": tr["id"],
             "order": tr["order"],
             "icon": tr["icon"],
@@ -219,7 +262,10 @@ def compile_trajectories(dem_data, books_by_zh):
             "totalStops": tr_stops,
             "approxKm": int(round(tr_km)),
             "legs": compiled_legs,
-        })
+        }
+        if tr.get("passoverAnchors"):
+            tr_obj["passoverAnchors"] = tr["passoverAnchors"]
+        compiled.append(tr_obj)
     return compiled, book_traj_map, total_stops
 
 

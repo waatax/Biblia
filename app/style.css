@@ -33,6 +33,11 @@
   --accent-ink: #ffffff;
   --ok: #2e6b49;
   --seal: #c0382b;
+  --jesus-red: #9f1b1b;
+  --jesus-red-bg: #fdf2f2;
+  --jesus-red-border: #efcaca;
+  --jesus-red-solid: #9f1b1b;
+  --jesus-red-solid-ink: #ffffff;
   --hit: #ffe8a3;
   --hit-line: #d49b38;
   --strong: #967442;
@@ -120,6 +125,11 @@ html.sepia, body.sepia {
   --accent-ink: #ffffff;
   --ok: #2d774d;
   --seal: #ba3826;
+  --jesus-red: #961c18;
+  --jesus-red-bg: #f6e7df;
+  --jesus-red-border: #dfb8ad;
+  --jesus-red-solid: #961c18;
+  --jesus-red-solid-ink: #ffffff;
   --hit: #fae09a;
   --hit-line: #cf952a;
   --strong: #8a6a3b;
@@ -159,6 +169,11 @@ html.matcha, body.matcha {
   --accent-ink: #ffffff;
   --ok: #2a7c49;
   --seal: #bf4335;
+  --jesus-red: #991f1f;
+  --jesus-red-bg: #f6e9e9;
+  --jesus-red-border: #ddbaba;
+  --jesus-red-solid: #991f1f;
+  --jesus-red-solid-ink: #ffffff;
   --hit: #fdf0a6;
   --hit-line: #bba02a;
   --strong: #597355;
@@ -198,6 +213,11 @@ html.dark, body.dark {
   --accent-ink: #13161c;
   --ok: #5ec489;
   --seal: #e55353;
+  --jesus-red: #ff8c8c;
+  --jesus-red-bg: rgba(239, 68, 68, 0.13);
+  --jesus-red-border: rgba(248, 113, 113, 0.34);
+  --jesus-red-solid: #b91c1c;
+  --jesus-red-solid-ink: #fff5f5;
   --hit: #4a3a12;
   --hit-line: #b98c33;
   --strong: #bca073;
@@ -237,6 +257,11 @@ html.oled, body.oled {
   --accent-ink: #000000;
   --ok: #5ec489;
   --seal: #eb4d4b;
+  --jesus-red: #ff9494;
+  --jesus-red-bg: rgba(239, 68, 68, 0.15);
+  --jesus-red-border: rgba(252, 165, 165, 0.36);
+  --jesus-red-solid: #b91c1c;
+  --jesus-red-solid-ink: #fff5f5;
   --hit: #45340e;
   --hit-line: #c29332;
   --strong: #c8aa77;
@@ -18277,6 +18302,1743 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   .ga-climo-panel,
   .ga-econ-table-card {
     padding: 12px;
+  }
+}
+
+/* ============================================================================
+ * 紅字聖經（主耶穌親口聖言）、地理軌跡時間軸升級與《耶穌腳蹤》旗艦專欄
+ * ============================================================================ */
+
+/* 主閱讀器與全站通用紅字聖言樣式（五大主題均達 WCAG AA+ 對比） */
+.jesus-red-letter {
+  color: var(--jesus-red);
+}
+.cell .jesus-red-letter {
+  color: var(--jesus-red);
+}
+.interlinear .u-w.jesus-red-letter {
+  color: var(--jesus-red);
+}
+
+/* 首頁、頁籤與閱讀器導覽徽章強化 */
+.start-situation-featured {
+  background: var(--jesus-red-bg) !important;
+  border-color: var(--jesus-red-border) !important;
+  color: var(--jesus-red) !important;
+  font-weight: 700;
+}
+.start-situation-featured:hover {
+  border-color: var(--jesus-red) !important;
+}
+.ref-tab-btn.ref-tab-jesus:not(.active) {
+  border-color: var(--jesus-red-border);
+  color: var(--jesus-red);
+  background: var(--jesus-red-bg);
+}
+.ref-tab-btn.ref-tab-jesus:not(.active):hover {
+  border-color: var(--jesus-red);
+}
+.ref-tab-btn.ref-tab-jesus.active {
+  background: var(--jesus-red-solid);
+  border-color: var(--jesus-red-solid);
+  color: var(--jesus-red-solid-ink);
+}
+.reader-breadcrumb .breadcrumb-study-badge.breadcrumb-jesus-badge {
+  background: var(--jesus-red-bg);
+  border-color: var(--jesus-red-border);
+  color: var(--jesus-red);
+}
+.reader-breadcrumb .breadcrumb-study-badge.breadcrumb-jesus-badge:hover {
+  background: var(--jesus-red-solid);
+  border-color: var(--jesus-red-solid);
+  color: var(--jesus-red-solid-ink);
+}
+.wb-jesus-card {
+  border-left: 3px solid var(--jesus-red);
+  background: var(--jesus-red-bg);
+}
+
+/* ---------- 地理圖集 tr_jesus 升級：四大逾越節編年時間軸與紅字現場 ---------- */
+.ga-jesus-timeline {
+  margin: 14px 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  border: 1px solid var(--jesus-red-border);
+  box-shadow: var(--sh-1);
+}
+.ga-jt-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ga-jt-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ga-jt-title-group strong {
+  font-size: 0.94rem;
+  color: var(--fg);
+  font-family: var(--font-ui);
+}
+.ga-jt-title-group small {
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.ga-jt-footsteps-btn {
+  text-decoration: none;
+  background: var(--jesus-red-bg) !important;
+  border-color: var(--jesus-red-border) !important;
+  color: var(--jesus-red) !important;
+  font-weight: 700;
+}
+.ga-jt-footsteps-btn:hover {
+  background: var(--jesus-red-solid) !important;
+  color: var(--jesus-red-solid-ink) !important;
+}
+.ga-jt-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.ga-jt-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.ga-jt-node:hover {
+  border-color: var(--jesus-red);
+  transform: translateY(-1px);
+}
+.ga-jt-node.active {
+  background: var(--jesus-red-bg);
+  border-color: var(--jesus-red);
+  box-shadow: 0 0 0 1px var(--jesus-red);
+}
+.ga-jt-date {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--jesus-red);
+  letter-spacing: 0.02em;
+}
+.ga-jt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+  margin: 1px 0;
+}
+.ga-jt-node.active .ga-jt-dot {
+  background: var(--jesus-red);
+}
+.ga-jt-label {
+  font-size: 0.83rem;
+  line-height: 1.3;
+  color: var(--fg);
+}
+.ga-jt-note {
+  font-size: 0.72rem;
+  line-height: 1.38;
+  color: var(--fg-dim);
+}
+
+.ga-leg-text-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+  text-align: left;
+}
+.ga-leg-date {
+  font-size: 0.71rem;
+  opacity: 0.8;
+  font-weight: 500;
+}
+.ga-leg-anchor-line {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--jesus-red);
+  margin: 4px 0;
+}
+.ga-spot-date-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+.ga-spot-footstep-link {
+  text-decoration: none;
+  color: var(--jesus-red) !important;
+  border-color: var(--jesus-red-border) !important;
+  background: var(--jesus-red-bg) !important;
+}
+.ga-spot-red-saying {
+  margin: 10px 0;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--jesus-red-bg);
+  border: 1px solid var(--jesus-red-border);
+  border-left: 3.5px solid var(--jesus-red);
+  line-height: 1.75;
+  font-size: 0.94rem;
+}
+.ga-red-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  font-size: 0.73rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  background: var(--jesus-red-solid);
+  color: var(--jesus-red-solid-ink);
+  vertical-align: 1px;
+}
+.ga-spot-red-saying cite {
+  display: inline-block;
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+  cursor: pointer;
+}
+.ga-spot-parallels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  font-size: 0.8rem;
+  font-family: var(--font-ui);
+  color: var(--fg-dim);
+}
+.ga-par-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-ui);
+}
+.ga-par-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ga-mk-date-line {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-family: var(--font-ui);
+  margin: 2px 0;
+}
+
+/* ---------- 《耶穌腳蹤》四福音編年專欄 (.jf-*) ---------- */
+.jf-container {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1260px;
+  margin: 0 auto;
+}
+.jf-hero {
+  padding: 22px 24px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, var(--bg-alt) 0%, var(--jesus-red-bg) 100%);
+  border: 1px solid var(--jesus-red-border);
+  box-shadow: var(--sh-2);
+}
+.jf-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  background: var(--jesus-red-solid);
+  color: var(--jesus-red-solid-ink);
+  margin-bottom: 10px;
+}
+.jf-hero-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.38rem, 2.5vw, 1.85rem);
+  line-height: 1.3;
+  color: var(--fg);
+  font-family: var(--font-serif);
+}
+.jf-hero-sub {
+  margin: 0 0 16px;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.jf-kpi {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-ui);
+}
+.jf-kpi strong {
+  font-size: 1.12rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.jf-kpi span {
+  font-size: 0.74rem;
+  color: var(--fg-dim);
+}
+.jf-kpi-red {
+  border-color: var(--jesus-red-border);
+  background: var(--jesus-red-bg);
+}
+.jf-kpi-red strong {
+  color: var(--jesus-red);
+}
+
+/* 7 大子分頁導覽列 */
+.jf-sub-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+}
+.jf-sub-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.jf-sub-tab small {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--bg-soft);
+  color: var(--fg-dim);
+}
+.jf-sub-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.jf-sub-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--sh-1);
+}
+.jf-sub-tab.active small {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--accent-ink);
+}
+
+.jf-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* SVG 資訊圖表系統 */
+.jf-infographic-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.jf-svg-chart {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  font-family: var(--font-ui);
+  color: var(--fg);
+}
+.jf-svg-panel {
+  fill: var(--bg-alt);
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.jf-svg-title {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--fg);
+}
+.jf-svg-axis {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.jf-svg-ruler {
+  fill: var(--bg-soft);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.jf-svg-ruler.r0 {
+  fill: color-mix(in srgb, #0284c7 14%, var(--bg-soft));
+}
+.jf-svg-ruler.r1 {
+  fill: color-mix(in srgb, var(--accent) 13%, var(--bg-soft));
+}
+.jf-svg-ruler-txt {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--fg-dim);
+}
+.jf-svg-chap-node {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.jf-svg-chap-node:hover {
+  opacity: 0.88;
+}
+.jf-svg-ch-num {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.jf-svg-ch-lbl {
+  font-size: 12px;
+  font-weight: 700;
+}
+.jf-svg-ch-cnt {
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+.jf-svg-mark {
+  font-size: 11px;
+  font-weight: 700;
+}
+.jf-svg-row-lbl {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--fg);
+}
+.jf-svg-row-sub {
+  font-size: 11px;
+  fill: var(--fg-dim);
+}
+.jf-svg-track {
+  fill: var(--bg-soft);
+}
+.jf-svg-val {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--fg);
+}
+
+/* 提示橫幅與工具列 */
+.jf-tip-banner {
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--fg);
+  font-family: var(--font-ui);
+}
+.jf-tip-banner code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+.jf-sub-switch,
+.jf-filter-bar,
+.jf-cat-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.jf-ref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.77rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.jf-ref-chip:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.jf-ref-inline {
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+
+/* 1. 十二章編年選擇器與章節主展台 */
+.jf-chap-selector {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.jf-chap-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: all 0.15s ease;
+}
+.jf-chap-pill:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.jf-chap-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--sh-2);
+}
+.jf-cp-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.jf-cp-title {
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.jf-cp-date {
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
+.jf-chapter-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  border-radius: var(--r-lg);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-2);
+}
+.jf-chap-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.jf-chap-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.jf-phase-badge {
+  padding: 3px 11px;
+  border-radius: var(--r-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.jf-date-badge {
+  padding: 3px 11px;
+  border-radius: var(--r-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  background: var(--bg-soft);
+  color: var(--fg);
+  border: 1px solid var(--line);
+}
+.jf-chap-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.62rem);
+  color: var(--fg);
+  line-height: 1.32;
+}
+.jf-chap-subtitle {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-chap-passover {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  color: var(--fg);
+}
+.jf-cov-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.jf-cov-cell {
+  padding: 8px 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-ui);
+}
+.jf-cov-cell.has {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  background: var(--accent-soft);
+}
+.jf-cov-cell.none {
+  opacity: 0.58;
+}
+.jf-cov-book {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fg-dim);
+}
+.jf-cov-cell strong {
+  font-size: 0.84rem;
+  color: var(--fg);
+}
+.jf-chap-summary p {
+  margin: 0 0 10px;
+  line-height: 1.8;
+  font-size: 0.96rem;
+  color: var(--fg);
+}
+.jf-theme-strip {
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  border-left: 3.5px solid var(--accent);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--fg);
+  font-family: var(--font-ui);
+}
+
+/* 本章精選紅字聖言卡片 */
+.jf-red-section h4,
+.jf-geo-culture-box h4,
+.jf-events-head h4,
+.jf-harmony-matrix-sec h4,
+.jf-pc-section h4,
+.jf-calc-head h4,
+.jf-world-sec h4 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  color: var(--fg);
+  font-family: var(--font-ui);
+}
+.jf-red-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.jf-red-card {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--jesus-red-bg);
+  border: 1px solid var(--jesus-red-border);
+  border-top: 3px solid var(--jesus-red);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jf-red-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.jf-red-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  color: var(--jesus-red);
+}
+.jf-red-quote {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 1rem;
+  line-height: 1.82;
+  color: var(--fg);
+  font-family: var(--font-serif);
+}
+.jf-red-note {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.58;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+
+/* 地理與第一世紀人文三欄考察盒 */
+.jf-geo-culture-box {
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jf-gc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.jf-gc-head h4 {
+  margin: 0;
+}
+.jf-gc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.jf-open-geo-btn {
+  text-decoration: none;
+  font-weight: 700;
+}
+.jf-gc-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jf-region-tag {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+.jf-gc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.jf-gc-card {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+}
+.jf-gc-card strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.86rem;
+  color: var(--accent);
+  font-family: var(--font-ui);
+}
+.jf-gc-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.68;
+  color: var(--fg);
+  font-family: var(--font-ui);
+}
+
+/* 本章事件群詳解卡片 */
+.jf-events-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.jf-events-head h4 {
+  margin: 0;
+}
+.jf-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.jf-event-card {
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jf-ev-head {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.jf-ev-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.jf-ev-seq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-family: var(--font-ui);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.jf-ev-cat {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  color: var(--fg-dim);
+}
+.jf-ev-title {
+  margin: 0;
+  font-size: 1.04rem;
+  color: var(--fg);
+}
+.jf-ev-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-ev-gospels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jf-gbadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  border: 1px solid var(--line);
+}
+.jf-gbadge.has {
+  background: var(--bg-alt);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  cursor: pointer;
+}
+.jf-gbadge.has:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.jf-gbadge.none {
+  background: var(--bg-soft);
+  color: var(--fg-mute);
+  opacity: 0.65;
+}
+.jf-ev-narrative {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.78;
+  color: var(--fg);
+}
+.jf-ev-sec-label {
+  font-size: 0.79rem;
+  font-weight: 800;
+  font-family: var(--font-ui);
+  margin-bottom: 6px;
+  color: var(--fg);
+}
+.jf-ev-red-block {
+  padding: 11px 14px;
+  border-radius: var(--r-sm);
+  background: var(--jesus-red-bg);
+  border: 1px solid var(--jesus-red-border);
+  border-left: 3.5px solid var(--jesus-red);
+}
+.jf-ev-red-block .jf-ev-sec-label {
+  color: var(--jesus-red);
+}
+.jf-ev-red-line {
+  line-height: 1.82;
+  font-size: 0.95rem;
+  margin-bottom: 5px;
+}
+.jf-ev-red-line:last-child {
+  margin-bottom: 0;
+}
+.jf-ev-ot-block {
+  padding: 11px 14px;
+  border-radius: var(--r-sm);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid #2e6b49;
+}
+.jf-ev-ot-row {
+  padding: 6px 0;
+  border-top: 1px dashed var(--line-soft);
+}
+.jf-ev-ot-row:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+.jf-ot-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.jf-ot-type {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  background: color-mix(in srgb, var(--ok) 15%, var(--bg-soft));
+  color: var(--ok);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--line));
+}
+.jf-ot-quote {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--fg);
+  margin-bottom: 3px;
+}
+.jf-ot-note {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-ev-par-block,
+.jf-ev-meas-block {
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  font-family: var(--font-ui);
+}
+.jf-ev-par-block {
+  border-left: 3.5px solid #2563eb;
+}
+.jf-ev-meas-block {
+  border-left: 3.5px solid #d97706;
+}
+.jf-ev-par-block p,
+.jf-ev-meas-block p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--fg);
+}
+.jf-chap-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.jf-pager-pos {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-pager-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* 2. 主耶穌紅字聖言總庫 */
+.jf-rl-col-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.jf-rl-col-card {
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+}
+.jf-rl-col-head {
+  margin-bottom: 12px;
+}
+.jf-rl-col-head h4 {
+  margin: 0 0 4px;
+  font-size: 1.06rem;
+  color: var(--fg);
+}
+.jf-rl-col-head p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-rl-verse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.jf-rl-vitem {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--jesus-red-bg);
+  border: 1px solid var(--jesus-red-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.jf-rl-vtext {
+  font-size: 0.96rem;
+  line-height: 1.8;
+  color: var(--fg);
+}
+.jf-rl-vfoot {
+  display: flex;
+  justify-content: flex-end;
+}
+.jf-loading-card {
+  padding: 28px;
+  text-align: center;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  border: 1px dashed var(--line);
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-rl-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+}
+.jf-rl-book-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.jf-rl-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.jf-rl-search-row .kb-search-input {
+  flex: 1 1 260px;
+}
+.jf-rl-chap-ctl,
+.jf-rl-only-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-family: var(--font-ui);
+  color: var(--fg);
+  white-space: nowrap;
+}
+.jf-rl-chap-ctl select,
+.jf-ot-search-row select,
+.jf-calc-inputs select,
+.jf-calc-inputs input {
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+}
+.jf-rl-count-bar {
+  font-size: 0.82rem;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-rl-full-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jf-rl-full-row {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+}
+.jf-rl-full-text {
+  font-size: 0.96rem;
+  line-height: 1.82;
+  color: var(--fg);
+}
+.jf-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+/* 3. 四福音合參比較表與 21 專題卡片 */
+.jf-sec-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.jf-sec-head-row h4 {
+  margin: 0;
+}
+.jf-sec-lead {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-harmony-matrix-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jf-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.jf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--fg);
+}
+.jf-table thead th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.jf-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+  line-height: 1.58;
+}
+.jf-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.jf-table tbody tr:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg-alt));
+}
+.jf-hm-seq {
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--fg-dim);
+}
+.jf-hm-seq span {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  background: var(--bg-soft);
+}
+.jf-hm-title {
+  min-width: 190px;
+}
+.jf-hm-title small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--fg-dim);
+  margin-top: 2px;
+}
+.jf-hm-jump-ev {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.87rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-ui);
+}
+.jf-hm-jump-ev:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.jf-hm-has {
+  white-space: nowrap;
+}
+.jf-hm-link {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-ui);
+}
+.jf-hm-link:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.jf-hm-none {
+  color: var(--fg-mute);
+  text-align: center;
+}
+
+.jf-pc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.jf-pc-card {
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jf-pc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.jf-pc-idx {
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-family: var(--font-ui);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.jf-pc-head h4 {
+  margin: 0;
+  flex: 1 1 220px;
+  font-size: 1rem;
+  color: var(--fg);
+}
+.jf-pc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.jf-pc-col {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  font-family: var(--font-ui);
+}
+.jf-pc-col strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+.jf-pc-col p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.58;
+  color: var(--fg);
+}
+.jf-pc-res {
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  border-left: 3.5px solid var(--accent);
+  font-size: 0.86rem;
+  line-height: 1.68;
+  color: var(--fg);
+  font-family: var(--font-ui);
+}
+
+/* 4. 貨幣・重量・容量・距離與互動購買力換算工坊 */
+.jf-calc-box {
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.jf-calc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jf-calc-head p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-calc-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+}
+.jf-calc-inputs input {
+  width: 110px;
+  font-weight: 700;
+}
+.jf-calc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jf-calc-sub {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--fg-dim);
+  margin-top: 2px;
+}
+.jf-calc-money {
+  color: var(--jesus-red);
+  font-size: 0.94rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.jf-meas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.jf-meas-card {
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jf-meas-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.jf-meas-grp {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.jf-meas-head h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--fg);
+}
+.jf-meas-greek {
+  font-size: 0.82rem;
+  color: var(--fg-dim);
+  font-style: italic;
+}
+.jf-strong-pill {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--strong) 40%, var(--line));
+  background: var(--bg-soft);
+  color: var(--strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+.jf-strong-pill:hover {
+  background: var(--strong);
+  color: #ffffff;
+}
+.jf-meas-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  font-size: 0.8rem;
+  font-family: var(--font-ui);
+}
+.jf-meas-specs span {
+  color: var(--fg-dim);
+}
+.jf-meas-note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--fg);
+  font-family: var(--font-ui);
+}
+.jf-meas-samples {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jf-meas-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  background: var(--bg-soft);
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+
+/* 5. 福音書連結舊約聖經對照卡片 */
+.jf-ot-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+}
+.jf-ot-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+}
+.jf-ot-search-row .kb-search-input {
+  flex: 1 1 260px;
+}
+.jf-ot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jf-ot-card {
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jf-ot-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.jf-ot-card-head h4 {
+  margin: 0;
+  flex: 1 1 200px;
+  font-size: 1rem;
+  color: var(--fg);
+}
+.jf-ot-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.jf-ot-side {
+  padding: 11px 13px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jf-ot-side.ot {
+  border-top: 3px solid var(--ok);
+}
+.jf-ot-side.nt {
+  border-top: 3px solid var(--jesus-red);
+}
+.jf-ot-side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  color: var(--fg-dim);
+}
+.jf-ot-side blockquote {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 0.92rem;
+  line-height: 1.72;
+  color: var(--fg);
+}
+.jf-ot-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.jf-ot-exp {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-soft);
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+
+/* 6. 時代地理與人文 & 7. 神蹟比喻七大我是 */
+.jf-world-cta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.jf-world-cta-bar .btn {
+  text-decoration: none;
+}
+.jf-world-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jf-iam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.jf-iam-card {
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--bg-alt);
+  border: 1px solid var(--jesus-red-border);
+  border-top: 3.5px solid var(--jesus-red);
+  box-shadow: var(--sh-1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jf-iam-num {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  font-size: 0.73rem;
+  font-weight: 800;
+  font-family: var(--font-ui);
+  background: var(--jesus-red-solid);
+  color: var(--jesus-red-solid-ink);
+}
+.jf-iam-card h4 {
+  margin: 0;
+  font-size: 1.06rem;
+  color: var(--fg);
+}
+.jf-iam-meta {
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--ok);
+  font-family: var(--font-ui);
+}
+.jf-iam-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--fg-dim);
+  font-family: var(--font-ui);
+}
+.jf-iam-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* 響應式斷點（耶穌腳蹤與 tr_jesus 時間軸） */
+@media (max-width: 1080px) {
+  .jf-kpi-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .jf-chap-selector {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .jf-pc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ga-jt-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .jf-gc-grid,
+  .jf-red-grid,
+  .jf-rl-verse-grid,
+  .jf-meas-grid,
+  .jf-iam-grid {
+    grid-template-columns: 1fr;
+  }
+  .jf-cov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jf-ot-pair {
+    grid-template-columns: 1fr;
+  }
+  .jf-ot-arrow {
+    transform: rotate(90deg);
+    height: 18px;
+  }
+  .jf-rl-full-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+@media (max-width: 640px) {
+  .jf-hero {
+    padding: 16px;
+  }
+  .jf-chapter-showcase {
+    padding: 14px;
+  }
+  .jf-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jf-chap-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jf-pc-grid,
+  .jf-meas-specs,
+  .ga-jt-track {
+    grid-template-columns: 1fr;
+  }
+  .jf-sub-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .jf-sub-tab {
+    flex-shrink: 0;
+  }
+  .jf-chap-pager {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
 

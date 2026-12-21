@@ -50,6 +50,7 @@ var BIBLIA = (function () {
     font: 'serif',      // 'serif' | 'sans' | 'kaiti'
     theme: 'light',     // 'light' | 'sepia' | 'dark' | 'oled'
     largeVn: false,     // boolean
+    redLetter: true,    // 四福音和合本主耶穌紅字顯示
     strong: null
   };
 
@@ -90,6 +91,7 @@ var BIBLIA = (function () {
         font: state.font,
         theme: state.theme,
         largeVn: state.largeVn,
+        redLetter: state.redLetter !== false,
         bookNo: state.bookNo,
         chap: state.chap,
         dark: state.theme === 'dark' || state.theme === 'oled',
@@ -354,14 +356,22 @@ var BIBLIA = (function () {
   }
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
+  var RED_LETTER_SCRIPT = 'data/jesus_red_letter.js?v=59';
+
   var GEO_SCRIPTS = [
-    'data/bible_geography_dem.js?v=58',
-    'data/bible_geography_atlas.js?v=58',
-    'data/geography_atlas_renderer.js?v=58'
+    'data/bible_geography_dem.js?v=59',
+    'data/bible_geography_atlas.js?v=59',
+    'data/geography_atlas_renderer.js?v=59'
   ];
 
   var WORD_STUDY_SCRIPTS = [
-    'data/word_studies.js?v=58'
+    'data/word_studies.js?v=59'
+  ];
+
+  var JESUS_SCRIPTS = [
+    RED_LETTER_SCRIPT,
+    'data/jesus_footsteps_data.js?v=59',
+    'data/jesus_footsteps_renderer.js?v=59'
   ];
 
   var REF_SCRIPTS = [
@@ -373,13 +383,28 @@ var BIBLIA = (function () {
     'data/book_studies_nt.js',
     'data/book_guide_renderer.js',
     'data/timeline_data.js',
-    'data/bible_chronology.js?v=58',
-    'data/ref_infographics.js?v=58',
+    'data/bible_chronology.js?v=59',
+    'data/ref_infographics.js?v=59',
     'data/reader_tutorial.js',
-    'data/knowledge_base.js?v=58',
+    'data/knowledge_base.js?v=59',
     'data/challenge_data.js',
     'data/hermeneutics_guide.js'
-  ].concat(WORD_STUDY_SCRIPTS, GEO_SCRIPTS);
+  ].concat(WORD_STUDY_SCRIPTS, GEO_SCRIPTS, JESUS_SCRIPTS);
+
+  function ensureRedLetterData(cb) {
+    loadScript(RED_LETTER_SCRIPT, function () { if (cb) cb(); }, true);
+  }
+
+  function ensureJesusFootstepsData(cb) {
+    var remaining = JESUS_SCRIPTS.length;
+    JESUS_SCRIPTS.forEach(function (src) {
+      loadScript(src, function () { if (!--remaining) cb(); }, true);
+    });
+  }
+
+  function jesusFootstepsDataReady() {
+    return JESUS_SCRIPTS.every(scriptSettled);
+  }
 
   function ensureGeographyData(cb) {
     var remaining = GEO_SCRIPTS.length;
@@ -669,6 +694,7 @@ var BIBLIA = (function () {
     state.font = (saved && saved.font) || 'serif';
     state.theme = (saved && saved.theme) ? saved.theme : ((saved && saved.dark) ? 'dark' : (prefersDark() ? 'dark' : 'light'));
     state.largeVn = saved ? !!saved.largeVn : false;
+    state.redLetter = (saved && typeof saved.redLetter === 'boolean') ? saved.redLetter : true;
 
     state.bookNo = (saved && saved.bookNo) || 1;
     state.chap = (saved && saved.chap) || 1;
@@ -740,7 +766,7 @@ var BIBLIA = (function () {
       'planSwitch', 'planTitle', 'planSubtitle', 'planSource', 'planHeadTitle',
       'startRefBtn', 'startTutorialBtn', 'readerRefBtn', 'planRefBtn', 'refHomeBtn', 'refReaderBtn',
       'refPlanBtn', 'refThemeBtn', 'refNavTabs', 'refPanelSu101', 'refPanelIntros',
-      'refPanelBookStudy', 'refPanelOtSurvey', 'refPanelNtSurvey',
+      'refPanelBookStudy', 'refPanelOtSurvey', 'refPanelNtSurvey', 'refPanelJesusFootsteps',
       'refPanelProphecy', 'refPanelGeography', 'refPanelEraEconomy', 'refPanelCharacters', 'refPanelWordStudy',
       'refPanelApologetics', 'refPanelCovenantsCreeds', 'refWidescreenBtn', 'refMain',
       'refPanelRevStudy', 'refPanelTimeline', 'refPanelReaderGuide', 'refPanelHermeneutics', 'refPanelLearning',
@@ -777,7 +803,7 @@ var BIBLIA = (function () {
       'versionGroupZh', 'versionGroupEn', 'versionGroupWorld', 'versionGroupOrig',
       'appearanceModal', 'appearanceOverlay',
       'appearanceCloseBtn', 'aaSizeText', 'aaFontSlider', 'aaFontDown', 'aaFontUp',
-      'aaLhControls', 'aaFontControls', 'aaThemeControls', 'aaInterlinearSwitch', 'aaLargeVnSwitch',
+      'aaLhControls', 'aaFontControls', 'aaThemeControls', 'aaInterlinearSwitch', 'aaRedLetterSwitch', 'aaLargeVnSwitch',
       'mobileMenuBtn', 'mobileMenuModal', 'mobileMenuOverlay', 'mobileMenuCloseBtn',
       'mobSearchBtn', 'mobStudyBtn', 'mobPlanBtn', 'mobRefBtn', 'mobAudioBtn', 'mobVersionBtn', 'mobWorkbenchBtn', 'mobFullscreenBtn', 'mobZenBtn', 'mobAaBtn', 'mobThemeBtn', 'mobHomeBtn',
       'startThemeGroup', 'startSizeGroup', 'themeBtn'
@@ -2644,16 +2670,28 @@ var BIBLIA = (function () {
       if (refState && refState.activeTab === 'hermeneutics' && refState.hermSubTab) {
         refHash += '/' + refState.hermSubTab;
       }
-      if (refState && refState.activeTab === 'geography' && window.BibliaGeographyAtlas) {
-        var gs = window.BibliaGeographyAtlas.state;
-        if (gs.subTab === 'trajectories' && gs.trajId) refHash += '/' + gs.trajId;
-        else if (gs.subTab === 'scenes' && gs.sceneId) refHash += '/' + gs.sceneId;
-        else if (gs.subTab) refHash += '/' + gs.subTab;
+      if (refState && refState.activeTab === 'geography') {
+        if (window.BibliaGeographyAtlas) {
+          var gs = window.BibliaGeographyAtlas.state;
+          if (gs.subTab === 'trajectories' && gs.trajId) refHash += '/' + gs.trajId;
+          else if (gs.subTab === 'scenes' && gs.sceneId) refHash += '/' + gs.sceneId;
+          else if (gs.subTab) refHash += '/' + gs.subTab;
+        } else if (refState.pendingGeoTraj) {
+          refHash += '/' + refState.pendingGeoTraj;
+        } else if (refState.pendingGeoScene) {
+          refHash += '/' + refState.pendingGeoScene;
+        } else if (refState.pendingGeoSubTab) {
+          refHash += '/' + refState.pendingGeoSubTab;
+        }
       }
       if (refState && refState.activeTab === 'era_economy' && window.BibliaGeographyAtlas) {
         var ge = window.BibliaGeographyAtlas.state;
         if (ge.eraEconView === 'matrix' || ge.eraEconView === 'currency') refHash += '/' + ge.eraEconView;
         else if (ge.eraEconId) refHash += '/' + ge.eraEconId;
+      }
+      if (refState && refState.activeTab === 'jesus_footsteps' && window.BibliaJesusFootsteps) {
+        var jfSuf = window.BibliaJesusFootsteps.getRouteSuffix();
+        if (jfSuf) refHash += '/' + jfSuf;
       }
       targetHash = refHash;
       stateObj = { view: 'ref', tab: refState.activeTab, bookNo: refState.currentBookStudyNo };
@@ -2742,8 +2780,10 @@ var BIBLIA = (function () {
           refState.charSearch = subParam;
         }
         if (refTab === 'geography' && subParam) {
-          if (/^tr_[a-z]+$/i.test(subParam)) {
-            refState.pendingGeoTraj = subParam.toLowerCase();
+          var mTraj = /^tr_([a-z]+)(?:\/(\d+))?$/i.exec(subParam);
+          if (mTraj) {
+            refState.pendingGeoTraj = ('tr_' + mTraj[1]).toLowerCase();
+            refState.pendingGeoLegIdx = mTraj[2] != null ? parseInt(mTraj[2], 10) : null;
           } else if (/^sc\d{2}$/i.test(subParam)) {
             refState.pendingGeoScene = subParam.toLowerCase();
           } else if (['trajectories', 'scenes', 'era_economy', 'framework', 'dem_lab', 'routes_places'].indexOf(subParam) !== -1) {
@@ -2752,6 +2792,9 @@ var BIBLIA = (function () {
             refState.pendingGeoSubTab = 'routes_places';
             refState.geoSearch = subParam;
           }
+        }
+        if (refTab === 'jesus_footsteps' && subParam) {
+          refState.pendingJesusRoute = subParam;
         }
         if (refTab === 'era_economy' && subParam) {
           if (subParam === 'matrix' || subParam === 'currency') {
@@ -4243,7 +4286,9 @@ var BIBLIA = (function () {
     wordStudyLimit: 36,
     apologeticsCategory: 'all',
     apologeticsSearch: '',
-    covTab: 'covenants'
+    covTab: 'covenants',
+    pendingJesusRoute: '',
+    pendingGeoLegIdx: null
   };
 
   function buildRefUI() {
@@ -4340,6 +4385,7 @@ var BIBLIA = (function () {
     if (el.refPanelBookStudy) el.refPanelBookStudy.hidden = (refState.activeTab !== 'book_study');
     if (el.refPanelOtSurvey) el.refPanelOtSurvey.hidden = (refState.activeTab !== 'ot_survey');
     if (el.refPanelNtSurvey) el.refPanelNtSurvey.hidden = (refState.activeTab !== 'nt_survey');
+    if (el.refPanelJesusFootsteps) el.refPanelJesusFootsteps.hidden = (refState.activeTab !== 'jesus_footsteps');
     if (el.refPanelProphecy) el.refPanelProphecy.hidden = (refState.activeTab !== 'prophecy');
     if (el.refPanelGeography) el.refPanelGeography.hidden = (refState.activeTab !== 'geography');
     if (el.refPanelEraEconomy) el.refPanelEraEconomy.hidden = (refState.activeTab !== 'era_economy');
@@ -4362,6 +4408,20 @@ var BIBLIA = (function () {
       return;
     }
 
+    // 《耶穌腳蹤》四福音編年紅字專欄採輕量快車道：僅載入紅字索引＋耶穌腳蹤資料與渲染器
+    if (refState.activeTab === 'jesus_footsteps') {
+      if (!jesusFootstepsDataReady()) {
+        if (el.refPanelJesusFootsteps) el.refPanelJesusFootsteps.innerHTML = '<div class="reader-skeleton ref-skeleton" role="status" aria-label="耶穌腳蹤專欄載入中">' +
+          '<div class="sk-line" style="width:55%"></div><div class="sk-line"></div><div class="sk-line" style="width:82%"></div></div>';
+        ensureJesusFootstepsData(function () {
+          if (el.refView && !el.refView.hidden && refState.activeTab === 'jesus_footsteps') renderRefPanelJesusFootsteps();
+        });
+        return;
+      }
+      renderRefPanelJesusFootsteps();
+      return;
+    }
+
     // 聖經地理圖集與九大時代政經產業採輕量快車道：僅載入 3 個地理小檔，秒開免苦等全套 5 MB 參考檔
     if (refState.activeTab === 'geography' || refState.activeTab === 'era_economy') {
       var targetPanel = refState.activeTab === 'era_economy' ? el.refPanelEraEconomy : el.refPanelGeography;
@@ -4373,6 +4433,7 @@ var BIBLIA = (function () {
           if (el.refView && !el.refView.hidden && refState.activeTab === reqTab) {
             if (reqTab === 'era_economy') renderRefPanelEraEconomy();
             else renderRefPanelGeography();
+            updateHash({ replace: true });
           }
         });
         return;
@@ -4400,6 +4461,7 @@ var BIBLIA = (function () {
       var panel = {
         su101: el.refPanelSu101, intros: el.refPanelIntros, book_study: el.refPanelBookStudy,
         ot_survey: el.refPanelOtSurvey, nt_survey: el.refPanelNtSurvey,
+        jesus_footsteps: el.refPanelJesusFootsteps,
         prophecy: el.refPanelProphecy, geography: el.refPanelGeography,
         characters: el.refPanelCharacters, word_study: el.refPanelWordStudy,
         apologetics: el.refPanelApologetics, covenants_creeds: el.refPanelCovenantsCreeds,
@@ -4421,6 +4483,7 @@ var BIBLIA = (function () {
     else if (refState.activeTab === 'book_study') renderRefPanelBookStudy();
     else if (refState.activeTab === 'ot_survey') renderRefPanelOtSurvey();
     else if (refState.activeTab === 'nt_survey') renderRefPanelNtSurvey();
+    else if (refState.activeTab === 'jesus_footsteps') renderRefPanelJesusFootsteps();
     else if (refState.activeTab === 'prophecy') renderRefPanelProphecy();
     else if (refState.activeTab === 'geography') renderRefPanelGeography();
     else if (refState.activeTab === 'era_economy') renderRefPanelEraEconomy();
@@ -5440,6 +5503,41 @@ var BIBLIA = (function () {
     });
   }
 
+  /* ===================== 0. 《耶穌腳蹤》四福音編年與和合本紅字專欄面板 ===================== */
+  function renderRefPanelJesusFootsteps() {
+    var container = el.refPanelJesusFootsteps;
+    if (!container) return;
+    var jf = window.BibliaJesusFootsteps;
+    if (!jf) {
+      container.innerHTML = '<div class="ref-empty-state">《耶穌腳蹤》資料庫載入中…</div>';
+      return;
+    }
+    if (refState.pendingJesusRoute) {
+      jf.applyRoute(refState.pendingJesusRoute);
+      refState.pendingJesusRoute = '';
+    }
+    jf.renderPanel(
+      container,
+      function () {
+        renderRefPanelJesusFootsteps();
+        updateHash({ replace: true });
+      },
+      jumpToScriptureRef,
+      function (trajId, legIdx) {
+        refState.pendingGeoTraj = trajId || 'tr_jesus';
+        refState.pendingGeoLegIdx = typeof legIdx === 'number' ? legIdx : 0;
+        if (window.BibliaGeographyAtlas) {
+          window.BibliaGeographyAtlas.selectTrajectory(refState.pendingGeoTraj, refState.pendingGeoLegIdx);
+          refState.pendingGeoTraj = '';
+          refState.pendingGeoLegIdx = null;
+        }
+        showRef('geography');
+      },
+      showStrong
+    );
+    bindScriptureJumpLinks(container);
+  }
+
   /* ===================== 1. 基督彌賽亞預言與新約應驗面板 ===================== */
   function renderRefPanelProphecy() {
     var container = el.refPanelProphecy;
@@ -5543,8 +5641,9 @@ var BIBLIA = (function () {
     var ga = window.BibliaGeographyAtlas;
     if (ga) {
       if (refState.pendingGeoTraj) {
-        ga.selectTrajectory(refState.pendingGeoTraj);
+        ga.selectTrajectory(refState.pendingGeoTraj, typeof refState.pendingGeoLegIdx === 'number' ? refState.pendingGeoLegIdx : undefined);
         refState.pendingGeoTraj = '';
+        refState.pendingGeoLegIdx = null;
       }
       if (refState.pendingGeoScene) {
         ga.selectScene(refState.pendingGeoScene);
@@ -6567,6 +6666,16 @@ var BIBLIA = (function () {
         html += '<a class="wb-btn-fullstudy" href="#ref/book_study/' + bNo + '">' +
           '<span>👑 開啟 ' + escapeHtml(meta.zh) + ' 完整 7x7 專家級研經專頁</span>' +
         '</a>';
+        if (bNo >= 40 && bNo <= 43) {
+          html += '<div class="wb-card wb-jesus-card">' +
+            '<div class="wb-card-title">👣 四福音《耶穌腳蹤》編年與紅字聖言</div>' +
+            '<p class="wb-text">同步對照十二章四福音合參時間軸、1,941 節和合本紅字聖言、貨幣度量衡與舊約出處。</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">' +
+              '<a class="kb-pill-btn" href="#ref/jesus_footsteps" style="text-decoration:none;">👣 開啟《耶穌腳蹤》專欄 ➔</a>' +
+              '<a class="kb-pill-btn" href="#ref/geography/tr_jesus" style="text-decoration:none;">🗺️ 3D 耶穌移動軌跡（8 期 63 站）</a>' +
+            '</div>' +
+          '</div>';
+        }
       } else {
         html += '<div class="wb-card"><p class="wb-text">正典研經資料載入中或正在準備本卷導讀...</p></div>';
       }
@@ -6985,6 +7094,15 @@ var BIBLIA = (function () {
       });
     }
 
+    if (el.aaRedLetterSwitch) {
+      el.aaRedLetterSwitch.addEventListener('change', function () {
+        state.redLetter = el.aaRedLetterSwitch.checked;
+        save();
+        if (!el.readerView.hidden) render();
+        showToast(state.redLetter ? '已開啟四福音主耶穌紅字聖言' : '已關閉主耶穌紅字顯示');
+      });
+    }
+
     if (el.aaLargeVnSwitch) {
       el.aaLargeVnSwitch.addEventListener('change', function () {
         state.largeVn = el.aaLargeVnSwitch.checked;
@@ -7049,6 +7167,7 @@ var BIBLIA = (function () {
     }
 
     if (el.aaInterlinearSwitch) el.aaInterlinearSwitch.checked = state.inter;
+    if (el.aaRedLetterSwitch) el.aaRedLetterSwitch.checked = state.redLetter !== false;
     if (el.aaLargeVnSwitch) el.aaLargeVnSwitch.checked = !!state.largeVn;
 
     if (el.startSizeGroup) {
@@ -7904,6 +8023,14 @@ var BIBLIA = (function () {
     var data = state.cache[no];
     if (!data) return;
 
+    // 閱讀四福音且開啟紅字顯示時，按需載入 23 KB 紅字索引並自動平滑套用
+    if (no >= 40 && no <= 43 && state.redLetter !== false && !window.BIBLIA_JESUS_RED_LETTER && !scriptSettled(RED_LETTER_SCRIPT)) {
+      var rlNo = no, rlChap = state.chap;
+      ensureRedLetterData(function () {
+        if (state.bookNo === rlNo && state.chap === rlChap && el.readerView && !el.readerView.hidden) render();
+      });
+    }
+
     var targetChap = parseInt(state.chap, 10);
     var chapter = null;
     for (var i = 0; i < data.ch.length; i++) {
@@ -7930,6 +8057,9 @@ var BIBLIA = (function () {
         '<span class="breadcrumb-item breadcrumb-current">第 ' + state.chap + ' 章</span>' +
         '<button type="button" class="breadcrumb-study-badge breadcrumb-outline-btn" title="查看 ' + data.zh + ' 整卷大綱圖表">📊 大綱圖表</button>' +
         '<a href="' + studyUrl + '" class="breadcrumb-study-badge" title="進入 ' + data.zh + ' 深度學術研經專頁">👑 深度研經</a>' +
+        (state.bookNo >= 40 && state.bookNo <= 43
+          ? '<a href="#ref/jesus_footsteps" class="breadcrumb-study-badge breadcrumb-jesus-badge" title="開啟四福音編年《耶穌腳蹤》與紅字聖言專欄">👣 耶穌腳蹤</a>'
+          : '') +
       '</nav>' +
       '<div class="bk">' + data.zh + ' 第 ' + state.chap + ' 章</div>' +
       '<div class="ch">' + data.en + ' ' + state.chap + '</div>';
@@ -8020,6 +8150,12 @@ var BIBLIA = (function () {
     });
     d.appendChild(num);
 
+    var rlSpans = (v.key === 'zh_unv' && state.redLetter !== false && state.bookNo >= 40 && state.bookNo <= 43 &&
+      window.BIBLIA_JESUS_RED_LETTER && window.BIBLIA_JESUS_RED_LETTER.spans &&
+      window.BIBLIA_JESUS_RED_LETTER.spans[String(state.bookNo)])
+      ? window.BIBLIA_JESUS_RED_LETTER.spans[String(state.bookNo)][state.chap + ':' + verse.s]
+      : null;
+
     if (!text) {
       var blank = document.createElement('span');
       blank.className = 'blank';
@@ -8030,8 +8166,48 @@ var BIBLIA = (function () {
     } else if (state.inter && units && units.length) {
       var wrap = document.createElement('span');
       wrap.className = 'interlinear';
-      units.forEach(function (u) { wrap.appendChild(unitNode(u)); });
+      var rlCursor = 0;
+      units.forEach(function (u) {
+        var node = unitNode(u);
+        if (rlSpans) {
+          var isRedUnit = false;
+          if (rlSpans === 1) {
+            isRedUnit = true;
+          } else if (Array.isArray(rlSpans) && u.w) {
+            var token = u.w.trim();
+            var idx = token ? text.indexOf(token, rlCursor) : -1;
+            if (idx !== -1) {
+              var mid = idx + Math.floor(token.length / 2);
+              for (var ri = 0; ri < rlSpans.length; ri++) {
+                if (mid >= rlSpans[ri][0] && mid < rlSpans[ri][1]) { isRedUnit = true; break; }
+              }
+              rlCursor = idx + token.length;
+            }
+          }
+          if (isRedUnit) {
+            var uw = node.querySelector('.u-w');
+            if (uw) uw.classList.add('jesus-red-letter');
+          }
+        }
+        wrap.appendChild(node);
+      });
       d.appendChild(wrap);
+    } else if (rlSpans === 1) {
+      var rlFull = document.createElement('span');
+      rlFull.className = 'jesus-red-letter';
+      rlFull.textContent = text;
+      d.appendChild(rlFull);
+    } else if (Array.isArray(rlSpans)) {
+      var cur = 0;
+      rlSpans.forEach(function (sp) {
+        if (sp[0] > cur) d.appendChild(document.createTextNode(text.slice(cur, sp[0])));
+        var rlPart = document.createElement('span');
+        rlPart.className = 'jesus-red-letter';
+        rlPart.textContent = text.slice(sp[0], sp[1]);
+        d.appendChild(rlPart);
+        cur = sp[1];
+      });
+      if (cur < text.length) d.appendChild(document.createTextNode(text.slice(cur)));
     } else {
       d.appendChild(document.createTextNode(text));
     }
@@ -9431,7 +9607,7 @@ var BIBLIA = (function () {
     scheduleSearchPrewarm();
   }
 
-  return { books: books, layer: layer, strongIndex: strongIndex,
+  return { books: books, layer: layer, loadBook: loadBook, strongIndex: strongIndex,
            strongDict: strongDict, showPlan: showPlan, showStart: showStart, showRef: showRef,
            showSearch: showSearch, showReader: showReader, jumpToVerse: jumpToVerse };
 })();

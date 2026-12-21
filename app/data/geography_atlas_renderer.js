@@ -1759,10 +1759,37 @@
       var on = idx === state.trajLegIdx;
       return '<button type="button" class="ga-leg-pill' + (on ? ' active' : '') + '" data-ga-trajleg="' + idx + '" aria-pressed="' + on + '">' +
         '<span class="ga-leg-dot" style="background:' + esc(lg.color) + '"></span>' +
-        '<span>' + esc(lg.label) + '</span>' +
+        '<span class="ga-leg-text-wrap"><span>' + esc(lg.label) + '</span>' +
+          (lg.dateSpan ? '<small class="ga-leg-date">' + esc(lg.dateSpan) + '</small>' : '') +
+        '</span>' +
         '<span class="ga-leg-cnt">' + lg.stopCount + ' 站</span>' +
       '</button>';
     }).join('');
+
+    var passoverTimelineHtml = '';
+    if (Array.isArray(activeTraj.passoverAnchors) && activeTraj.passoverAnchors.length) {
+      var firstCh = (activeLeg && activeLeg.footstepChaps && activeLeg.footstepChaps[0]) || 1;
+      passoverTimelineHtml = '<div class="ga-jesus-timeline" role="region" aria-label="四福音耶穌移動與逾越節編年時間軸">' +
+        '<div class="ga-jt-head">' +
+          '<div class="ga-jt-title-group">' +
+            '<strong>⏳ 四福音耶穌移動編年時間軸（四大逾越節與關鍵節期座標）</strong>' +
+            '<small>點選任一時間節點即刻於 2D／3D 地圖聚焦該時期足跡</small>' +
+          '</div>' +
+          '<a href="#ref/jesus_footsteps/ch_' + firstCh + '" class="kb-pill-btn ga-jt-footsteps-btn">👣 開啟《耶穌腳蹤》12 章詳解與紅字聖言&nbsp;➔</a>' +
+        '</div>' +
+        '<div class="ga-jt-track">' +
+          activeTraj.passoverAnchors.map(function (pa) {
+            var on = pa.legIdx === state.trajLegIdx;
+            return '<button type="button" class="ga-jt-node' + (on ? ' active' : '') + '" data-ga-trajleg="' + pa.legIdx + '" title="' + esc(pa.note) + '">' +
+              '<span class="ga-jt-date">' + esc(pa.date) + '</span>' +
+              '<span class="ga-jt-dot" aria-hidden="true"></span>' +
+              '<strong class="ga-jt-label">' + esc(pa.label) + '</strong>' +
+              '<small class="ga-jt-note">' + esc(pa.note) + '</small>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+    }
 
     var regHg = (atlas.regionHumanGeo && region && atlas.regionHumanGeo[region.id]) || null;
     var trajHg = activeTraj.humanGeo || null;
@@ -1792,6 +1819,7 @@
         '<div class="ga-spot-head">' +
           '<div class="ga-spot-title-wrap">' +
             '<span class="ga-spot-seq" style="background:' + esc(activeLeg.color) + '">第 ' + activeStop.seq + ' / ' + stops.length + ' 站</span>' +
+            (activeStop.dateTag ? '<span class="ga-spot-date-pill">⏳ ' + esc(activeStop.dateTag) + '</span>' : '') +
             '<h4 class="ga-spot-name">' + esc(activeStop.n) + (activeStop.tentative ? ' <small class="ga-tentative-tag">傳統考證位置</small>' : '') + '</h4>' +
             '<span class="ga-elev-pill">⛰️ 海拔 ' + esc(fmtElev(activeStop.elevM)) + '</span>' +
             '<span class="ga-coord-chip">' + activeStop.lat.toFixed(3) + '°N, ' + activeStop.lon.toFixed(3) + '°E</span>' +
@@ -1800,9 +1828,25 @@
             '<button type="button" class="kb-pill-btn" data-ga-trajstep="-1"' + (state.trajStopIdx <= 0 ? ' disabled' : '') + '>◀ 上一站</button>' +
             '<button type="button" class="kb-pill-btn" data-ga-trajstep="1"' + (state.trajStopIdx >= stops.length - 1 ? ' disabled' : '') + '>下一站 ▶</button>' +
             '<button type="button" class="kb-pill-btn ga-spot-read-btn ref-scripture-jump" data-ref="' + esc(activeStop.ref) + '">📖 閱讀 ' + esc(activeStop.ref) + '</button>' +
+            (activeStop.footstepChap ? '<a href="#ref/jesus_footsteps/ch_' + activeStop.footstepChap + '" class="kb-pill-btn ga-spot-footstep-link">👣 第 ' + activeStop.footstepChap + ' 章詳解</a>' : '') +
           '</div>' +
         '</div>' +
         '<p class="ga-spot-event">' + esc(activeStop.event) + '</p>' +
+        (activeStop.redSaying ? (
+          '<div class="ga-spot-red-saying">' +
+            '<span class="ga-red-badge">🔴 主耶穌親口聖言</span>' +
+            '<span class="jesus-red-letter">' + esc(activeStop.redSaying) + '</span>' +
+            '<cite class="ref-scripture-jump" data-ref="' + esc(activeStop.redSayingRef) + '">（' + esc(activeStop.redSayingRef) + '・和合本）</cite>' +
+          '</div>'
+        ) : '') +
+        (Array.isArray(activeStop.parallelRefs) && activeStop.parallelRefs.length ? (
+          '<div class="ga-spot-parallels"><span>⚖️ 四福音平行記載：</span>' +
+            activeStop.parallelRefs.map(function (pr) {
+              var firstJump = pr.split(';')[0].trim();
+              return '<button type="button" class="ga-par-chip ref-scripture-jump" data-ref="' + esc(firstJump) + '">' + esc(pr) + '</button>';
+            }).join('') +
+          '</div>'
+        ) : '') +
         '<blockquote class="ga-spot-quote">「' + esc(activeStop.verseQuote) + '」<cite class="ref-scripture-jump" data-ref="' + esc(activeStop.ref) + '">—— ' + esc(activeStop.ref) + '（和合本）</cite></blockquote>' +
       '</div>'
     ) : '';
@@ -1816,6 +1860,7 @@
             '<strong>' + esc(st.n) + (st.tentative ? ' ?' : '') + '</strong>' +
             '<span class="ga-elev-pill">' + esc(fmtElev(st.elevM)) + '</span>' +
           '</div>' +
+          (st.dateTag ? '<div class="ga-mk-date-line">⏳ ' + esc(st.dateTag) + '</div>' : '') +
           '<div class="ga-mk-role">' + esc(st.event.slice(0, 44)) + (st.event.length > 44 ? '…' : '') + '</div>' +
           '<div class="ga-mk-actions">' +
             '<span class="ga-mk-pin-status">' + (on ? '📍 地圖／3D 標示中' : '📌 點選標示位置') + '</span>' +
@@ -1835,6 +1880,7 @@
           '</div>' +
         '</header>' +
 
+        passoverTimelineHtml +
         '<div class="ga-leg-bar" role="tablist" aria-label="選擇路線階段">' + legPills + '</div>' +
         '<div class="ga-layer-switcher" role="tablist" aria-label="切換軌跡地圖圖層">' +
           '<button type="button" class="ga-layer-btn' + (state.trajLayerMode === 'topo' ? ' active' : '') + '" data-ga-trajlayer="topo">🏔️ 等高地形</button>' +
@@ -1857,7 +1903,8 @@
         '</div>' +
 
         '<div class="ga-leg-desc-banner" style="border-left-color:' + esc(activeLeg.color) + '">' +
-          '<strong>' + esc(activeLeg.label) + '（' + esc(activeLeg.scriptureRange) + '）</strong>' +
+          '<strong>' + esc(activeLeg.label) + (activeLeg.dateSpan ? ' · ' + esc(activeLeg.dateSpan) : '') + '（' + esc(activeLeg.scriptureRange) + '）</strong>' +
+          (activeLeg.passoverAnchor ? '<div class="ga-leg-anchor-line">🗓️ 時期時間軸座標：' + esc(activeLeg.passoverAnchor) + '</div>' : '') +
           '<span>' + esc(activeLeg.summary) + '</span>' +
         '</div>' +
         (trajHg
