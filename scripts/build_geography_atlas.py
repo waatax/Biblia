@@ -167,9 +167,17 @@ def load_terrain_facts():
         return json.load(f)
 
 
+def load_trajectory_facts():
+    """其餘五條足跡的實走里程與站點海拔（由 scripts/build_trajectory_routes.js 產生）"""
+    p = os.path.join(ROOT, "scripts", "gen_geography_atlas", "trajectory_facts.json")
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def compile_trajectories(dem_data, books_by_zh):
     rl_data = load_jesus_red_letter()
     facts = load_terrain_facts()
+    traj_facts = load_trajectory_facts()
     compiled = []
     book_traj_map = {}
     total_stops = 0
@@ -199,7 +207,7 @@ def compile_trajectories(dem_data, books_by_zh):
                     raise ValueError(
                         f"軌跡 {tr['id']}/{leg['id']} 站點「{st['n']}」檢索詞「{term}」未出現在和合本 {st['ref']}：\n  {v_text}"
                     )
-                elev_m = facts["stopElev"][tr_stops] if tr["id"] == "tr_jesus" else st.get("elevM")
+                elev_m = facts["stopElev"][tr_stops] if tr["id"] == "tr_jesus" else st.get("elevM", traj_facts[leg["id"]]["elev"][s_idx - 1])
                 if elev_m is None:
                     elev_m = sample_region_elev(reg, lat, lon)
                 if prev_pt is not None:
@@ -233,6 +241,8 @@ def compile_trajectories(dem_data, books_by_zh):
                 total_stops += 1
             if tr["id"] == "tr_jesus":
                 leg_km = facts["legKm"][leg_idx]
+            else:
+                leg_km = traj_facts[leg["id"]]["km"]
             tr_km += leg_km
             leg_obj = {
                 "id": leg["id"],

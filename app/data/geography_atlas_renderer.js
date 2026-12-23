@@ -1034,10 +1034,11 @@
         var svgParts = ['<svg class="ga-3d-pins-svg" viewBox="0 0 ' + cssW + ' ' + cssH + '">'];
 
         if (scene && scene.pathCoords && scene.pathCoords.length > 1) {
-          // 地形路線本身已夠密，直線足跡才需要內插；離開本區圖幅時斷開，不跨越空白相連
-          var runs = [[]], dense = scene.pathCoords.length > 60, steps = dense ? 1 : 12;
+          // 長線段（平原、海路）依圖幅比例內插，貼著地表走；足跡離開本區圖幅時斷開，不跨越空白相連
+          var runs = [[]], dense = !!opts.isTrajectory;
           for (var s = 0; s < scene.pathCoords.length - 1; s++) {
             var pA = scene.pathCoords[s], pB = scene.pathCoords[s + 1];
+            var steps = dense ? Math.max(1, Math.ceil(80 * Math.max(Math.abs(pB[0] - pA[0]) / (tf.maxLat - tf.minLat), Math.abs(pB[1] - pA[1]) / (tf.maxLon - tf.minLon)))) : 12;
             for (var st = s ? 1 : 0; st <= steps; st++) {
               var t = st / steps;
               var lat = pA[0] + (pB[0] - pA[0]) * t;
@@ -1530,15 +1531,25 @@
     '</div>';
   }
 
-  /* 耶穌腳蹤各段的地形路線（沿古道、河谷與湖面），回傳逐段點列 [緯度, 經度, 是否乘船]；其他足跡無此資料時回傳 null */
+  /* 走到本段第 idx 站的路線資料（路名、里程、升降、說明）；本段沒有這一程時回傳 null */
+  function routeTo(traj, leg, idx) {
+    if (!traj || !leg) return null;
+    if (traj.id === 'tr_jesus') {
+      var R = window.BIBLIA_JESUS_ROUTES, base = 0;
+      if (!R) return null;
+      for (var i = 0; i < traj.legs.length && traj.legs[i] !== leg; i++) base += traj.legs[i].stops.length;
+      return R.routes[base + idx] || null;
+    }
+    var T = window.BIBLIA_TRAJECTORY_ROUTES;
+    return (T && T.legs[leg.id] && T.legs[leg.id].hops[idx - 1]) || null;
+  }
+
+  /* 各段的地形路線（沿古道、河谷、湖海），回傳逐程點列 [緯度, 經度, 是否乘船]；路線資料未載入時回傳 null */
   function terrainHops(traj, leg) {
-    var R = window.BIBLIA_JESUS_ROUTES;
-    if (!R || !traj || traj.id !== 'tr_jesus' || !leg) return null;
-    var base = 0;
-    for (var i = 0; i < traj.legs.length && traj.legs[i] !== leg; i++) base += traj.legs[i].stops.length;
+    if (!leg || leg.stops.length < 2 || !routeTo(traj, leg, 1)) return null;
     return leg.stops.slice(1).map(function (st, k) {
       var out = [];
-      R.routes[base + k + 1].segs.forEach(function (sg) {
+      routeTo(traj, leg, k + 1).segs.forEach(function (sg) {
         var a = 0, b = 0;
         for (var j = 0; j < sg.p.length; j += 2) {
           a += sg.p[j]; b += sg.p[j + 1];
@@ -1547,6 +1558,28 @@
       });
       return out;
     });
+  }
+
+  /* 站點說明中的「怎麼走到這裡」 */
+  function buildRouteNoteHtml(r) {
+    if (!r || !r.road) return '';
+    var basis = { text: '經文交代走法', terrain: '依地形與古道推定', tradition: '地點屬傳統考證' }[r.basis] || '';
+    var land = r.km - (r.boatKm || 0), facts = [];
+    if (r.mark) facts.push('地理座標，不在行程中');
+    else {
+      if (land >= 0.05) facts.push('步行約 ' + (land < 10 ? +land.toFixed(1) : Math.round(land)) + ' 公里');
+      if (r.boatKm) facts.push('乘船約 ' + (r.boatKm < 10 ? r.boatKm : Math.round(r.boatKm)) + ' 公里');
+      if (r.up >= 10) facts.push('上升 ' + r.up + ' 公尺');
+      if (r.down >= 10) facts.push('下降 ' + r.down + ' 公尺');
+    }
+    var via = (r.via || []).map(function (v) { return typeof v === 'string' ? v : v[0]; });
+    return '<section class="ga-spot-route">' +
+      '<h5>' + (r.mark ? '' : '怎麼走到這裡：') + esc(r.road) + (basis ? '<small>' + basis + '</small>' : '') + '</h5>' +
+      '<p class="ga-spot-route-facts">' + facts.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</p>' +
+      '<p>' + esc(r.note) + '</p>' +
+      (via.length ? '<p class="ga-spot-route-via">途經 ' + via.map(esc).join(' → ') + '</p>' : '') +
+      (r.alt ? '<p class="ga-spot-route-alt">其他看法：' + esc(r.alt) + '</p>' : '') +
+    '</section>';
   }
 
   /* ---------- 六大聖經足跡軌跡：WGS84 精準聚焦＋方向箭頭＋防重疊標記 SVG ---------- */
@@ -1619,12 +1652,12 @@
     var rawPts = stops.map(function (st) { return { x: projX(st.lon), y: projY(st.lat) }; });
     if (hops) {
       var lines = [], arrows = '';
-      hops.forEach(function (h) {
+      hops.forEach(function (h, hopIdx) {
         var run = null, prevPt = null, cum = 0, acc = [];
         h.forEach(function (q) {
           var x = projX(q[1]), y = projY(q[0]);
           if (prevPt) cum += Math.hypot(x - prevPt.x, y - prevPt.y);
-          if (!run || run.boat !== q[2]) { run = { boat: q[2], pts: prevPt ? [prevPt] : [] }; lines.push(run); }
+          if (!run || run.boat !== q[2]) { run = { boat: q[2], hop: hopIdx + 1, pts: prevPt ? [prevPt] : [] }; lines.push(run); }
           prevPt = { x: x, y: y }; run.pts.push(prevPt); acc.push([cum, x, y]);
         });
         if (cum < 32) return;
@@ -1637,7 +1670,8 @@
         });
       });
       var str = function (r) { return r.pts.map(function (q) { return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '); };
-      lines.forEach(function (r) { svg += '<polyline points="' + str(r) + '" class="ga-traj-casing"></polyline>'; });
+      lines.forEach(function (r) { if (r.hop === state.trajStopIdx) svg += '<polyline points="' + str(r) + '" class="ga-traj-glow"></polyline>'; });
+      lines.forEach(function (r) { svg += '<polyline points="' + str(r) + '" class="ga-traj-casing' + (r.boat ? ' ga-traj-sea' : '') + '"></polyline>'; });
       lines.forEach(function (r) { svg += '<polyline points="' + str(r) + '" class="ga-traj-line"' + (r.boat ? ' stroke-dasharray="2 9"' : '') + ' style="stroke:' + esc(routeCol) + '"></polyline>'; });
       svg += arrows;
     } else if (rawPts.length > 1) {
@@ -1840,6 +1874,9 @@
 
     var regHg = (atlas.regionHumanGeo && region && atlas.regionHumanGeo[region.id]) || null;
     var trajHg = activeTraj.humanGeo || null;
+    var hopsNow = terrainHops(activeTraj, activeLeg);
+    var hasSea = !!hopsNow && hopsNow.some(function (h) { return h.some(function (q) { return q[2]; }); });
+    var routeKey = !hopsNow ? '' : hasSea ? ' · 實線步行、點線乘船，亮黃為走到目前這一站的路' : ' · 亮黃為走到目前這一站的路';
     var trajHudHtml = regHg ? buildClimateHudHtml({
       temp: regHg.tempRange,
       rain: '年雨 ' + regHg.rainRange,
@@ -1858,7 +1895,7 @@
         buildTrajectorySvg(activeTraj, activeLeg, region, imgPath) +
         trajHudHtml +
       '</div>' +
-      '<div class="ga-map-caption"><span>' + modeTitle + ' · <strong>' + stops.length + ' / ' + stops.length + ' 處地點完整標示</strong>（含方向箭頭與防重疊標籤，點編號釘檢視經文）</span><span>' + esc(region.nameZh.split('（')[0]) + ' · 約 ' + activeLeg.approxKm + ' km</span></div>';
+      '<div class="ga-map-caption"><span>' + modeTitle + ' · <strong>' + stops.length + ' / ' + stops.length + ' 處地點完整標示</strong>（點編號釘檢視經文與走法）' + routeKey + '</span><span>' + esc(region.nameZh.split('（')[0]) + ' · 約 ' + activeLeg.approxKm + ' km</span></div>';
     }
 
     var spotlightHtml = activeStop ? (
@@ -1879,6 +1916,7 @@
           '</div>' +
         '</div>' +
         '<p class="ga-spot-event">' + esc(activeStop.event) + '</p>' +
+        buildRouteNoteHtml(routeTo(activeTraj, activeLeg, state.trajStopIdx)) +
         (activeStop.redSaying ? (
           '<div class="ga-spot-red-saying">' +
             '<span class="ga-red-badge">🔴 主耶穌親口聖言</span>' +

@@ -5,6 +5,7 @@
  *  2. 實體圖資完整性（8 衛星圖 + 8 SRTM 地形圖 + 8 DEM Heightmap + 14 公有領域古地圖，檢查簽章與檔案大小）
  *  3. 座標與邊界框對位（每個場景中心點與所有地標 markers 必須落在所屬 region bbox 內，確保地圖上 100% 可見）
  *  4. 內建和合本 (zh_unv) 逐字引文一致性（套用 check_study_quotes 嚴格比對所有經文引句）
+ *  4B. 五條足跡的地形路線（逐程接到站點、不走直線、說明中的引文與和合本相符）
  *  5. 前端渲染引擎語法與 DOM 無錯模擬驗證
  */
 const fs = require('fs');
@@ -16,7 +17,7 @@ const APP = path.join(ROOT, 'app');
 const DATA = path.join(APP, 'data');
 
 const win = {};
-for (const f of ['bible_geography_dem.js', 'bible_geography_atlas.js', 'geography_atlas_renderer.js']) {
+for (const f of ['bible_geography_dem.js', 'bible_geography_atlas.js', 'jesus_footsteps_routes.js', 'trajectory_routes.js', 'geography_atlas_renderer.js']) {
   const code = fs.readFileSync(path.join(DATA, f), 'utf8');
   new Function('window', 'document', code)(win, { documentElement: { classList: { contains: () => false } } });
 }
@@ -230,6 +231,49 @@ const reB = /「([^」]{2,})」\s*[（(]((?:參\s*)?[\u4e00-\u9fa5]{1,7}\s*\d+:\
 while ((m = reA.exec(atlasText))) testQuote(m[1], m[2]);
 while ((m = reB.exec(atlasText))) testQuote(m[2], m[1]);
 
+// 4B. 五條足跡的地形路線：站點一致、逐程相接、不走直線、引文相符
+const TR = win.BIBLIA_TRAJECTORY_ROUTES;
+const TF = JSON.parse(fs.readFileSync(path.join(__dirname, 'gen_geography_atlas', 'trajectory_facts.json'), 'utf8'));
+const kmOf = (a, b) => Math.hypot((a[0] - b[0]) * 110.9, (a[1] - b[1]) * 111.32 * Math.cos((a[0] + b[0]) / 2 * Math.PI / 180));
+const allText = norm(Array.from({ length: 66 }, (_, k) => Object.values(chapters(k + 1)).map((c) => c.join('')).join('')).join(''));
+let landHops = 0; let routeHops = 0; let routeQuotes = 0;
+(ATLAS.trajectories || []).filter((t) => t.id !== 'tr_jesus').forEach((tr) => tr.legs.forEach((lg) => {
+  const L = TR && TR.legs[lg.id];
+  if (!L || L.hops.length !== lg.stops.length - 1) return err(`${lg.id} 地形路線段數不符，請重跑 build_trajectory_routes.js`);
+  lg.stops.forEach((st, k) => { if (kmOf(L.at[k], [st.lat, st.lon]) > 0.02) err(`${lg.id}「${st.n}」座標與路線不符，請重跑 build_trajectory_routes.js`); });
+  if (Math.abs(lg.approxKm - L.hops.reduce((a, h) => a + h.km, 0)) > 1) err(`${lg.id} 里程與路線不符，請重跑 build_geography_atlas.py`);
+  L.hops.forEach((h, k) => {
+    routeHops++;
+    const at = `${lg.id} ${lg.stops[k].n}→${lg.stops[k + 1].n}`;
+    if (!h.road || !h.note || !['text', 'terrain', 'tradition'].includes(h.basis)) err(`${at} 缺少路線說明`);
+    for (const m of `${h.note}${h.alt || ''}`.matchAll(/「([^」]{5,})」(?:（([^）]+)）)?/g)) {
+      routeQuotes++;
+      const body = m[2] ? versesOf(m[2]) : null;
+      if (m[2] && !body) err(`${at} 引文出處無法解析：${m[2]}`);
+      if (!m[1].split('…').every((q) => (body ? norm(body) : allText).includes(norm(q)))) err(`${at} 引文與和合本不符：${m[1]}（${m[2] || '全書'}）`);
+    }
+    if (h.mark) { if (h.segs.length) err(`${at} 是座標標示，不應畫線`); return; }
+    const pts = []; let sea = false;
+    h.segs.forEach((sg) => { let a = 0; let b = 0; if (sg.m === 'b') sea = true; for (let j = 0; j < sg.p.length; j += 2) { a += sg.p[j]; b += sg.p[j + 1]; pts.push([a / sg.d, b / sg.d]); } });
+    const A = L.at[(h.from || k + 1) - 1]; const B = L.at[k + 1];
+    if (!pts.length || kmOf(pts[0], A) > 0.05 || kmOf(pts[pts.length - 1], B) > 0.05) return err(`${at} 路線沒有接到站點`);
+    // 水陸量測由 build_trajectory_routes.js 在原始高程上完成；點數須與目前的路線檔相符，才算同一次產出
+    const [wet, dry, n] = TF[lg.id].check[k];
+    if (n !== pts.length) err(`${at} 水陸量測與路線檔不是同一次產出，請重跑 build_trajectory_routes.js`);
+    if (wet > 1) err(`${at} 陸路有 ${wet} 公里穿過水域`);
+    if (dry > 1) err(`${at} 海路有 ${dry} 公里穿過陸地`);
+    if (sea !== h.boatKm > 0) err(`${at} 海路標示不一致`);
+    if (h.km < h.airKm * 0.985 - 0.5) err(`${at} 路程比直線短`);
+    // 書珥的曠野→瑪拉是平坦無阻的海岸平原，最省力的走法本來就接近直走
+    if (sea || h.km <= 15 || (lg.id === 'ex_1' && k === 6)) return;
+    landHops++;
+    const c = 111.32 * Math.cos(A[0] * Math.PI / 180); const bx = (B[1] - A[1]) * c; const by = (B[0] - A[0]) * 110.9;
+    const off = Math.max(...pts.map((p) => Math.abs((p[1] - A[1]) * c * by - (p[0] - A[0]) * 110.9 * bx) / Math.hypot(bx, by)));
+    if (off < Math.min(1.5, h.km * 0.012)) err(`${at} 幾乎是直線（偏離 ${off.toFixed(2)} 公里）`);
+  });
+}));
+console.log(`地形路線: ${routeHops} 程，${landHops} 程長陸路皆沿地形彎行，核對說明引文 ${routeQuotes} 則`);
+
 // 5. 模擬雙欄研經台 66 卷、66 卷深度導讀與全 36 場景 × 4 圖層 DOM 渲染測試
 for (const f of ['bible_surveys.js', 'book_studies_ot.js', 'book_studies_nt.js', 'book_guide_renderer.js']) {
   new Function('window', 'document', fs.readFileSync(path.join(DATA, f), 'utf8'))(win, { documentElement: { classList: { contains: () => false } } });
@@ -297,6 +341,8 @@ for (const tr of (ATLAS.trajectories || [])) {
         if (pinCount !== lg.stops.length) {
           err(`軌跡 ${tr.id}/${lg.id} (${mode}) 地圖釘數 (${pinCount}) 與經文站點數 (${lg.stops.length}) 不符！`);
         }
+        const lineCount = (box.innerHTML.match(/class="ga-traj-line"/g) || []).length;
+        if (lineCount < lg.stops.length - 2) err(`軌跡 ${tr.id}/${lg.id} (${mode}) 沒有畫出逐程地形路線（${lineCount}）`);
         const hrefRe = /href="(assets\/maps\/[^"?]+)/g;
         let hm;
         while ((hm = hrefRe.exec(box.innerHTML))) {

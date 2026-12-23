@@ -16724,6 +16724,15 @@ button.ig-row:hover { background: color-mix(in srgb, var(--accent) 7%, transpare
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.ga-traj-casing.ga-traj-sea { stroke: rgba(15, 23, 42, 0.34); }
+.ga-traj-glow {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 13;
+  stroke-opacity: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .ga-traj-line {
   fill: none;
   stroke: #f59e0b;
@@ -16798,6 +16807,45 @@ button.ig-row:hover { background: color-mix(in srgb, var(--accent) 7%, transpare
   font-size: 0.91rem;
   line-height: 1.65;
   color: var(--fg);
+}
+.ga-spot-route {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-alt);
+}
+.ga-spot-route h5 {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.ga-spot-route h5 small {
+  margin-left: 8px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--fg-dim);
+}
+.ga-spot-route p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--fg);
+}
+.ga-spot-route p + p { margin-top: 4px; }
+.ga-spot-route .ga-spot-route-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ga-spot-route .ga-spot-route-via,
+.ga-spot-route .ga-spot-route-alt {
+  font-size: 0.82rem;
+  color: var(--fg-dim);
 }
 .ga-spot-quote {
   margin: 0;

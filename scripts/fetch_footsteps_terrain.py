@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-《耶穌腳蹤》路線考察用高程資料讀取 (scripts/fetch_footsteps_terrain.py)
+路線考察用高程資料讀取 (scripts/fetch_footsteps_terrain.py)
 
 讀取 AWS Open Data Terrain Tiles（SRTM 等公有領域高程，與 fetch_geography_maps_and_dem.py 同一來源），
-拼成四個範圍的原始高程檔，供 scripts/build_footsteps_routes.js 計算最省力路徑與繪製底圖。
-原始檔只放暫存資料夾，不進版控。
+拼成各範圍的原始高程檔，供計算最省力路徑與繪製底圖：
+  footsteps（預設）  《耶穌腳蹤》，由 scripts/build_footsteps_routes.js 使用
+  trajectories       地理圖集其餘五條足跡，由 scripts/build_trajectory_routes.js 使用
+原始檔只放暫存資料夾，不進版控；兩組請放不同資料夾。
 
-用法：python scripts/fetch_footsteps_terrain.py <暫存資料夾>
+用法：python scripts/fetch_footsteps_terrain.py <暫存資料夾> [footsteps|trajectories]
 """
 import io
 import json
@@ -22,12 +24,20 @@ from PIL import Image
 URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
 # id: (zoom, min_lat, min_lon, max_lat, max_lon)
-AREAS = {
+AREA_SETS = {"footsteps": {
     "land": (11, 31.05, 34.10, 33.68, 36.05),
     "lake": (12, 32.56, 35.18, 33.00, 35.78),
     "judea": (12, 31.62, 34.92, 32.12, 35.72),
     "city": (14, 31.755, 35.205, 31.800, 35.275),
-}
+}, "trajectories": {
+    "sinai": (10, 27.70, 30.80, 32.00, 35.80),
+    "levant": (11, 29.40, 34.10, 33.95, 36.65),
+    "fertile": (8, 29.50, 34.20, 38.20, 49.00),
+    "aegean": (9, 34.30, 21.50, 41.50, 36.60),
+    "med": (8, 31.00, 11.50, 42.50, 37.50),
+    "italy": (10, 40.60, 12.20, 42.10, 14.60),
+    "city": (14, 31.755, 35.205, 31.800, 35.275),
+}}
 
 
 def lon2x(lon, z):
@@ -54,9 +64,10 @@ def read_tile(job):
 
 def main():
     out_dir = sys.argv[1]
+    areas = AREA_SETS[sys.argv[2] if len(sys.argv) > 2 else "footsteps"]
     os.makedirs(out_dir, exist_ok=True)
     meta = {}
-    for aid, (z, a0, o0, a1, o1) in AREAS.items():
+    for aid, (z, a0, o0, a1, o1) in areas.items():
         x0, x1 = int(lon2x(o0, z)), int(lon2x(o1, z))
         y0, y1 = int(lat2y(a1, z)), int(lat2y(a0, z))
         jobs = [(z, x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
