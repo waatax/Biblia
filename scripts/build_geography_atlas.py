@@ -160,8 +160,16 @@ def extract_red_saying(ref_str, books_by_zh, rl_data):
     return red_txt.strip()
 
 
+def load_terrain_facts():
+    """耶穌行蹤的站點海拔與沿路里程，由 build_footsteps_routes.js 在 30–60 公尺高程上算出"""
+    p = os.path.join(ROOT, "scripts", "gen_jesus_footsteps", "terrain_facts.json")
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def compile_trajectories(dem_data, books_by_zh):
     rl_data = load_jesus_red_letter()
+    facts = load_terrain_facts()
     compiled = []
     book_traj_map = {}
     total_stops = 0
@@ -170,7 +178,7 @@ def compile_trajectories(dem_data, books_by_zh):
         compiled_legs = []
         tr_stops = 0
         tr_km = 0.0
-        for leg in tr["legs"]:
+        for leg_idx, leg in enumerate(tr["legs"]):
             rid = leg["regionId"]
             assert rid in dem_data["regions"], f"軌跡 {tr['id']} 路段 {leg['id']} 無效 regionId: {rid}"
             reg = dem_data["regions"][rid]
@@ -191,7 +199,7 @@ def compile_trajectories(dem_data, books_by_zh):
                     raise ValueError(
                         f"軌跡 {tr['id']}/{leg['id']} 站點「{st['n']}」檢索詞「{term}」未出現在和合本 {st['ref']}：\n  {v_text}"
                     )
-                elev_m = st.get("elevM")
+                elev_m = facts["stopElev"][tr_stops] if tr["id"] == "tr_jesus" else st.get("elevM")
                 if elev_m is None:
                     elev_m = sample_region_elev(reg, lat, lon)
                 if prev_pt is not None:
@@ -223,6 +231,8 @@ def compile_trajectories(dem_data, books_by_zh):
                 compiled_stops.append(stop_obj)
                 tr_stops += 1
                 total_stops += 1
+            if tr["id"] == "tr_jesus":
+                leg_km = facts["legKm"][leg_idx]
             tr_km += leg_km
             leg_obj = {
                 "id": leg["id"],

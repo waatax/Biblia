@@ -18562,128 +18562,71 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
 .jf-container {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   max-width: 1260px;
   margin: 0 auto;
-}
-.jf-hero {
-  padding: 22px 24px;
-  border-radius: var(--r-lg);
-  background: linear-gradient(135deg, var(--bg-alt) 0%, var(--jesus-red-bg) 100%);
-  border: 1px solid var(--jesus-red-border);
-  box-shadow: var(--sh-2);
-}
-.jf-hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: var(--r-pill);
-  font-size: 0.78rem;
-  font-weight: 700;
   font-family: var(--font-ui);
-  background: var(--jesus-red-solid);
-  color: var(--jesus-red-solid-ink);
-  margin-bottom: 10px;
 }
-.jf-hero-title {
+.jf-container [hidden] { display: none; }
+.jf-hero h2 {
   margin: 0 0 6px;
-  font-size: clamp(1.38rem, 2.5vw, 1.85rem);
-  line-height: 1.3;
+  font: 700 clamp(1.7rem, 3.2vw, 2.3rem)/1.25 var(--font-serif);
+  letter-spacing: 0.04em;
   color: var(--fg);
-  font-family: var(--font-serif);
 }
-.jf-hero-sub {
-  margin: 0 0 16px;
-  font-size: 0.94rem;
-  line-height: 1.65;
+.jf-hero p {
+  margin: 0;
+  max-width: 60em;
+  text-wrap: pretty;
+  font-size: 0.98rem;
+  line-height: 1.75;
   color: var(--fg-dim);
-  font-family: var(--font-ui);
-}
-.jf-kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-}
-.jf-kpi {
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  background: var(--bg-alt);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-family: var(--font-ui);
-}
-.jf-kpi strong {
-  font-size: 1.12rem;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-.jf-kpi span {
-  font-size: 0.74rem;
-  color: var(--fg-dim);
-}
-.jf-kpi-red {
-  border-color: var(--jesus-red-border);
-  background: var(--jesus-red-bg);
-}
-.jf-kpi-red strong {
-  color: var(--jesus-red);
 }
 
-/* 7 大子分頁導覽列 */
+/* 分頁列 */
 .jf-sub-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px;
-  border-radius: var(--r-md);
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
+  gap: 26px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
 }
+.jf-sub-nav::-webkit-scrollbar { display: none; }
 .jf-sub-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--bg-alt);
-  color: var(--fg);
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  font-weight: 600;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--fg-dim);
+  font: 600 0.95rem/1.4 var(--font-ui);
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 .jf-sub-tab small {
-  font-size: 0.72rem;
-  padding: 1px 6px;
-  border-radius: var(--r-pill);
-  background: var(--bg-soft);
+  margin-left: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--fg-dim);
 }
-.jf-sub-tab:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.jf-sub-tab.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: var(--sh-1);
-}
-.jf-sub-tab.active small {
-  background: rgba(255, 255, 255, 0.22);
-  color: var(--accent-ink);
+.jf-sub-tab:hover { color: var(--fg); }
+.jf-sub-tab.active { color: var(--jesus-red); border-bottom-color: var(--jesus-red); }
+.jf-container button:focus-visible,
+.jf-container a:focus-visible,
+.jf-container summary:focus-visible,
+.jfm-stage canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .jf-body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
+.jf-body > * { min-width: 0; }
 
 /* SVG 資訊圖表系統 */
 .jf-infographic-wrap {
@@ -18708,41 +18651,6 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   font-size: 14px;
   font-weight: 700;
   fill: var(--fg);
-}
-.jf-svg-axis {
-  stroke: var(--line);
-  stroke-width: 1.5;
-}
-.jf-svg-ruler {
-  fill: var(--bg-soft);
-  stroke: var(--line);
-  stroke-width: 1;
-}
-.jf-svg-ruler.r0 {
-  fill: color-mix(in srgb, #0284c7 14%, var(--bg-soft));
-}
-.jf-svg-ruler.r1 {
-  fill: color-mix(in srgb, var(--accent) 13%, var(--bg-soft));
-}
-.jf-svg-ruler-txt {
-  font-size: 11px;
-  font-weight: 600;
-  fill: var(--fg-dim);
-}
-.jf-svg-chap-node {
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-.jf-svg-chap-node:hover {
-  opacity: 0.88;
-}
-.jf-svg-ch-num {
-  font-size: 11.5px;
-  font-weight: 800;
-}
-.jf-svg-ch-lbl {
-  font-size: 12px;
-  font-weight: 700;
 }
 .jf-svg-ch-cnt {
   font-size: 10.5px;
@@ -18821,204 +18729,345 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   vertical-align: 1px;
 }
 
-/* 1. 十二章編年選擇器與章節主展台 */
-.jf-chap-selector {
+/* 1. 十二章時間列與章節內容 */
+.jf-rail {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  position: relative;
 }
-.jf-chap-pill {
+.jf-rail-item {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 10px 11px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--bg-alt);
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1px;
+  min-width: 0;
+  padding: 0 3px 8px;
+  border: 0;
+  background: none;
   color: var(--fg);
-  text-align: left;
-  cursor: pointer;
   font-family: var(--font-ui);
-  transition: all 0.15s ease;
+  text-align: center;
+  cursor: pointer;
 }
-.jf-chap-pill:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
+.jf-rail-item::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
 }
-.jf-chap-pill.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: var(--sh-2);
+.jf-rail-item:first-child::before { left: 50%; }
+.jf-rail-item:last-child::before { right: 50%; }
+.jf-rail-item i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 5px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg-alt);
+  color: var(--fg-dim);
+  font: 700 0.86rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }
-.jf-cp-num {
-  font-size: 0.72rem;
-  font-weight: 700;
-  opacity: 0.8;
-}
-.jf-cp-title {
-  font-size: 0.86rem;
-  line-height: 1.3;
-}
-.jf-cp-date {
-  font-size: 0.7rem;
-  opacity: 0.75;
-}
+.jf-rail-item strong { font-size: 0.86rem; line-height: 1.4; }
+.jf-rail-item small { font-size: 0.73rem; line-height: 1.4; color: var(--fg-dim); }
+.jf-rail-item em { font-style: normal; font-size: 0.73rem; line-height: 1.4; color: var(--accent); }
+.jf-rail-item:hover i { border-color: var(--jesus-red); color: var(--jesus-red); }
+.jf-rail-item.active i { background: var(--jesus-red-solid); border-color: var(--jesus-red-solid); color: var(--jesus-red-solid-ink); }
+.jf-rail-item.active strong { color: var(--jesus-red); }
 
 .jf-chapter-showcase {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 22px;
-  border-radius: var(--r-lg);
-  background: var(--bg-alt);
-  border: 1px solid var(--line);
-  box-shadow: var(--sh-2);
+  gap: 40px;
+  scroll-margin-top: 76px;
 }
 .jf-chap-header {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.jf-chap-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-.jf-phase-badge {
-  padding: 3px 11px;
-  border-radius: var(--r-pill);
-  font-size: 0.78rem;
-  font-weight: 700;
-  font-family: var(--font-ui);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.jf-date-badge {
-  padding: 3px 11px;
-  border-radius: var(--r-pill);
-  font-size: 0.78rem;
-  font-weight: 700;
-  font-family: var(--font-ui);
-  background: var(--bg-soft);
-  color: var(--fg);
-  border: 1px solid var(--line);
-}
-.jf-chap-title {
-  margin: 0;
-  font-size: clamp(1.25rem, 2.2vw, 1.62rem);
-  color: var(--fg);
-  line-height: 1.32;
-}
-.jf-chap-subtitle {
-  margin: 0;
-  font-size: 0.94rem;
-  color: var(--fg-dim);
-  font-family: var(--font-ui);
-}
-.jf-chap-passover {
-  padding: 8px 12px;
-  border-radius: var(--r-sm);
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  font-size: 0.84rem;
-  font-weight: 600;
-  font-family: var(--font-ui);
-  color: var(--fg);
-}
-.jf-cov-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+  gap: 20px 48px;
 }
-.jf-cov-cell {
-  padding: 8px 11px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-family: var(--font-ui);
-}
-.jf-cov-cell.has {
-  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
-  background: var(--accent-soft);
-}
-.jf-cov-cell.none {
-  opacity: 0.58;
-}
-.jf-cov-book {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--fg-dim);
-}
-.jf-cov-cell strong {
-  font-size: 0.84rem;
+.jf-chap-no { margin: 0 0 4px; font-size: 0.88rem; font-weight: 700; color: var(--jesus-red); }
+.jf-chap-lead h3 {
+  margin: 0 0 6px;
+  font: 700 clamp(1.35rem, 2.4vw, 1.75rem)/1.45 var(--font-serif);
   color: var(--fg);
+  text-wrap: balance;
 }
-.jf-chap-summary p {
-  margin: 0 0 10px;
-  line-height: 1.8;
-  font-size: 0.96rem;
-  color: var(--fg);
-}
-.jf-theme-strip {
-  padding: 10px 14px;
-  border-radius: var(--r-sm);
-  background: var(--accent-soft);
-  border-left: 3.5px solid var(--accent);
-  font-size: 0.88rem;
-  line-height: 1.65;
-  color: var(--fg);
-  font-family: var(--font-ui);
-}
+.jf-chap-subtitle { margin: 0 0 14px; font-size: 0.95rem; line-height: 1.65; color: var(--fg-dim); }
+.jf-chap-summary { margin: 0; max-width: 42em; font: 400 1.05rem/1.95 var(--font-serif); color: var(--fg); }
+.jf-chap-facts { margin: 0; font-size: 0.88rem; line-height: 1.65; }
+.jf-chap-facts > div { padding: 9px 0; border-top: 1px solid var(--line-soft, var(--line)); }
+.jf-chap-facts > div:first-child { border-top: 0; padding-top: 2px; }
+.jf-chap-facts dt { font-size: 0.78rem; font-weight: 600; color: var(--fg-dim); }
+.jf-chap-facts dd { margin: 1px 0 0; color: var(--fg); }
+.jf-cov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; margin: 0; padding: 0; list-style: none; }
+.jf-cov b { margin-right: 6px; font-weight: 700; }
+.jf-cov .none { color: var(--fg-dim); }
 
-/* 本章精選紅字聖言卡片 */
-.jf-red-section h4,
-.jf-geo-culture-box h4,
+.jf-sayings h4,
+.jf-context h4,
 .jf-events-head h4,
+.jfm-head h4,
 .jf-harmony-matrix-sec h4,
 .jf-pc-section h4,
 .jf-calc-head h4,
 .jf-world-sec h4 {
-  margin: 0 0 10px;
-  font-size: 1.05rem;
+  margin: 0;
+  font: 700 1.2rem/1.45 var(--font-serif);
   color: var(--fg);
-  font-family: var(--font-ui);
 }
-.jf-red-grid {
+.jf-harmony-matrix-sec h4,
+.jf-pc-section h4,
+.jf-calc-head h4,
+.jf-world-sec h4 { margin-bottom: 10px; }
+
+.jf-sayings > div {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 28px 48px;
+  margin-top: 16px;
 }
-.jf-red-card {
-  padding: 14px 16px;
-  border-radius: var(--r-md);
-  background: var(--jesus-red-bg);
-  border: 1px solid var(--jesus-red-border);
-  border-top: 3px solid var(--jesus-red);
+.jf-sayings.one > div { grid-template-columns: minmax(0, 46em); }
+.jf-saying { margin: 0; }
+.jf-saying blockquote {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 1.22rem/1.85 var(--font-serif);
+  color: var(--fg);
+}
+.jf-saying figcaption { font-size: 0.87rem; line-height: 1.7; color: var(--fg-dim); }
+.jf-saying figcaption p { margin: 7px 0 0; }
+
+.jf-context-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 36px;
+  margin-top: 14px;
+}
+.jf-context h5 { margin: 0 0 4px; font: 700 0.92rem/1.5 var(--font-ui); color: var(--fg); }
+.jf-context p { margin: 0; font-size: 0.92rem; line-height: 1.85; color: var(--fg-dim); }
+.jf-context .jf-context-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; }
+.jf-textlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 0.88rem/1.4 var(--font-ui);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+.jf-textlink:hover { text-decoration-thickness: 2px; }
+
+.jf-events-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 4px; }
+.jf-cat {
+  min-height: 36px;
+  padding: 4px 2px;
+  margin-right: 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--fg-dim);
+  font: 600 0.87rem/1.4 var(--font-ui);
+  cursor: pointer;
+}
+.jf-cat:hover { color: var(--fg); }
+.jf-cat.active { color: var(--fg); border-bottom-color: var(--accent); }
+.jf-event {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 6px 40px;
+  padding: 26px 0 28px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 76px;
+}
+.jf-ev-side { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 0.85rem; line-height: 1.6; color: var(--fg-dim); }
+.jf-ev-no { font: 700 1.5rem/1.2 var(--font-serif); color: var(--jesus-red); font-variant-numeric: tabular-nums; }
+.jf-ev-main { max-width: 46em; min-width: 0; }
+.jf-ev-main h5 { margin: 0 0 8px; font: 700 1.13rem/1.55 var(--font-serif); color: var(--fg); }
+.jf-ev-refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.jf-ev-text { margin: 12px 0 0; font-size: 0.98rem; line-height: 1.9; color: var(--fg); }
+.jf-ev-quote { margin: 16px 0 0; padding-left: 18px; border-left: 2px solid var(--jesus-red-border); }
+.jf-ev-quote p { margin: 0 0 6px; font: 500 1.06rem/1.85 var(--font-serif); color: var(--fg); }
+.jf-more { margin-top: 10px; font-size: 0.92rem; line-height: 1.85; color: var(--fg-dim); }
+.jf-more + .jf-more { margin-top: 0; }
+.jf-more summary { width: fit-content; padding: 5px 0; font-weight: 600; color: var(--accent); cursor: pointer; }
+.jf-more p { margin: 2px 0 8px; }
+.jf-ev-ot { padding: 4px 0 8px; }
+.jf-ev-ot-q { font-family: var(--font-serif); color: var(--fg); }
+.jf-ev-ot b { margin: 0 8px; color: var(--fg); }
+
+.jf-pager { display: flex; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+.jf-pager button {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 700 1.05rem/1.5 var(--font-serif);
+  text-align: left;
+  cursor: pointer;
 }
-.jf-red-card-top {
-  display: flex;
-  justify-content: space-between;
+.jf-pager .next { text-align: right; }
+.jf-pager small { font: 500 0.8rem/1.5 var(--font-ui); color: var(--fg-dim); }
+.jf-pager button:hover { color: var(--jesus-red); }
+
+/* 行程地圖 */
+.jfm { scroll-margin-top: 76px; }
+.jfm-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin-bottom: 12px; }
+.jfm-head p { margin: 0; font-size: 0.9rem; color: var(--fg-dim); }
+.jfm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-alt);
+}
+.jfm-main { min-width: 0; }
+.jfm-stage { position: relative; height: clamp(380px, 62vh, 600px); overflow: hidden; background: #7aa0ac; }
+.jfm-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-x pan-y; }
+.jfm-stage canvas:active { cursor: grabbing; }
+.jfm-stage canvas:focus-visible { outline-offset: -3px; }
+.jfm-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 80px);
+  padding: 5px 11px;
+  border-radius: var(--r-sm);
+  background: var(--bg-alt);
+  color: var(--fg);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.jfm-zoom { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-sm); background: var(--bg-alt); }
+.jfm-zoom button { width: 40px; height: 40px; border: 0; background: none; color: var(--fg); font-size: 1.05rem; cursor: pointer; }
+.jfm-zoom button + button { border-top: 1px solid var(--line); }
+.jfm-zoom button:hover { background: var(--bg-soft); }
+.jfm-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.jfm-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--fg);
+  font: 600 0.9rem/1.3 var(--font-ui);
+  cursor: pointer;
+}
+.jfm-btn:hover:not(:disabled) { background: var(--bg-soft); }
+.jfm-btn:disabled { opacity: 0.42; cursor: default; }
+.jfm-play { min-width: 104px; border-color: var(--jesus-red-solid); background: var(--jesus-red-solid); color: var(--jesus-red-solid-ink); }
+.jfm-play:hover:not(:disabled) { background: var(--jesus-red-solid); filter: brightness(1.12); }
+.jfm-all { margin-left: auto; }
+.jfm-prof { display: flex; align-items: center; min-height: 132px; padding: 2px 12px 8px; }
+.jfm-prof p { margin: 0 auto; font-size: 0.87rem; color: var(--fg-dim); }
+.jfm-prof-svg { display: block; width: 100%; height: auto; font-family: var(--font-ui); }
+.jfm-pg { stroke: var(--line); stroke-width: 1; }
+.jfm-pg.sea { stroke: #5b93a8; stroke-dasharray: 4 3; }
+.jfm-pt { font-size: 11px; fill: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.jfm-pn { font-size: 11px; font-weight: 600; fill: var(--fg); }
+.jfm-pv { stroke: var(--fg-dim); stroke-width: 1; opacity: 0.4; }
+.jfm-pa { fill: var(--jesus-red); opacity: 0.12; }
+.jfm-pl { fill: none; stroke: var(--jesus-red); stroke-width: 2; stroke-linejoin: round; }
+.jfm-pc line { stroke: var(--fg); stroke-width: 1; opacity: 0.55; }
+.jfm-pc circle { fill: var(--bg-alt); stroke: var(--jesus-red); stroke-width: 2.5; }
+.jf-prof-dot { fill: var(--bg-alt); stroke: var(--jesus-red); stroke-width: 2; }
+
+.jfm-panel { min-width: 0; padding: 18px 20px 20px; overflow-y: auto; border-left: 1px solid var(--line); font-size: 0.92rem; line-height: 1.75; color: var(--fg); }
+/* 面板不撐高版面：高度由左側地圖與剖面決定，內容較長時自行捲動 */
+@media (min-width: 981px) { .jfm-panel { contain: size; } }
+.jfm-panel p { margin: 0; }
+.jfm-panel .jfm-where { font-size: 0.83rem; color: var(--fg-dim); }
+.jfm-where span { margin-right: 10px; font-weight: 700; color: var(--jesus-red); }
+.jfm-panel h5 { margin: 2px 0 0; font: 700 1.22rem/1.45 var(--font-serif); color: var(--fg); }
+.jfm-panel .jfm-elev { font-size: 0.85rem; color: var(--fg-dim); }
+.jfm-panel .jfm-event { margin-top: 10px; }
+.jfm-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; }
+.jfm-links a { font-size: 0.87rem; font-weight: 600; color: var(--accent); text-underline-offset: 4px; }
+.jfm-route { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.jfm-route h6 { margin: 0 0 8px; font: 700 0.95rem/1.6 var(--font-ui); color: var(--fg); }
+.jfm-route dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0 0 10px; }
+.jfm-route dt { font-size: 0.77rem; line-height: 1.5; color: var(--fg-dim); }
+.jfm-route dd { margin: 0; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.jfm-route dd small { display: block; font-weight: 500; color: var(--fg-dim); }
+.jfm-panel .jfm-alt { margin-top: 10px; color: var(--fg-dim); }
+.jfm-alt b { display: block; color: var(--fg); }
+.jfm-panel .jfm-basis { margin-top: 12px; font-size: 0.81rem; line-height: 1.65; color: var(--fg-dim); }
+.jfm-basis b { margin-right: 8px; color: var(--fg); }
+.jfm-basis b.text { color: var(--jesus-red); }
+
+.jfm-stops { display: flex; gap: 4px; margin: 10px 0 0; padding: 0 0 6px; overflow-x: auto; list-style: none; scrollbar-width: thin; }
+.jfm-stops li { flex: 0 0 auto; }
+.jfm-stops button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 8px;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.jf-red-tag {
-  font-size: 0.74rem;
-  font-weight: 700;
+  max-width: 190px;
+  height: 100%;
+  padding: 7px 12px 7px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--fg);
   font-family: var(--font-ui);
-  color: var(--jesus-red);
+  text-align: left;
+  cursor: pointer;
 }
+.jfm-stops i { grid-row: span 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--bg-soft); color: var(--fg-dim); font: 700 0.76rem/1 var(--font-ui); }
+.jfm-stops span { font-size: 0.88rem; font-weight: 600; line-height: 1.4; }
+.jfm-stops em { font-style: normal; color: var(--fg-dim); }
+.jfm-stops small { overflow: hidden; font-size: 0.75rem; line-height: 1.4; color: var(--fg-dim); text-overflow: ellipsis; white-space: nowrap; }
+.jfm-stops button:hover { background: var(--bg-soft); }
+.jfm-stops button.active { border-color: var(--jesus-red-border); background: var(--jesus-red-bg); }
+.jfm-stops button.active i { background: var(--jesus-red-solid); color: var(--jesus-red-solid-ink); }
+.jfm-src { margin: 8px 0 0; max-width: 64em; text-wrap: pretty; font-size: 0.8rem; line-height: 1.7; color: var(--fg-dim); }
+
+@media (max-width: 980px) {
+  .jf-rail { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .jf-rail::-webkit-scrollbar { display: none; }
+  .jf-rail-item { flex: 0 0 98px; }
+  .jf-chap-header { grid-template-columns: minmax(0, 1fr); }
+  .jf-context-grid { grid-template-columns: minmax(0, 1fr); }
+  .jfm-grid { grid-template-columns: minmax(0, 1fr); }
+  .jfm-panel { overflow: visible; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 720px) {
+  .jf-container { gap: 16px; }
+  .jf-chapter-showcase { gap: 34px; }
+  .jf-sayings > div { grid-template-columns: minmax(0, 1fr); }
+  .jf-event { grid-template-columns: minmax(0, 1fr); padding: 20px 0 22px; }
+  .jf-ev-side { flex-flow: row wrap; align-items: baseline; gap: 0 12px; }
+  .jfm-stage { height: min(56vh, 430px); }
+  .jfm-bar { display: grid; grid-template-columns: 1fr 1.3fr 1fr; padding: 10px; }
+  .jfm-btn { padding: 6px 4px; }
+  .jfm-play { min-width: 0; }
+  .jfm-all { grid-column: 1 / -1; margin: 0; }
+  .jfm-prof { min-height: 84px; padding: 2px 8px 6px; }
+  .jfm-panel { padding: 16px; }
+}
+
 .jf-red-quote {
   margin: 0;
   padding: 0;
@@ -19027,133 +19076,6 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   line-height: 1.82;
   color: var(--fg);
   font-family: var(--font-serif);
-}
-.jf-red-note {
-  margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.58;
-  color: var(--fg-dim);
-  font-family: var(--font-ui);
-}
-
-/* 地理與第一世紀人文三欄考察盒 */
-.jf-geo-culture-box {
-  padding: 16px 18px;
-  border-radius: var(--r-md);
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.jf-gc-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-.jf-gc-head h4 {
-  margin: 0;
-}
-.jf-gc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.jf-open-geo-btn {
-  text-decoration: none;
-  font-weight: 700;
-}
-.jf-gc-regions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.jf-region-tag {
-  padding: 3px 10px;
-  border-radius: var(--r-pill);
-  font-size: 0.76rem;
-  font-weight: 600;
-  font-family: var(--font-ui);
-  background: var(--bg-alt);
-  border: 1px solid var(--line);
-  color: var(--fg);
-}
-.jf-gc-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.jf-gc-card {
-  padding: 12px 14px;
-  border-radius: var(--r-sm);
-  background: var(--bg-alt);
-  border: 1px solid var(--line);
-}
-.jf-gc-card strong {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 0.86rem;
-  color: var(--accent);
-  font-family: var(--font-ui);
-}
-.jf-gc-card p {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.68;
-  color: var(--fg);
-  font-family: var(--font-ui);
-}
-
-/* 本章事件群詳解卡片 */
-.jf-events-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.jf-events-head h4 {
-  margin: 0;
-}
-.jf-events-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.jf-event-card {
-  padding: 16px 18px;
-  border-radius: var(--r-md);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.jf-ev-head {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.jf-ev-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.jf-ev-seq {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  border-radius: var(--r-pill);
-  font-size: 0.74rem;
-  font-weight: 800;
-  font-family: var(--font-ui);
-  background: var(--accent);
-  color: var(--accent-ink);
 }
 .jf-ev-cat {
   display: inline-block;
@@ -19166,102 +19088,6 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   border: 1px solid var(--line);
   color: var(--fg-dim);
 }
-.jf-ev-title {
-  margin: 0;
-  font-size: 1.04rem;
-  color: var(--fg);
-}
-.jf-ev-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 0.8rem;
-  color: var(--fg-dim);
-  font-family: var(--font-ui);
-}
-.jf-ev-gospels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.jf-gbadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 7px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  font-family: var(--font-ui);
-  border: 1px solid var(--line);
-}
-.jf-gbadge.has {
-  background: var(--bg-alt);
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
-  cursor: pointer;
-}
-.jf-gbadge.has:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.jf-gbadge.none {
-  background: var(--bg-soft);
-  color: var(--fg-mute);
-  opacity: 0.65;
-}
-.jf-ev-narrative {
-  margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.78;
-  color: var(--fg);
-}
-.jf-ev-sec-label {
-  font-size: 0.79rem;
-  font-weight: 800;
-  font-family: var(--font-ui);
-  margin-bottom: 6px;
-  color: var(--fg);
-}
-.jf-ev-red-block {
-  padding: 11px 14px;
-  border-radius: var(--r-sm);
-  background: var(--jesus-red-bg);
-  border: 1px solid var(--jesus-red-border);
-  border-left: 3.5px solid var(--jesus-red);
-}
-.jf-ev-red-block .jf-ev-sec-label {
-  color: var(--jesus-red);
-}
-.jf-ev-red-line {
-  line-height: 1.82;
-  font-size: 0.95rem;
-  margin-bottom: 5px;
-}
-.jf-ev-red-line:last-child {
-  margin-bottom: 0;
-}
-.jf-ev-ot-block {
-  padding: 11px 14px;
-  border-radius: var(--r-sm);
-  background: var(--bg-alt);
-  border: 1px solid var(--line);
-  border-left: 3.5px solid #2e6b49;
-}
-.jf-ev-ot-row {
-  padding: 6px 0;
-  border-top: 1px dashed var(--line-soft);
-}
-.jf-ev-ot-row:first-of-type {
-  border-top: none;
-  padding-top: 0;
-}
-.jf-ot-row-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 4px;
-}
 .jf-ot-type {
   display: inline-block;
   padding: 2px 8px;
@@ -19272,57 +19098,6 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   background: color-mix(in srgb, var(--ok) 15%, var(--bg-soft));
   color: var(--ok);
   border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--line));
-}
-.jf-ot-quote {
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: var(--fg);
-  margin-bottom: 3px;
-}
-.jf-ot-note {
-  font-size: 0.82rem;
-  line-height: 1.55;
-  color: var(--fg-dim);
-  font-family: var(--font-ui);
-}
-.jf-ev-par-block,
-.jf-ev-meas-block {
-  padding: 10px 14px;
-  border-radius: var(--r-sm);
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
-  font-family: var(--font-ui);
-}
-.jf-ev-par-block {
-  border-left: 3.5px solid #2563eb;
-}
-.jf-ev-meas-block {
-  border-left: 3.5px solid #d97706;
-}
-.jf-ev-par-block p,
-.jf-ev-meas-block p {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.65;
-  color: var(--fg);
-}
-.jf-chap-pager {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
-}
-.jf-pager-pos {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--fg-dim);
-  font-family: var(--font-ui);
-}
-.jf-pager-btn:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
 }
 
 /* 2. 主耶穌紅字聖言總庫 */
@@ -19974,12 +19749,6 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
 
 /* 響應式斷點（耶穌腳蹤與 tr_jesus 時間軸） */
 @media (max-width: 1080px) {
-  .jf-kpi-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .jf-chap-selector {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
   .jf-pc-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -19988,15 +19757,10 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   }
 }
 @media (max-width: 900px) {
-  .jf-gc-grid,
-  .jf-red-grid,
   .jf-rl-verse-grid,
   .jf-meas-grid,
   .jf-iam-grid {
     grid-template-columns: 1fr;
-  }
-  .jf-cov-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .jf-ot-pair {
     grid-template-columns: 1fr;
@@ -20011,34 +19775,10 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   }
 }
 @media (max-width: 640px) {
-  .jf-hero {
-    padding: 16px;
-  }
-  .jf-chapter-showcase {
-    padding: 14px;
-  }
-  .jf-kpi-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .jf-chap-selector {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .jf-pc-grid,
   .jf-meas-specs,
   .ga-jt-track {
     grid-template-columns: 1fr;
-  }
-  .jf-sub-nav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .jf-sub-tab {
-    flex-shrink: 0;
-  }
-  .jf-chap-pager {
-    flex-wrap: wrap;
-    justify-content: center;
   }
 }
 

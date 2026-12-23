@@ -984,7 +984,7 @@
         gl.uniform3fv(ctxObj.uniforms.uEyePos, eye);
         gl.uniform1i(ctxObj.uniforms.uMode, uModeVal);
         gl.uniform1f(ctxObj.uniforms.uContourStep, region.contourStepM || 150);
-        var isRiftReg = (region.id === 'levant_full' || region.id === 'judea_deadsea' || region.id === 'galilee_north') ? 1.0 : 0.0;
+        var isRiftReg = (region.id === 'levant_full' || region.id === 'judea_deadsea' || region.id === 'galilee_north' || region.id === 'holy_land') ? 1.0 : 0.0;
         gl.uniform1f(ctxObj.uniforms.uIsRift, isRiftReg);
 
         if (activeTex) {
@@ -1034,28 +1034,30 @@
         var svgParts = ['<svg class="ga-3d-pins-svg" viewBox="0 0 ' + cssW + ' ' + cssH + '">'];
 
         if (scene && scene.pathCoords && scene.pathCoords.length > 1) {
-          var polyPts = [];
+          // 地形路線本身已夠密，直線足跡才需要內插；離開本區圖幅時斷開，不跨越空白相連
+          var runs = [[]], dense = scene.pathCoords.length > 60, steps = dense ? 1 : 12;
           for (var s = 0; s < scene.pathCoords.length - 1; s++) {
             var pA = scene.pathCoords[s], pB = scene.pathCoords[s + 1];
-            for (var st = 0; st <= 12; st++) {
-              if (s > 0 && st === 0) continue;
-              var t = st / 12;
+            for (var st = s ? 1 : 0; st <= steps; st++) {
+              var t = st / steps;
               var lat = pA[0] + (pB[0] - pA[0]) * t;
               var lon = pA[1] + (pB[1] - pA[1]) * t;
-              if (lat < tf.minLat || lat > tf.maxLat || lon < tf.minLon || lon > tf.maxLon) continue;
+              if (lat < tf.minLat || lat > tf.maxLat || lon < tf.minLon || lon > tf.maxLon) {
+                if (dense && runs[runs.length - 1].length) runs.push([]);
+                continue;
+              }
               var wx = (((lon - tf.minLon) / (tf.maxLon - tf.minLon)) - 0.5) * tf.spanX;
               var wz = (((tf.maxLat - lat) / (tf.maxLat - tf.minLat)) - 0.5) * tf.spanZ;
               var surfE = sampleDemAtLatLon(demObj, region, lat, lon);
               var wy = (surfE - tf.refElev) * tf.yScale + 0.012;
               var pr = projectPointMVP(mvp, wx, wy, wz, cssW, cssH);
-              if (pr) polyPts.push(pr.x.toFixed(1) + ',' + pr.y.toFixed(1));
+              if (pr) runs[runs.length - 1].push(pr.x.toFixed(1) + ',' + pr.y.toFixed(1));
             }
           }
-          if (polyPts.length > 1) {
-            var rStroke = opts.routeColor ? (' style="stroke:' + esc(opts.routeColor) + '"') : '';
-            svgParts.push('<polyline points="' + polyPts.join(' ') + '" class="ga-3d-route-casing"></polyline>');
-            svgParts.push('<polyline points="' + polyPts.join(' ') + '" class="ga-3d-route-line"' + rStroke + '></polyline>');
-          }
+          var rStroke = opts.routeColor ? (' style="stroke:' + esc(opts.routeColor) + '"') : '';
+          runs = runs.filter(function (r) { return r.length > 1; });
+          runs.forEach(function (r) { svgParts.push('<polyline points="' + r.join(' ') + '" class="ga-3d-route-casing"></polyline>'); });
+          runs.forEach(function (r) { svgParts.push('<polyline points="' + r.join(' ') + '" class="ga-3d-route-line"' + rStroke + '></polyline>'); });
         }
 
         var projectedPins = [];
@@ -1528,6 +1530,25 @@
     '</div>';
   }
 
+  /* 耶穌腳蹤各段的地形路線（沿古道、河谷與湖面），回傳逐段點列 [緯度, 經度, 是否乘船]；其他足跡無此資料時回傳 null */
+  function terrainHops(traj, leg) {
+    var R = window.BIBLIA_JESUS_ROUTES;
+    if (!R || !traj || traj.id !== 'tr_jesus' || !leg) return null;
+    var base = 0;
+    for (var i = 0; i < traj.legs.length && traj.legs[i] !== leg; i++) base += traj.legs[i].stops.length;
+    return leg.stops.slice(1).map(function (st, k) {
+      var out = [];
+      R.routes[base + k + 1].segs.forEach(function (sg) {
+        var a = 0, b = 0;
+        for (var j = 0; j < sg.p.length; j += 2) {
+          a += sg.p[j]; b += sg.p[j + 1];
+          out.push([a / sg.d, b / sg.d, sg.m === 'b']);
+        }
+      });
+      return out;
+    });
+  }
+
   /* ---------- 六大聖經足跡軌跡：WGS84 精準聚焦＋方向箭頭＋防重疊標記 SVG ---------- */
   function buildTrajectorySvg(traj, leg, region, imgPath) {
     if (!traj || !leg || !region || !region.bbox) return '';
@@ -1536,10 +1557,13 @@
     var stops = leg.stops || [];
     if (!stops.length) return '';
 
+    var hops = terrainHops(traj, leg);
     var uMin = 1, uMax = 0, vMin = 1, vMax = 0;
-    stops.forEach(function (st) {
-      var u = (st.lon - minLon) / (maxLon - minLon);
-      var v = (maxLat - st.lat) / (maxLat - minLat);
+    var extent = stops.map(function (st) { return [st.lat, st.lon]; });
+    if (hops) hops.forEach(function (h) { extent = extent.concat(h); });
+    extent.forEach(function (pt) {
+      var u = Math.max(0, Math.min(1, (pt[1] - minLon) / (maxLon - minLon)));
+      var v = Math.max(0, Math.min(1, (maxLat - pt[0]) / (maxLat - minLat)));
       if (u < uMin) uMin = u;
       if (u > uMax) uMax = u;
       if (v < vMin) vMin = v;
@@ -1593,7 +1617,30 @@
 
     // 路線外框、主線與中點方向箭頭
     var rawPts = stops.map(function (st) { return { x: projX(st.lon), y: projY(st.lat) }; });
-    if (rawPts.length > 1) {
+    if (hops) {
+      var lines = [], arrows = '';
+      hops.forEach(function (h) {
+        var run = null, prevPt = null, cum = 0, acc = [];
+        h.forEach(function (q) {
+          var x = projX(q[1]), y = projY(q[0]);
+          if (prevPt) cum += Math.hypot(x - prevPt.x, y - prevPt.y);
+          if (!run || run.boat !== q[2]) { run = { boat: q[2], pts: prevPt ? [prevPt] : [] }; lines.push(run); }
+          prevPt = { x: x, y: y }; run.pts.push(prevPt); acc.push([cum, x, y]);
+        });
+        if (cum < 32) return;
+        // 箭頭沿路線方向放在中點與長路段的兩側
+        (cum > 260 ? [0.25, 0.5, 0.75] : [0.5]).forEach(function (f) {
+          var pick = function (d) { for (var i = 0; i < acc.length - 1 && acc[i][0] < d; i++) { /* 找到該距離的點 */ } return acc[i]; };
+          var m = pick(cum * f), a = pick(cum * f - 9), b = pick(cum * f + 9);
+          arrows += '<polygon points="-6,-4.5 7,0 -6,4.5" fill="' + esc(routeCol) + '" stroke="#fff" stroke-width="1.4" transform="translate(' +
+            m[1].toFixed(1) + ',' + m[2].toFixed(1) + ') rotate(' + (Math.atan2(b[2] - a[2], b[1] - a[1]) * 180 / Math.PI).toFixed(1) + ')"></polygon>';
+        });
+      });
+      var str = function (r) { return r.pts.map(function (q) { return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '); };
+      lines.forEach(function (r) { svg += '<polyline points="' + str(r) + '" class="ga-traj-casing"></polyline>'; });
+      lines.forEach(function (r) { svg += '<polyline points="' + str(r) + '" class="ga-traj-line"' + (r.boat ? ' stroke-dasharray="2 9"' : '') + ' style="stroke:' + esc(routeCol) + '"></polyline>'; });
+      svg += arrows;
+    } else if (rawPts.length > 1) {
       var polyStr = rawPts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
       svg += '<polyline points="' + polyStr + '" class="ga-traj-casing"></polyline>';
       svg += '<polyline points="' + polyStr + '" class="ga-traj-line" style="stroke:' + esc(routeCol) + '"></polyline>';
@@ -2601,8 +2648,9 @@
       var activeLeg = activeTraj && activeTraj.legs && activeTraj.legs[state.trajLegIdx];
       if (activeLeg && activeLeg.stops) {
         markers = activeLeg.stops;
+        var hops3D = terrainHops(activeTraj, activeLeg);
         activeScene = {
-          pathCoords: activeLeg.stops.map(function (st) { return [st.lat, st.lon]; })
+          pathCoords: hops3D ? [].concat.apply([], hops3D) : activeLeg.stops.map(function (st) { return [st.lat, st.lon]; })
         };
         renderOpts = {
           isTrajectory: true,

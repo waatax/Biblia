@@ -33,6 +33,8 @@ const sandbox = { window: {} };
 sandbox.window = sandbox;
 vm.runInNewContext(fs.readFileSync(path.join(APP, 'data', 'jesus_red_letter.js'), 'utf8'), sandbox);
 vm.runInNewContext(fs.readFileSync(path.join(APP, 'data', 'jesus_footsteps_data.js'), 'utf8'), sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(APP, 'data', 'jesus_footsteps_routes.js'), 'utf8'), sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(APP, 'data', 'jesus_footsteps_map.js'), 'utf8'), sandbox);
 vm.runInNewContext(fs.readFileSync(path.join(APP, 'data', 'jesus_footsteps_renderer.js'), 'utf8'), sandbox);
 
 const RL = sandbox.BIBLIA_JESUS_RED_LETTER;
@@ -134,6 +136,8 @@ for (let ch = 1; ch <= 12; ch++) {
   check(c.innerHTML.includes(`第 ${ch} 章`), `第 ${ch} 章渲染標題遺失`);
   check(c.innerHTML.includes('jesus-red-letter'), `第 ${ch} 章未呈現紅字聖言`);
   check(!c.innerHTML.includes('undefined'), `第 ${ch} 章渲染出現 undefined`);
+  check(!c.innerHTML.includes('NaN'), `第 ${ch} 章渲染出現 NaN`);
+  check(c.innerHTML.includes(`data-jfm-chap="${ch}"`), `第 ${ch} 章缺少行程地圖`);
 }
 // 測試 teachings 三個子分頁（miracles / parables / iam）
 JFR.state.subTab = 'teachings';
@@ -145,7 +149,7 @@ for (const ts of ['miracles', 'parables', 'iam']) {
 }
 console.log('✓ 7 大子分頁 × 12 章 × 3 教導子頁 DOM 渲染模擬全數通過（0 undefined / 0 NaN）');
 
-// 5. 檢查 index.html / reader.js / sw.js / style.css 接線與 v59 快取一致
+// 5. 檢查 index.html / reader.js / sw.js / style.css 接線與 v60 快取一致
 const indexHtml = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
 const readerJs = fs.readFileSync(path.join(APP, 'reader.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(APP, 'sw.js'), 'utf8');
@@ -154,14 +158,14 @@ const styleCss = fs.readFileSync(path.join(APP, 'style.css'), 'utf8');
 check(indexHtml.includes('data-reftab="jesus_footsteps"'), 'index.html 缺少 jesus_footsteps 分頁鈕');
 check(indexHtml.includes('id="refPanelJesusFootsteps"'), 'index.html 缺少 refPanelJesusFootsteps 容器');
 check(indexHtml.includes('id="aaRedLetterSwitch"'), 'index.html 缺少 aaRedLetterSwitch 紅字開關');
-check(!indexHtml.includes('?v=58'), 'index.html 仍殘留 ?v=58');
+check(!indexHtml.includes('?v=59'), 'index.html 仍殘留 ?v=59');
 check(readerJs.includes('JESUS_SCRIPTS'), 'reader.js 缺少 JESUS_SCRIPTS');
 check(readerJs.includes('renderRefPanelJesusFootsteps'), 'reader.js 缺少 renderRefPanelJesusFootsteps');
 check(readerJs.includes('loadBook: loadBook'), 'reader.js 未公開 export loadBook');
 check(readerJs.includes('jesus-red-letter'), 'reader.js 主閱讀器未接線 jesus-red-letter');
-check(!readerJs.includes('?v=58'), 'reader.js 仍殘留 ?v=58');
-check(swJs.includes("biblia-shell-v59") && swJs.includes("ASSET_V = '59'"), 'sw.js 未升級至 v59');
-check(swJs.includes('./data/jesus_red_letter.js') && swJs.includes('./data/jesus_footsteps_data.js') && swJs.includes('./data/jesus_footsteps_renderer.js'), 'sw.js VERSIONED 缺少耶穌腳蹤三檔');
+check(!readerJs.includes('?v=59'), 'reader.js 仍殘留 ?v=59');
+check(swJs.includes("biblia-shell-v60") && swJs.includes("ASSET_V = '60'"), 'sw.js 未升級至 v60');
+check(swJs.includes('./data/jesus_red_letter.js') && swJs.includes('./data/jesus_footsteps_data.js') && swJs.includes('./data/jesus_footsteps_renderer.js') && swJs.includes('./data/jesus_footsteps_routes.js') && swJs.includes('./data/jesus_footsteps_map.js'), 'sw.js VERSIONED 缺少耶穌腳蹤五檔');
 check((styleCss.match(/--jesus-red:/g) || []).length === 5, `style.css 應於 5 大主題皆定義 --jesus-red，實際 ${(styleCss.match(/--jesus-red:/g) || []).length}`);
 
 // 檢查地理圖集 tr_jesus 升級至 8 階段 / 63 站
@@ -171,7 +175,47 @@ vm.runInNewContext(fs.readFileSync(path.join(APP, 'data', 'bible_geography_atlas
 const trJesus = (atlasCtx.BIBLIA_GEOGRAPHY_ATLAS.trajectories || []).find(t => t.id === 'tr_jesus');
 check(!!trJesus && trJesus.legs.length === 8 && trJesus.totalStops === 63, `tr_jesus 預期 8 階段 / 63 站，實際 ${trJesus ? trJesus.legs.length + '/' + trJesus.totalStops : 'missing'}`);
 check(Array.isArray(trJesus.passoverAnchors) && trJesus.passoverAnchors.length === 8, 'tr_jesus 缺少 8 個時間軸錨點');
-console.log(`✓ 全站接線、v59 快取一致與 tr_jesus（${trJesus.legs.length} 期・${trJesus.totalStops} 站）驗證通過`);
+console.log(`✓ 全站接線、v60 快取一致與 tr_jesus（${trJesus.legs.length} 期・${trJesus.totalStops} 站）驗證通過`);
+
+// 6. 地形路線：站點與圖集一致、不走直線、引文與內建和合本相符
+const RT = sandbox.BIBLIA_JESUS_ROUTES;
+const atlasStops = trJesus.legs.reduce((a, l) => a.concat(l.stops), []);
+check(RT.stops.length === 63 && RT.routes.length === 63, `地形路線應為 63 段，實際 ${RT.routes.length}`);
+const R2 = Math.PI / 180;
+const kmBetween = (a, b) => Math.hypot((a[0] - b[0]) * 110.9, (a[1] - b[1]) * 111.32 * Math.cos((a[0] + b[0]) / 2 * R2));
+let bends = 0;
+let longHops = 0;
+RT.routes.forEach((r, i) => {
+  const st = RT.stops[i];
+  const at = atlasStops[i];
+  check(Math.abs(st.lat - at.lat) < 1e-4 && Math.abs(st.lon - at.lon) < 1e-4, `第 ${i + 1} 站座標與圖集不符，請重跑 build_footsteps_routes.js`);
+  check(r.note && r.road && ['text', 'terrain', 'tradition'].includes(r.basis), `第 ${i + 1} 段缺少路線說明`);
+  const pts = [];
+  r.segs.forEach((sg) => { let a = 0; let b = 0; for (let j = 0; j < sg.p.length; j += 2) { a += sg.p[j]; b += sg.p[j + 1]; pts.push([a / sg.d, b / sg.d]); } });
+  if (!pts.length) return;
+  check(kmBetween(pts[pts.length - 1], [st.lat, st.lon]) < 0.3, `第 ${i + 1} 段終點沒有到站`);
+  // 耶利哥以東到約旦河是平坦的河谷平原，最省力的走法本來就接近直走
+  const plain = (p) => p[0] > 31.80 && p[0] < 32.0 && p[1] > 35.42 && p[1] < 35.60;
+  for (let j = 1; j < pts.length && !r.boatKm; j++) check((plain(pts[j - 1]) && plain(pts[j])) || kmBetween(pts[j - 1], pts[j]) < Math.max(6, r.km * 0.2), `第 ${i + 1} 段有 ${kmBetween(pts[j - 1], pts[j]).toFixed(1)} 公里的直線`);
+  // 偏離直線的最大距離：步行超過 15 公里的路段至少要離開起訖連線 0.5 公里
+  if (r.km - r.boatKm > 15) {
+    longHops++;
+    const [A, B] = [pts[0], pts[pts.length - 1]];
+    const L = kmBetween(A, B) || 1;
+    const off = Math.max(...pts.map((p) => { const x = (p[1] - A[1]) * 94; const y = (p[0] - A[0]) * 110.9; const bx = (B[1] - A[1]) * 94; const by = (B[0] - A[0]) * 110.9; return Math.abs(x * by - y * bx) / L; }));
+    if (off > 0.5) bends++; else check(false, `第 ${i + 1} 段幾乎是直線（偏離 ${off.toFixed(2)} 公里）`);
+  }
+});
+const gospelText = [40, 41, 42, 43].map((b) => loadTextBook(b).t.map((c) => c.join('')).join('')).join('').replace(/[\s\u3000，。；：、！？「」『』（）]/g, '');
+let quotes = 0;
+RT.routes.forEach((r, i) => {
+  for (const m of `${r.note}${r.alt || ''}`.matchAll(/「([^」]{5,})」/g)) {
+    quotes++;
+    check(m[1].split('…').every((q) => gospelText.includes(q.replace(/[\s\u3000，。；：、！？『』（）]/g, ''))), `第 ${i + 1} 段引文與和合本不符：${m[1]}`);
+  }
+});
+for (const f of ['land', 'lake', 'judea', 'city']) check(fs.existsSync(path.join(APP, 'assets', 'maps', 'footsteps', `${f}.jpg`)), `缺少底圖 ${f}.jpg`);
+console.log(`✓ 地形路線檢查通過：63 段共 ${RT.totalKm} 公里，${bends}/${longHops} 條長路段沿地形彎行，核對引文 ${quotes} 則`);
 
 if (failures > 0) {
   console.error(`\nFAILED with ${failures} error(s).`);
