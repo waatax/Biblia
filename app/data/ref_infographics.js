@@ -479,7 +479,7 @@
         }
         gBuf += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isAct ? (R + 2.5) : R) + '" class="ig-stop' + (isAct ? ' active' : '') + '" style="fill:' + color + '" data-ig-stop="' + esc(stopId) + '" data-ig-tip="' + esc(st.n + (st.tentative ? '（位置有爭議）' : '') + (st.ref ? ' · ' + st.ref : '')) + '"></circle>';
         if (numbered) gBuf += '<text x="' + x.toFixed(1) + '" y="' + (y + 5.5).toFixed(1) + '" class="ig-stop-no" style="pointer-events:none;">' + n + '</text>';
-        var label = (st.short || st.n) + (st.tentative ? '?' : '');
+        var label = st.short || st.n;
         var w = label.length * (small ? 18 : 22) + 8; var h = 26;
         var pick = null;
         [0, 24, 50, 78, 108, 142, 180].forEach(function (d) {
@@ -546,7 +546,7 @@
           var isAct = ui.routeStop === stopId;
           if (isAct) selectedStopObj = st;
           return '<li class="ig-chip-wrap"><button type="button" class="ig-chip' + (isAct ? ' active' : '') + '" data-ig-stop="' + esc(stopId) + '" title="點選於地圖標示「' + esc(st.n) + '」">' +
-            (activeLegs.length === 1 ? '<b>' + n + '</b> ' : '') + esc(st.short || st.n) + (st.role ? '（' + esc(st.role) + '）' : '') + (st.tentative ? ' ?' : '') + '</button>' +
+            (activeLegs.length === 1 ? '<b>' + n + '</b> ' : '') + esc(st.short || st.n) + (st.role ? '（' + esc(st.role) + '）' : '') + (st.tentative ? '（位置待考）' : '') + '</button>' +
             (st.ref ? '<button type="button" class="ig-chip-read" data-ig-ref="' + esc(st.ref) + '" title="跳轉閱讀 ' + esc(st.ref) + '">📖</button>' : '') +
           '</li>';
         }).join('') + '</ol></div>';

@@ -140,7 +140,7 @@
         '<div class="jfm-prof"></div></div>' +
       '<div class="jfm-panel" aria-live="polite"></div></div>' +
       '<ol class="jfm-stops">' + st.map(function (s, i) {
-        return '<li><button type="button" data-jfm-stop="' + s.n + '"><i>' + (i + 1) + '</i><span>' + esc(s.name) + (s.tent ? '<em title="地點屬傳統或考證">？</em>' : '') + '</span><small>' + esc(d.routes[s.n - 1].road) + '</small></button></li>';
+        return '<li><button type="button" data-jfm-stop="' + s.n + '"><i>' + (i + 1) + '</i><span>' + esc(s.name) + (s.tent ? '<em title="地點屬傳統或考證">（位置待考）</em>' : '') + '</span><small>' + esc(d.routes[s.n - 1].road) + '</small></button></li>';
       }).join('') + '</ol>' +
       '<p class="jfm-src">' + (chap === 4 ? '約翰福音 5:1 上耶路撒冷過節的一趟，福音書沒有交代前後行程，圖上未畫出。' : '') +
         '實線為步行，虛線為乘船。路線以古道節點配合 NASA SRTM 高程算出最省力的走法，是合理的推定，不是逐步實錄；里程與時數為估計值。' +
@@ -343,7 +343,7 @@
       marks.slice().sort(function (a, b) { return b.on - a.on; }).forEach(function (m) {
         var id = m.s.name + Math.round(m.x / 30) + ',' + Math.round(m.y / 30);
         if (names[id] || m.x < 0 || m.y < 0 || m.x > W || m.y > H) return; names[id] = 1;
-        label(m.s.name + (m.s.tent ? '？' : ''), m.x, m.y, m.on ? small + 2.5 : small, m.on ? 800 : 700, m.on ? red : ink, halo, 14, m.on);
+        label(m.s.name, m.x, m.y, m.on ? small + 2.5 : small, m.on ? 800 : 700, m.on ? red : ink, halo, 14, m.on);
       });
       if (start) {
         var fromName = r0.from || (cur > 1 && d.stops[cur - 2].name);

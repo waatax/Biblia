@@ -1092,7 +1092,7 @@
         projectedPins.forEach(function (item) {
           var bx = item.baseP.x, by = item.baseP.y;
           var tx = item.tipP.x, ty = Math.min(by - 20, item.tipP.y);
-          var cleanN = item.mk.n.split(/\s*[（(]/)[0] + (item.mk.tentative ? '?' : '');
+          var cleanN = item.mk.n.split(/\s*[（(]/)[0];
           var shortN = opts.compactLabels ? cleanN : (cleanN + ' ' + fmtElev(item.mk.elevM));
           // 區分全形中文與半形數字估算實際像素寬度
           var estW = 14;
@@ -1800,7 +1800,7 @@
 
     orderIdxs.forEach(function (idx) {
       var item = pinPos[idx];
-      var shortN = item.st.n.split(/\s*[（(]/)[0] + (item.st.tentative ? '?' : '');
+      var shortN = item.st.n.split(/\s*[（(]/)[0];
       var lbl = item.st.seq + '. ' + shortN;
       var estW = 16;
       for (var ci = 0; ci < lbl.length; ci++) estW += lbl.charCodeAt(ci) > 255 ? 12.6 : 7.0;
@@ -2006,7 +2006,7 @@
         '<span class="ga-mk-badge" style="background:' + esc(on ? '#dc2626' : activeLeg.color) + '">' + st.seq + '</span>' +
         '<div class="ga-mk-body">' +
           '<div class="ga-mk-top">' +
-            '<strong>' + esc(st.n) + (st.tentative ? ' ?' : '') + '</strong>' +
+            '<strong>' + esc(st.n) + (st.tentative ? ' <small class="ga-tentative-tag">位置待考</small>' : '') + '</strong>' +
             '<span class="ga-elev-pill">' + esc(fmtElev(st.elevM)) + '</span>' +
           '</div>' +
           (st.dateTag ? '<div class="ga-mk-date-line">⏳ ' + esc(st.dateTag) + '</div>' : '') +
