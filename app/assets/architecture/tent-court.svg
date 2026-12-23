@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="會幕院落　｜　平面圖"><title>會幕院落　｜　平面圖</title>
+<defs>
+<linearGradient id="gold"><stop stop-color="#975514"/><stop offset=".32" stop-color="#f7d880"/><stop offset=".7" stop-color="#d7a043"/><stop offset="1" stop-color="#874512"/></linearGradient>
+<linearGradient id="bronze" x2="1" y2="1"><stop stop-color="#743e23"/><stop offset=".52" stop-color="#df9853"/><stop offset="1" stop-color="#823e22"/></linearGradient>
+<pattern id="cloth" width="16" height="24" patternUnits="userSpaceOnUse"><path fill="#352954" d="M0 0h16v24H0z"/><path stroke="#8d3952" stroke-width="8" d="M8 0v24"/><path stroke="#ffd588" fill="none" d="M8 2l5 10-5 10-5-10z"/></pattern>
+<pattern id="sand" width="27" height="19" patternUnits="userSpaceOnUse"><path fill="#f3e3c6" d="M0 0h27v19H0z"/><path d="M3 4h1m15 8h2m-11 4h1" stroke="#dabf92"/></pattern>
+<style>text{font:500 22px 'Microsoft JhengHei','Noto Sans TC',sans-serif;fill:#183e41;text-anchor:middle}.sub{font-size:17px;fill:#80532d}.head{font:700 33px 'Noto Serif TC',serif;letter-spacing:3px}.rule{stroke:#93673b;stroke-width:1.6;fill:none}.fine{stroke:#a78355;fill:none;stroke-dasharray:5 6}.wall{stroke:#74411e;stroke-width:3;fill:url(#gold)}.zone{fill:#fff9e8;font-size:19px;letter-spacing:2px}</style></defs>
+<rect width="1200" height="800" fill="#fcf8ee"/><path d="M54 42H330M870 42H1146" class="rule"/><text class="head" x="600" y="54">會幕院落　｜　平面圖</text>
+
+<path class="rule" d="M100 105H1100M100 94v26m1000-26v26M51 150v500m-10 0h22M41 150h22"/>
+<rect x="533" y="82" width="134" height="40" fill="#fcf8ee"/><text x="600" y="113">100 肘</text>
+<text transform="translate(37 400)rotate(-90)">50 肘</text>
+<rect x="100" y="150" width="1000" height="500" fill="url(#sand)" stroke="#826448" stroke-width="12"/>
+<rect x="100" y="150" width="1000" height="500" fill="none" stroke="#fffdf4" stroke-width="8"/>
+<path stroke="#96512d" stroke-width="8" d="M100 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M150 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M200 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M250 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M300 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M350 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M400 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M450 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M500 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M550 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M600 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M650 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M700 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M750 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M800 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M850 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M900 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M950 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M1000 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M1050 144v12m0 488v12"/><path stroke="#96512d" stroke-width="8" d="M1100 144v12m0 488v12"/>
+<path stroke="#96512d" stroke-width="8" d="M94 200h12m988 0h12"/><path stroke="#96512d" stroke-width="8" d="M94 250h12m988 0h12"/><path stroke="#96512d" stroke-width="8" d="M94 300h12"/><path stroke="#96512d" stroke-width="8" d="M94 350h12"/><path stroke="#96512d" stroke-width="8" d="M94 400h12"/><path stroke="#96512d" stroke-width="8" d="M94 450h12"/><path stroke="#96512d" stroke-width="8" d="M94 500h12"/><path stroke="#96512d" stroke-width="8" d="M94 550h12m988 0h12"/><path stroke="#96512d" stroke-width="8" d="M94 600h12m988 0h12"/>
+<path class="fine" d="M115 400H1080"/>
+<rect x="1090" y="300" width="20" height="200" fill="url(#cloth)"/>
+<circle cx="1100" cy="300" r="6" fill="#aa713c" stroke="#ffecbd"/><circle cx="1100" cy="366.6666666666667" r="6" fill="#aa713c" stroke="#ffecbd"/><circle cx="1100" cy="433.33333333333337" r="6" fill="#aa713c" stroke="#ffecbd"/><circle cx="1100" cy="500" r="6" fill="#aa713c" stroke="#ffecbd"/>
+<path class="rule" d="M1134 300v200m-8 0h16m-16-200h16"/>
+<text transform="translate(1165 400)rotate(-90)">門簾 20 肘</text>
+<text x="1150" y="253">東</text><text x="135" y="408">西</text>
+<path d="M1018 238l13-43 13 43-13-9z" fill="#163e42"/><text x="1031" y="185">北</text>
+<text x="601" y="207" class="head" style="fill:#96794d;letter-spacing:13px">外院</text>
+<text x="600" y="239" class="sub">出 27:9–19</text>
+<rect x="250" y="350" width="100" height="100" fill="#533550"/><rect x="350" y="350" width="200" height="100" fill="#ac7c3d"/>
+<path d="M550 350H250V450H550" fill="none" stroke="#683b23" stroke-width="6"/>
+<path d="M350 350v100M550 350v100" stroke="url(#cloth)" stroke-width="10"/>
+<rect x="292.5" y="387.5" width="15" height="25" class="wall"/><rect x="385" y="395" width="10" height="10" class="wall"/>
+<rect x="460" y="362" width="20" height="10" class="wall"/>
+<path stroke="#ffe187" fill="none" stroke-width="3" d="M470 411v29M456 411C456 438 484 438 484 411M461 411C461 429 479 429 479 411M466 411C466 420 474 420 474 411"/>
+<circle cx="665" cy="400" r="20" fill="url(#bronze)"/><circle cx="665" cy="400" r="14" fill="#5c999d" stroke="#ffdb91" stroke-width="3"/>
+<rect x="795" y="375" width="50" height="50" fill="url(#bronze)" stroke="#804222" stroke-width="2"/><rect x="802" y="382" width="36" height="36" fill="#53372d"/>
+<circle cx="795" cy="375" r="4" fill="#b76832" stroke="#75461e"/><circle cx="795" cy="425" r="4" fill="#b76832" stroke="#75461e"/><circle cx="845" cy="375" r="4" fill="#b76832" stroke="#75461e"/><circle cx="845" cy="425" r="4" fill="#b76832" stroke="#75461e"/>
+<path class="rule" d="M300 343v-67M450 343v-67M665 372v-72M820 365v-65M350 455v68M550 455v68M1020 365v-65"/>
+<text x="300" y="260">至聖所</text><text x="450" y="260">聖所</text><text x="665" y="285">洗濯盆</text><text x="820" y="285">燔祭壇</text><text x="1020" y="285">東門</text><text x="350" y="554">幔子</text><text x="550" y="554">帳幕門簾</text>
+<path d="M1060 400H902l22-10m-22 10 22 10" fill="none" stroke="#934831" stroke-width="3"/>
+<text x="975" y="449" class="sub">由東向西讀圖</text>
+<path class="rule" d="M250 586h300m-300-8v16m300-16v16"/>
+<text x="400" y="620">帳身約 30 肘</text>
+<text x="820" y="541">壇面 5 × 5 肘</text><text x="820" y="571" class="sub">出 27:1–2</text>
+<path d="M100 705h100" stroke="#193e41" stroke-width="9"/><path d="M150 705h50" stroke="#ab743e" stroke-width="9"/>
+<text x="100" y="736" class="sub">0</text><text x="150" y="736" class="sub">5</text><text x="207" y="736" class="sub">10 肘</text>
+<text x="712" y="708">院落按經文比例繪製，帳身分間與器具間距採推定配置。</text>
+<text x="712" y="746" class="sub">出埃及記 26:15–37、27:1–19、30:17–21、40:20–33</text></svg>

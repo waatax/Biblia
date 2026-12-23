@@ -356,28 +356,28 @@ var BIBLIA = (function () {
   }
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
-  var RED_LETTER_SCRIPT = 'data/jesus_red_letter.js?v=64';
+  var RED_LETTER_SCRIPT = 'data/jesus_red_letter.js?v=65';
 
-  var JESUS_ROUTES_SCRIPT = 'data/jesus_footsteps_routes.js?v=64';
+  var JESUS_ROUTES_SCRIPT = 'data/jesus_footsteps_routes.js?v=65';
 
   var GEO_SCRIPTS = [
     JESUS_ROUTES_SCRIPT,
-    'data/trajectory_routes.js?v=64',
-    'data/bible_geography_dem.js?v=64',
-    'data/bible_geography_atlas.js?v=64',
-    'data/geography_atlas_renderer.js?v=64'
+    'data/trajectory_routes.js?v=65',
+    'data/bible_geography_dem.js?v=65',
+    'data/bible_geography_atlas.js?v=65',
+    'data/geography_atlas_renderer.js?v=65'
   ];
 
   var WORD_STUDY_SCRIPTS = [
-    'data/word_studies.js?v=64'
+    'data/word_studies.js?v=65'
   ];
 
   var JESUS_SCRIPTS = [
     RED_LETTER_SCRIPT,
     JESUS_ROUTES_SCRIPT,
-    'data/jesus_footsteps_data.js?v=64',
-    'data/jesus_footsteps_map.js?v=64',
-    'data/jesus_footsteps_renderer.js?v=64'
+    'data/jesus_footsteps_data.js?v=65',
+    'data/jesus_footsteps_map.js?v=65',
+    'data/jesus_footsteps_renderer.js?v=65'
   ];
 
   var REF_SCRIPTS = [
@@ -389,10 +389,10 @@ var BIBLIA = (function () {
     'data/book_studies_nt.js',
     'data/book_guide_renderer.js',
     'data/timeline_data.js',
-    'data/bible_chronology.js?v=64',
-    'data/ref_infographics.js?v=64',
+    'data/bible_chronology.js?v=65',
+    'data/ref_infographics.js?v=65',
     'data/reader_tutorial.js',
-    'data/knowledge_base.js?v=64',
+    'data/knowledge_base.js?v=65',
     'data/challenge_data.js',
     'data/hermeneutics_guide.js'
   ].concat(WORD_STUDY_SCRIPTS, GEO_SCRIPTS, JESUS_SCRIPTS);

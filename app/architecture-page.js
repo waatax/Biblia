@@ -2,6 +2,12 @@
 const folio=document.querySelector('#folio');
 const nav=document.querySelector('nav');
 const views={view:'立體圖',top:'俯視圖',front:'正視圖',side:'側視圖',live:'旋轉模型'};
+const drawings={panorama:'曠野全景',court:'外院平面',interior:'帳幕內部'};
+const drawingNotes={
+  panorama:'曠野營地的情境復原插畫。柱距、屋頂坡度和器具外形供想像，尺寸請看平面圖。',
+  court:'北上東右。由東門向西讀圖，先見燔祭壇，再見洗濯盆。點「原圖」放大查看尺寸。',
+  interior:'北側是陳設餅桌，南側是金燈臺。香壇在幔子外，約櫃在幔子內。'
+};
 const labels={ArrowLeft:'左轉',ArrowRight:'右轉',ArrowUp:'俯看',ArrowDown:'平看','+':'放大','-':'縮小',Home:'重設'};
 const bounds={jerusalem_core:[31.735,35.195,31.805,35.275],holy_land:[31.1,34.15,33.62,36],anatolia_aegean:[34.4,21.5,41.5,36.6]};
 let current,base,viewer,serial=0;
@@ -64,11 +70,12 @@ function render(){
     <div class="row"><div><div class="id">圖版 0${i+1}　／　${current.era}</div><h1>${current.name}</h1>
     <p>${current.intro}</p></div><a download="${current.id}.blend" href="${base}.blend">下載 Blender 模型 ↓</a></div>
     <div class="layout"><div><div class="stage"></div>
-    <div class="tools">${Object.entries(views).map(([v,t])=>`<button data-view="${v}">${t}</button>`).join('')}<a id="full">原圖 ↗</a></div>
+    <div class="tools">${Object.entries(i===0?{...drawings,...views}:views).map(([v,t])=>`<button data-view="${v}">${t}</button>`).join('')}<a id="full">原圖 ↗</a></div>
     <div class="controls"></div><div class="caption" role="status"></div></div>
     <aside><article><h2>循經文讀圖</h2><p>${current.read}</p>${links(current.ref,true)}</article>
     <article><h3>模型如何呈現</h3>${current.model}</article>
     <article><h3>復原的限制</h3>${current.limit}</article></aside></div>
+    ${i===0?tentStudy():''}
     <section class="plate"><h2>三視圖</h2><div class="grid">${['top','front','side'].map((v,j)=>`<figure><a href="${base}-${v}.jpg"><img src="${base}-${v}.jpg" alt="${current.name} · ${views[v]}"></a><figcaption>${views[v]}　／　${names[j]}</figcaption></figure>`).join('')}</div></section>
     <div class="context">${credit(current.photo)}${satellite(current.map)}</div>
     <div class="sources">研究與資料　${links(current.source)}</div>
@@ -81,8 +88,18 @@ function render(){
   };
   img.onload=fit;if(img.naturalWidth)fit();
   window.onresize=fit;
-  show('view');
+  show(i===0?'panorama':'view');
   window.scrollTo(0,0);
+}
+function tentStudy(){
+  return `<section class="plate"><h2>從外院到幔子內</h2>
+  <div class="tent-pair">
+  <figure><a href="assets/architecture/tent-court.svg"><img src="assets/architecture/tent-court.svg" alt="會幕外院比例平面圖"></a>
+  <figcaption>院子的東邊有三段，兩側各十五肘，中間二十肘是繡花門簾。院子四周的細麻帷子高五肘。<a href="index.html#read/2/27/13">出 27:13–18 ↗</a></figcaption></figure>
+  <figure><a href="assets/architecture/tent-interior.svg"><img src="assets/architecture/tent-interior.svg" alt="帳幕內部與器具方位"></a>
+  <figcaption>「把桌子安在幔子外帳幕的北面；把燈臺安在帳幕的南面，彼此相對。」<a href="index.html#read/2/26/35">出 26:35 ↗</a>　金香壇另設在幔子前。<a href="index.html#read/2/30/6">出 30:6 ↗</a></figcaption></figure>
+  </div>
+  <div class="sources"><h3>外院、營中與營外</h3>白色帷子圍住的是會幕外院。帷子以外還有以色列人的營地，出了營地才是「營外」。利未記所說把贖罪祭公牛的其餘部分搬到營外潔淨之地焚燒，與在院內壇上燒脂油是兩個地點。　<a href="index.html#read/4/2/2">民 2:2 ↗</a>　<a href="index.html#read/3/4/8">利 4:8–12 ↗</a></div></section>`;
 }
 async function show(v){
   const token=++serial;
@@ -91,6 +108,12 @@ async function show(v){
   folio.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
   controls.replaceChildren();
   full.hidden=v==='live';
+  if(v in drawings){
+    full.href='assets/architecture/tent-'+v+(v==='panorama'?'.png':'.svg');
+    stage.innerHTML=`<img src="${full.href}" alt="會幕 · ${drawings[v]}">`;
+    caption.textContent=drawingNotes[v];
+    return;
+  }
   if(v!=='live'){
     full.href=base+'-'+v+'.jpg';
     stage.innerHTML=`<img src="${full.href}" alt="${current.name} · ${views[v]}">`;
