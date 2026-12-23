@@ -56,3 +56,13 @@ footer{margin:24px 0 50px;border-top:1px solid var(--edge)}
 .tent-pair img{display:block;width:100%;border:1px solid var(--edge);border-radius:10px}
 .stage:has(img[src*="tent-"]){background:#fcf8ee;aspect-ratio:1.5}
 .stage:has(img[src$="interior.svg"]){aspect-ratio:5/3}
+
+.stage:has(img[src$="scale.svg"]){aspect-ratio:1200/560}
+.scale-chart{width:100%;display:block;margin:18px auto;max-width:1050px}
+.measure{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:center}
+.measure :is(th,td){padding:8px 3px;border-bottom:1px solid var(--edge)}
+.measure thead{background:var(--ink);color:#fff}
+.measure caption{font-size:.85rem;padding-bottom:8px}
+.measure tbody tr:nth-child(even){background:#eeeae0}
+.sources p+p{margin-top:10px}
+@media(max-width:480px){.measure{font-size:.85rem}}

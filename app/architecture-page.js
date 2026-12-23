@@ -2,9 +2,10 @@
 const folio=document.querySelector('#folio');
 const nav=document.querySelector('nav');
 const views={view:'立體圖',top:'俯視圖',front:'正視圖',side:'側視圖',live:'旋轉模型'};
-const drawings={panorama:'曠野全景',court:'外院平面',interior:'帳幕內部'};
+const drawings={panorama:'曠野全景',court:'外院平面',interior:'帳幕內部',scale:'尺寸對照'};
 const drawingNotes={
-  panorama:'曠野營地的情境復原插畫。柱距、屋頂坡度和器具外形供想像，尺寸請看平面圖。',
+  panorama:'情境插畫，不能用來量距或數柱。請切換至「外院平面」「帳幕內部」和「尺寸對照」查看比例尺。',
+  scale:'每條水平虛線相隔一肘。院門簾高五肘，正好是帳幕豎板高度的一半。',
   court:'北上東右。由東門向西讀圖，先見燔祭壇，再見洗濯盆。點「原圖」放大查看尺寸。',
   interior:'北側是陳設餅桌，南側是金燈臺。香壇在幔子外，約櫃在幔子內。'
 };
@@ -99,6 +100,18 @@ function tentStudy(){
   <figure><a href="assets/architecture/tent-interior.svg"><img src="assets/architecture/tent-interior.svg" alt="帳幕內部與器具方位"></a>
   <figcaption>「把桌子安在幔子外帳幕的北面；把燈臺安在帳幕的南面，彼此相對。」<a href="index.html#read/2/26/35">出 26:35 ↗</a>　金香壇另設在幔子前。<a href="index.html#read/2/30/6">出 30:6 ↗</a></figcaption></figure>
   </div>
+  <section class="plate"><h2>用同一把尺比較器具大小</h2>
+  <p>各圖都用肘作圖尺，放大時比例尺與圖形同步縮放。不同時期的肘長換算有差異，這裡保留原單位。下表依《出埃及記》列出明載的數值。</p>
+  <a href="assets/architecture/tent-scale.svg"><img class="scale-chart" src="assets/architecture/tent-scale.svg" alt="同一比例下的豎板、門簾與器具高度"></a>
+  <table class="measure"><caption>尺寸單位　肘　／　— 表示未列出該項尺寸</caption>
+  <thead><tr><th>構件</th><th>長</th><th>寬</th><th>高</th><th>出埃及記</th></tr></thead>
+  <tbody>${[
+    ['外院',100,50,5,'27:18'],['東門簾','—',20,5,'38:18'],['燔祭壇',5,5,3,'27:1'],['金香壇',1,1,2,'30:2'],
+    ['陳設餅桌',2,1,1.5,'25:23'],['約櫃',2.5,1.5,1.5,'25:10'],['施恩座',2.5,1.5,'—','25:17']
+  ].map(([t,l,w,h,r])=>`<tr><th scope="row">${t}</th><td>${l}</td><td>${w}</td><td>${h}</td><td><a href="index.html#read/2/${r.replace(':','/')}">${r}</a></td></tr>`).join('')}</tbody></table>
+  <div class="sources"><h3>經文明載與圖面推算</h3>
+  <p>南、北兩側各有二十塊板，每塊長十肘、寬一肘半。並排推算帳身長約 20 × 1.5 ＝ 30 肘。西端有六塊板和兩塊角板，角板如何銜接會影響總寬。本圖採寬約十肘、聖所約二十肘、至聖所約十肘的復原方案。<a href="index.html#read/2/26/15">出 26:15–25、33 ↗</a></p>
+  <p>院柱按南北各二十、西十、東三加四加三，共六十根繪製。圖中等距排柱、轉角歸屬及器具間距為示意。<a href="index.html#read/2/27/9">出 27:9–16 ↗</a>　洗濯盆和金燈臺未記完整尺寸，符號不能用來量距。<a href="index.html#read/2/30/17">出 30:17–21 ↗</a>　<a href="index.html#read/2/25/31">出 25:31–40 ↗</a></p></div></section>
   <div class="sources"><h3>外院、營中與營外</h3>白色帷子圍住的是會幕外院。帷子以外還有以色列人的營地，出了營地才是「營外」。利未記所說把贖罪祭公牛的其餘部分搬到營外潔淨之地焚燒，與在院內壇上燒脂油是兩個地點。　<a href="index.html#read/4/2/2">民 2:2 ↗</a>　<a href="index.html#read/3/4/8">利 4:8–12 ↗</a></div></section>`;
 }
 async function show(v){

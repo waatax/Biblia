@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="會幕尺寸　｜　正面等比例"><title>會幕尺寸　｜　正面等比例</title>
+<defs>
+<linearGradient id="gold"><stop stop-color="#975514"/><stop offset=".32" stop-color="#f7d880"/><stop offset=".7" stop-color="#d7a043"/><stop offset="1" stop-color="#874512"/></linearGradient>
+<linearGradient id="bronze" x2="1" y2="1"><stop stop-color="#743e23"/><stop offset=".52" stop-color="#df9853"/><stop offset="1" stop-color="#823e22"/></linearGradient>
+<pattern id="cloth" width="16" height="24" patternUnits="userSpaceOnUse"><path fill="#352954" d="M0 0h16v24H0z"/><path stroke="#8d3952" stroke-width="8" d="M8 0v24"/><path stroke="#ffd588" fill="none" d="M8 2l5 10-5 10-5-10z"/></pattern>
+<pattern id="sand" width="27" height="19" patternUnits="userSpaceOnUse"><path fill="#f3e3c6" d="M0 0h27v19H0z"/><path d="M3 4h1m15 8h2m-11 4h1" stroke="#dabf92"/></pattern>
+<style>text{font:500 22px 'Microsoft JhengHei','Noto Sans TC',sans-serif;fill:#183e41;text-anchor:middle}.sub{font-size:17px;fill:#80532d}.head{font:700 33px 'Noto Serif TC',serif;letter-spacing:3px}.rule{stroke:#93673b;stroke-width:1.6;fill:none}.fine{stroke:#a78355;fill:none;stroke-dasharray:5 6}.wall{stroke:#74411e;stroke-width:3;fill:url(#gold)}.zone{fill:#fff9e8;font-size:19px;letter-spacing:2px}</style></defs>
+<rect width="1200" height="560" fill="#fcf8ee"/><path d="M54 42H330M870 42H1146" class="rule"/><text class="head" x="600" y="54">會幕尺寸　｜　正面等比例</text>
+
+<text x="600" y="99" class="sub">以長邊朝向觀者，所有物件採相同比例，標註為長 × 高（肘）</text>
+<path class="fine" d="M92 360h1060"/><text x="65" y="367" class="sub">0</text><path class="fine" d="M92 340h1060"/><text x="65" y="347" class="sub">1</text><path class="fine" d="M92 320h1060"/><text x="65" y="327" class="sub">2</text><path class="fine" d="M92 300h1060"/><text x="65" y="307" class="sub">3</text><path class="fine" d="M92 280h1060"/><text x="65" y="287" class="sub">4</text><path class="fine" d="M92 260h1060"/><text x="65" y="267" class="sub">5</text><path class="fine" d="M92 240h1060"/><text x="65" y="247" class="sub">6</text><path class="fine" d="M92 220h1060"/><text x="65" y="227" class="sub">7</text><path class="fine" d="M92 200h1060"/><text x="65" y="207" class="sub">8</text><path class="fine" d="M92 180h1060"/><text x="65" y="187" class="sub">9</text><path class="fine" d="M92 160h1060"/><text x="65" y="167" class="sub">10</text>
+<text x="65" y="133" class="sub">肘</text>
+<rect id="board" x="155" y="160" width="30" height="200" fill="url(#gold)" stroke="#754228" stroke-width="1.5"/>
+<text x="170" y="400">帳幕豎板</text><text x="170" y="431">1.5 × 10</text><text class="sub" x="170" y="463">出 26:16</text><rect id="gate" x="234" y="260" width="400" height="100" fill="url(#cloth)" stroke="#754228" stroke-width="1.5"/>
+<text x="434" y="400">院門簾</text><text x="434" y="431">20 × 5</text><text class="sub" x="434" y="463">出 38:18</text><rect id="altar" x="677" y="300" width="100" height="60" fill="url(#bronze)" stroke="#754228" stroke-width="1.5"/>
+<text x="727" y="400">燔祭壇</text><text x="727" y="431">5 × 3</text><text class="sub" x="727" y="463">出 27:1</text><rect id="incense" x="855" y="320" width="20" height="40" fill="url(#gold)" stroke="#754228" stroke-width="1.5"/>
+<text x="865" y="400">香壇</text><text x="865" y="431">1 × 2</text><text class="sub" x="865" y="463">出 30:2</text><rect id="table" x="962" y="330" width="40" height="30" fill="url(#gold)" stroke="#754228" stroke-width="1.5"/>
+<text x="982" y="400">餅桌</text><text x="982" y="431">2 × 1.5</text><text class="sub" x="982" y="463">出 25:23</text><rect id="ark" x="1080" y="330" width="50" height="30" fill="url(#gold)" stroke="#754228" stroke-width="1.5"/>
+<text x="1105" y="400">約櫃</text><text x="1105" y="431">2.5 × 1.5</text><text class="sub" x="1105" y="463">出 25:10</text>
+<path d="M92 360h1060" class="rule"/>
+<path d="M100 510h200" stroke="#193e41" stroke-width="9"/><path d="M200 510h100" stroke="#ab743e" stroke-width="9"/>
+<text x="100" y="539" class="sub">0</text><text x="200" y="539" class="sub">5</text><text x="300" y="539" class="sub">10 肘</text>
+<text x="766" y="524" class="sub">以輪廓比較尺度，省略抬槓、壇角和裝飾。洗濯盆與燈臺未載尺寸，故未列入。</text></svg>
