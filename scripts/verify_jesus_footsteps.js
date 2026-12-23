@@ -149,7 +149,7 @@ for (const ts of ['miracles', 'parables', 'iam']) {
 }
 console.log('✓ 7 大子分頁 × 12 章 × 3 教導子頁 DOM 渲染模擬全數通過（0 undefined / 0 NaN）');
 
-// 5. 檢查 index.html / reader.js / sw.js / style.css 接線與 v63 快取一致
+// 5. 檢查 index.html / reader.js / sw.js / style.css 接線與 v64 快取一致
 const indexHtml = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
 const readerJs = fs.readFileSync(path.join(APP, 'reader.js'), 'utf8');
 const swJs = fs.readFileSync(path.join(APP, 'sw.js'), 'utf8');
@@ -164,7 +164,7 @@ check(readerJs.includes('renderRefPanelJesusFootsteps'), 'reader.js 缺少 rende
 check(readerJs.includes('loadBook: loadBook'), 'reader.js 未公開 export loadBook');
 check(readerJs.includes('jesus-red-letter'), 'reader.js 主閱讀器未接線 jesus-red-letter');
 check(!readerJs.includes('?v=59'), 'reader.js 仍殘留 ?v=59');
-check(swJs.includes("biblia-shell-v63") && swJs.includes("ASSET_V = '63'"), 'sw.js 未升級至 v63');
+check(swJs.includes("biblia-shell-v64") && swJs.includes("ASSET_V = '64'"), 'sw.js 未升級至 v64');
 check(swJs.includes('./data/jesus_red_letter.js') && swJs.includes('./data/jesus_footsteps_data.js') && swJs.includes('./data/jesus_footsteps_renderer.js') && swJs.includes('./data/jesus_footsteps_routes.js') && swJs.includes('./data/jesus_footsteps_map.js'), 'sw.js VERSIONED 缺少耶穌腳蹤五檔');
 check((styleCss.match(/--jesus-red:/g) || []).length === 5, `style.css 應於 5 大主題皆定義 --jesus-red，實際 ${(styleCss.match(/--jesus-red:/g) || []).length}`);
 
@@ -175,7 +175,7 @@ vm.runInNewContext(fs.readFileSync(path.join(APP, 'data', 'bible_geography_atlas
 const trJesus = (atlasCtx.BIBLIA_GEOGRAPHY_ATLAS.trajectories || []).find(t => t.id === 'tr_jesus');
 check(!!trJesus && trJesus.legs.length === 8 && trJesus.totalStops === 63, `tr_jesus 預期 8 階段 / 63 站，實際 ${trJesus ? trJesus.legs.length + '/' + trJesus.totalStops : 'missing'}`);
 check(Array.isArray(trJesus.passoverAnchors) && trJesus.passoverAnchors.length === 8, 'tr_jesus 缺少 8 個時間軸錨點');
-console.log(`✓ 全站接線、v63 快取一致與 tr_jesus（${trJesus.legs.length} 期・${trJesus.totalStops} 站）驗證通過`);
+console.log(`✓ 全站接線、v64 快取一致與 tr_jesus（${trJesus.legs.length} 期・${trJesus.totalStops} 站）驗證通過`);
 
 // 6. 地形路線：站點與圖集一致、不走直線、引文與內建和合本相符
 const RT = sandbox.BIBLIA_JESUS_ROUTES;

@@ -1,0 +1,49 @@
+'use strict';
+// Offline publication checks. Run with node scripts/verify_architecture.js
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const app=path.join(__dirname,'..','app');
+const read=name=>fs.readFileSync(path.join(app,name),'utf8');
+const plates=new Function(read('architecture.js')+'\nreturn plates;')();
+const template=read('architecture.html');
+assert.equal(new Set(plates.map(p=>p.id)).size,7);
+for(const file of template.matchAll(/(?:href|src)="(architecture[^"?]+)\?/g))assert(read(file[1]).length);
+for(const [i,p] of plates.entries()){
+  assert(p.ref.length>=4 && p.ref.length%2===0);
+  assert(p.source.length>=2 && p.source.length%2===0);
+  assert(p.photo.every(Boolean));
+  const file='assets/architecture/'+i;
+  for(const view of ['view','front','side','top','site']){
+    const data=fs.readFileSync(path.join(app,file+'-'+view+'.jpg'));
+    assert(data.length>5000 && data.readUInt16BE(0)===0xffd8 && data.readUInt16BE(data.length-2)===0xffd9);
+  }
+  assert(fs.statSync(path.join(app,file+'.blend')).size>50000);
+  const [palette,solids]=JSON.parse(read(file+'.json'));
+  assert(solids.length>=40);
+  for(const [key,z,h,xy] of solids){
+    assert(palette[key] && Number.isFinite(z) && h>0 && xy.length>=3 && xy.flat().every(Number.isFinite));
+  }
+  assert(fs.existsSync(path.join(app,'assets/maps/sat',p.map[0]+'_sat.jpg')));
+  console.log(p.name,solids.length,'件');
+}
+const win={};
+for(const f of ['bible_geography_dem','geography_atlas_renderer']){
+  new Function('window','document',read('data/'+f+'.js').replace('window.BibliaGeographyAtlas = {','window.BibliaGeographyAtlas = { reliefFactor, surface, computeTerrainTransform,'))(win,{});
+}
+const regions=Object.values(win.BIBLIA_GEO_DEM.regions),atlas=win.BibliaGeographyAtlas;
+assert.equal(regions.length,9);
+for(const r of regions){
+  assert(fs.existsSync(path.join(app,r.heightmapPath)));
+  atlas.state.exag=0;
+  const auto=atlas.reliefFactor(r);
+  const normal=atlas.computeTerrainTransform(r);
+  assert(auto>=4 && auto<55);
+  atlas.state.exag=-1;
+  assert(atlas.reliefFactor(r)>auto);
+  atlas.state.exag=1;
+  assert(Math.abs(atlas.computeTerrainTransform(r).yScale*auto-normal.yScale)<1e-8);
+}
+assert.deepEqual(atlas.surface(32,34,-1000),[0,255]);
+assert.deepEqual(atlas.surface(31.87,35.45,-245),[-245,0]);
+console.log('✓ 建築模型、三視圖、實景照片、衛星圖與九區地形倍率通過驗證');

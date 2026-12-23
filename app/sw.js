@@ -7,7 +7,7 @@
  *                採 cache-first、永不背景重抓，且外殼改版時「不」清除，
  *                讀過的書卷與預存的和合本一直留著。經文資料真的重建時才改它的版號。
  */
-const SHELL_CACHE = 'biblia-shell-v63';
+const SHELL_CACHE = 'biblia-shell-v64';
 const DATA_CACHE = 'biblia-data-v1';
 const MAPS_CACHE = 'biblia-maps-v55';
 const FONT_CACHE = 'biblia-fonts-v1';
@@ -15,9 +15,13 @@ const KEEP = [SHELL_CACHE, DATA_CACHE, MAPS_CACHE, FONT_CACHE];
 
 // 只預存首屏必要的小檔；研經導讀等大型參考資料改為用到時才進快取
 // 頁面以 ?v=NN 引用的檔案要以「同一網址」預存，否則 staleWhileRevalidate 的精確比對永遠不命中
-const ASSET_V = '63';
+const ASSET_V = '64';
 const VERSIONED = [
   './style.css',
+  './architecture.css',
+  './architecture.js',
+  './architecture-page.js',
+  './architecture-viewer.js',
   './learning.css',
   './reader.js',
   './learning_engine.js',
@@ -48,6 +52,7 @@ const VERSIONED = [
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './architecture.html',
   './challenge.html',
   './memory.html',
   './book_guide.html',

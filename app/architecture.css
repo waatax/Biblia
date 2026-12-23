@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+:root{--ink:#193d3a;--muted:#546864;--gold:#945a28;--paper:#faf8f1;--edge:#dcded3;color:var(--ink);background:var(--paper);font:16px/1.78 system-ui,"Microsoft JhengHei",sans-serif}
+body,figure,h1,h2,p{margin:0}
+header{background:#133633;color:#fff9e7}
+header div,main{width:min(1420px,94%);margin:auto}
+header div,nav,.tools,.row,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header div,.row{justify-content:space-between}
+header div{padding:18px 0;letter-spacing:.08em;font-size:.9rem}
+a{color:inherit;text-underline-offset:4px}
+header a,nav a,.tools a{text-decoration:none}
+nav{padding:22px 0 14px;border-bottom:1px solid var(--edge);gap:5px}
+nav a,button,.tools a{font:inherit;font-size:.9rem;cursor:pointer;background:transparent;color:inherit;border:1px solid transparent;border-radius:7px;padding:8px 13px}
+button,.tools a{border-color:var(--edge);background:#fffef9}
+[aria-current=page],[aria-pressed=true]{color:white;background:var(--ink)}
+nav a:hover,button:hover,.tools a:hover{box-shadow:inset 0 0 0 1px var(--gold)}
+h1,h2,h3{font-family:"Noto Serif TC","PMingLiU",serif;line-height:1.35;letter-spacing:.04em}
+h1{font-size:clamp(1.85rem,4vw,3.25rem);margin:6px 0 10px}
+h2{font-size:1.42rem;margin:0 0 14px}
+h3{font-size:1.12rem;margin:0 0 7px}
+small,.id{font-size:.83rem;color:var(--gold);font-weight:650;letter-spacing:.09em}
+.row{padding:25px 0 22px}
+.row p{max-width:44em;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(285px,1fr);gap:clamp(18px,3vw,48px)}
+.stage{border-radius:14px;overflow:hidden;background:#b5c6cf;position:relative;display:grid;place-items:center;aspect-ratio:1.44}
+.stage img,.stage canvas{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.stage canvas{touch-action:none}
+.tools,.controls{gap:6px;margin-top:12px}
+.tools a{margin-left:auto}
+aside article{border-top:1px solid var(--edge);padding:17px 0}
+aside a,.sources a,figcaption a{color:var(--gold)}
+aside p{margin:4px 0 8px}
+aside article:first-child{border-top:3px solid #a06b34}
+figcaption,.caption,footer,.sources{font-size:.9rem;color:var(--muted);padding:11px 0;overflow-wrap:anywhere}
+.plate,.context{margin-top:36px;padding-top:22px;border-top:1px solid var(--edge)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid figure,.context figure{min-width:0}
+.grid img,.context img{display:block;width:100%;height:100%;object-fit:contain}
+.grid a,.photo{display:grid;aspect-ratio:1.44;background:#bdc9d0;border-radius:10px;overflow:hidden;place-items:center}
+.grid a img,.photo img{max-height:100%;min-height:0}
+.context{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.photo{background:#eae6d9;position:relative}
+.photo img{position:absolute}
+.map img{object-fit:fill}
+.locator{position:absolute;transform:translate(-50%,-50%);background:#193d3a;color:white;font:bold clamp(11px,1vw,14px)/1.7 system-ui;width:1.7em;text-align:center;border-radius:50%;outline:2px solid #fff7dc;box-shadow:0 2px 6px #17252566}
+.plan-key{display:flex;flex-wrap:wrap;gap:6px 2.2em;padding-left:1.5em;margin:0;font-weight:600}
+.plan-key li::marker{color:var(--gold)}
+.map{margin:auto;max-width:100%;max-height:430px;position:relative}
+.map i{position:absolute;width:15px;height:15px;background:#dc5c2e;outline:2px solid white;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 6px #12130f55}
+.sources{border-left:3px solid #b7925d;padding:12px 18px;margin:20px 0;background:#f0eee4}
+footer{margin:24px 0 50px;border-top:1px solid var(--edge)}
+:focus-visible{outline:3px solid #ba742f;outline-offset:2px}
+@media(max-width:850px){.layout,.context{grid-template-columns:1fr}.tools a{margin-left:0}.grid{grid-template-columns:1fr 1fr}.grid figure:first-child{grid-column:1/-1}.row{padding:18px 0}header strong{font-size:.72rem}header div{letter-spacing:0;font-size:.77rem;gap:4px}nav a,button,.tools a{padding:7px 9px;font-size:.85rem}nav{padding:12px 0}.plate,.context{margin-top:20px}.grid{gap:9px}}
+@media print{nav,header,.tools,.controls{display:none}figure,.plate,article{break-inside:avoid}}

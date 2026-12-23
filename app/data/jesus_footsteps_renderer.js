@@ -331,7 +331,7 @@
       '<div><h5>地形與氣候</h5><p>' + esc(gc.topography) + '</p></div>' +
       '<div><h5>政治與宗教</h5><p>' + esc(gc.politicsAndSociety) + '</p></div>' +
       '<div><h5>民俗與考古</h5><p>' + esc(gc.dailyLifeAndCustoms) + '</p></div></div>' +
-      '<p class="jf-context-links"><button type="button" class="jf-textlink jf-open-geo-btn" data-jf-geoleg="' + ch.geoLegIdx + '">在地理圖集看 3D 地形</button><a class="jf-textlink" href="#ref/era_economy/era6">四福音時代的政經與產業</a></p></section>';
+      '<p class="jf-context-links"><button type="button" class="jf-textlink jf-open-geo-btn" data-jf-geoleg="' + ch.geoLegIdx + '">在地理圖集看 3D 地形</button><a class="jf-textlink" href="#ref/era_economy/era6">四福音時代的政經與產業</a><a class="jf-textlink" href="architecture.html#jerusalem">耶路撒冷 3D 城市模型</a></p></section>';
 
     var cats = ['all'];
     (ch.events || []).forEach(function (ev) { if (cats.indexOf(ev.category) === -1) cats.push(ev.category); });

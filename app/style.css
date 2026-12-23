@@ -19892,3 +19892,10 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   .atlas-lens p,.jf-hero p { font-size:.89rem; line-height:1.65 }
   .atlas-lens,.jf-hero { background-position: 30% 50%; border-radius:12px }
 }
+
+.ga-architecture-link {
+  display:block; padding:11px 16px; margin:0 0 12px; border:1px solid var(--line);
+  border-radius:10px; background:color-mix(in srgb,#bd914b 10%,transparent);
+  color:var(--fg); font-weight:600; text-decoration:none;
+}
+.ga-architecture-link:hover { text-decoration:underline; text-underline-offset:4px }

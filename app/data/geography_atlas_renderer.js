@@ -33,10 +33,10 @@
     dragMode: 'pan',         // 'pan' (左鍵/單指拖曳移動) | 'rotate' (左鍵/單指360°旋轉)
     yaw: -0.56,
     pitch: 0.60,
-    zoom: 1.12,
+    zoom: 0.93,
     panX: 0.0,
     panY: 0.0,
-    exag: 3.0,
+    exag: 0,
     sunDeg: 315,
     shader: 'topo_tex',      // 'topo_tex' | 'sat_tex' | 'hypso_gpu' | 'clay_relief' | 'wire_3d'
     showPins3D: true,
@@ -370,6 +370,68 @@
     );
   }
 
+  // Target a readable silhouette at regional scales. Metres in the data never change.
+  function reliefFactor(region) {
+    var b = region.bbox, width = (b[3]-b[1])*111320*Math.cos((b[0]+b[2])*Math.PI/360);
+    var span = Math.max(width, (b[2]-b[0])*111320);
+    var relief = Math.max(100, region.maxElevM - Math.max(-430, region.minElevM));
+    // Wide maps contain many ridges in a single pixel. Compress their default gain.
+    var target = 0.165*span/relief;
+    var auto = Math.max(4, Math.round(target <= 15 ? target : 15 + 2.6*Math.sqrt(target-15)));
+    return state.exag > 0 ? state.exag : Math.round(auto*(state.exag === -1 ? 1.45 : 1)*10)/10;
+  }
+
+  function surface(lat,lon,h) {
+    // Negative elevations in the Jordan depression are frequently dry land.
+    if (lon>35.12 && lon<35.88 && lat>=29.58 && lat<=33.10 && h<0) {
+      if (lat>=31.03 && lat<=31.78 && lon>=35.35 && lon<=35.62 && h<=-404) return [-404,255];
+      if (lat>=32.7 && lat<=32.91 && lon>=35.48 && lon<=35.66 && h<=-207) return [-207,255];
+      return [h,0];
+    }
+    return h<=0 ? [0,255] : [h,0];
+  }
+
+  function upgradeRelief(region, stage, redraw) {
+    if (!region.heightmapPath || getSmoothDem(region).detailed || typeof Image === 'undefined') return;
+    loadImageCached(region.heightmapPath,function(img) {
+      if (!getSmoothDem(region).detailed) {
+        // Leave room for the four skirts below the WebGL1 index limit.
+        var tile=document.createElement('canvas'), scale=Math.min(1,Math.sqrt(61500/(img.width*img.height)));
+        var cols=tile.width=Math.min(380,Math.round(img.width*scale));
+        var rows=tile.height=Math.min(380,Math.round(img.height*scale));
+        var ctx=tile.getContext('2d');
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(img,0,0,cols,rows);
+        var rgb=ctx.getImageData(0,0,cols,rows).data;
+        var elevs=new Float32Array(cols*rows),water=new Uint8Array(cols*rows),b=region.bbox;
+        for(var i=0;i<cols*rows;i++) {
+          var lat=b[2]-Math.floor(i/cols)/(rows-1)*(b[2]-b[0]);
+          var lon=b[1]+(i%cols)/(cols-1)*(b[3]-b[1]);
+          var sample=surface(lat,lon,region.minElevM+rgb[i*4]*(region.maxElevM-region.minElevM)/255);
+          elevs[i]=sample[0]; water[i]=sample[1];
+        }
+        // A gentle low-pass on continental maps suppresses isolated grid spikes.
+        if (b[3]-b[1] > 6) {
+          var raw=elevs.slice();
+          for (var row=1;row<rows-1;row++) for (var col=1;col<cols-1;col++) {
+            var at=row*cols+col;
+            if (water[at]) continue;
+            var total=raw[at]*4, weight=4;
+            for (var dy=-1;dy<=1;dy++) for (var dx=-1;dx<=1;dx++) {
+              var j=at+dy*cols+dx;
+              if (j===at || water[j]) continue;
+              var w=dx && dy ? 1 : 2;
+              total+=raw[j]*w; weight+=w;
+            }
+            elevs[at]=total/weight;
+          }
+        }
+        smoothDemCache[region.id]={cols:cols,rows:rows,elevs:elevs,water:water,detailed:true};
+      }
+      if (stage.isConnected) redraw();
+    });
+  }
+
   function getSmoothDem(region) {
     if (!region || !region.elevGrid) return null;
     if (smoothDemCache[region.id]) return smoothDemCache[region.id];
@@ -393,7 +455,6 @@
       var gy = (y / (targetRows - 1)) * (sRows - 1);
       var iy = Math.floor(gy), ty = gy - iy;
       var lat = maxLat - (y / (targetRows - 1)) * (maxLat - minLat);
-      var inRiftLat = (lat >= 29.58 && lat <= 33.10);
       for (var x = 0; x < targetCols; x++) {
         var gx = (x / (targetCols - 1)) * (sCols - 1);
         var ix = Math.floor(gx), tx = gx - ix;
@@ -403,15 +464,9 @@
         var c3 = catmullRom(at(iy + 2, ix - 1), at(iy + 2, ix), at(iy + 2, ix + 1), at(iy + 2, ix + 2), tx);
         var ev = catmullRom(c0, c1, c2, c3, ty);
         var idx = y * targetCols + x;
-        elevs[idx] = ev;
-
         var lon = minLon + (x / (targetCols - 1)) * (maxLon - minLon);
-        var inRift = inRiftLat && (lon >= 35.12 && lon <= 35.88) && (ev < 0);
-        if (ev <= 0 && !inRift) water[idx] = 255;
-        else if (inRift && ((lat >= 31.03 && lat <= 31.78 && lon >= 35.35 && lon <= 35.62 && ev <= -404) ||
-                            (lat >= 32.70 && lat <= 32.91 && lon >= 35.48 && lon <= 35.66 && ev <= -207 && ev >= -224))) {
-          water[idx] = 255;
-        }
+        var sample = surface(lat,lon,ev);
+        elevs[idx] = sample[0]; water[idx] = sample[1];
       }
     }
 
@@ -545,7 +600,7 @@
     '  float fill = max(dot(N, fillDir), 0.0);',
     '  float ao = 0.80 + 0.20 * clamp(N.y, 0.0, 1.0);',
     '  float lightFactor = (uMode == 0 && uHasTex > 0.5)',
-    '    ? (0.68 + 0.40 * ndotl + 0.09 * fill) * ao',
+    '    ? (0.48 + 0.78 * ndotl + 0.12 * fill) * ao',
     '    : (0.36 + 0.72 * ndotl + 0.18 * fill) * ao;',
     '  vec3 col = baseCol * lightFactor;',
     '',
@@ -690,9 +745,9 @@
     var spanX = lonAspect >= 1 ? 2.2 : 2.2 * lonAspect;
     var spanZ = lonAspect >= 1 ? 2.2 / lonAspect : 2.2;
     var realWidthM = (maxLon - minLon) * 111320.0 * cosLat;
-    var yScale = (spanX / Math.max(2200.0, realWidthM)) * state.exag;
-    var refElev = Math.max(-250.0, Math.min(500.0, (region.minElevM + region.maxElevM) * 0.22));
-    var baseFloorM = region.minElevM - Math.max(120.0, (region.maxElevM - region.minElevM) * 0.14);
+    var yScale = (spanX / Math.max(2200.0, realWidthM)) * reliefFactor(region);
+    var refElev = (Math.max(-430,region.minElevM) + region.maxElevM)*0.38;
+    var baseFloorM = Math.max(-430,region.minElevM) - Math.max(45, (region.maxElevM - Math.max(-430,region.minElevM))*0.10);
     return {
       minLat: minLat, minLon: minLon, maxLat: maxLat, maxLon: maxLon,
       spanX: spanX, spanZ: spanZ, yScale: yScale, refElev: refElev, baseFloorM: baseFloorM
@@ -702,7 +757,7 @@
   function buildWebGLTerrainMesh(ctxObj, region, demObj) {
     var gl = ctxObj.gl;
     var cols = demObj.cols, rows = demObj.rows;
-    var key = region.id + '|' + cols + 'x' + rows + '|' + state.exag.toFixed(2);
+    var key = region.id + '|' + cols + 'x' + rows + '|' + reliefFactor(region).toFixed(2);
     if (ctxObj.meshKey === key) return ctxObj.geomMeta;
 
     var tf = computeTerrainTransform(region);
@@ -837,7 +892,7 @@
     ctx.fillRect(0, 0, cssW, cssH);
 
     var cols = demObj.cols, rows = demObj.rows;
-    var step = Math.max(2, Math.floor(Math.max(cols, rows) / 56));
+    var step = Math.max(2, Math.floor(Math.max(cols, rows) / 96));
     var pts = [];
     for (var r = 0; r < rows; r += step) {
       var pRow = [];
@@ -862,7 +917,8 @@
           a: a.p, b: b.p, c: c2.p, d: d.p,
           e: (a.e + b.e + c2.e + d.e) * 0.25,
           water: a.w && b.w && c2.w && d.w,
-          dz: (b.e - a.e) + (d.e - a.e),
+          dz: ((b.e-a.e)*Math.sin(state.sunDeg*Math.PI/180)/(tf.spanX/(cols-1)) -
+               (d.e-a.e)*Math.cos(state.sunDeg*Math.PI/180)/(tf.spanZ/(rows-1))) * tf.yScale / step,
           depth: (a.p.w + b.p.w + c2.p.w + d.p.w) * 0.25
         });
       }
@@ -872,7 +928,7 @@
     for (var q = 0; q < quads.length; q++) {
       var qd = quads[q];
       var col = elevColor2D(qd.e, qd.water);
-      var sh = Math.max(0.55, Math.min(1.28, 0.94 - qd.dz * 0.0022));
+      var sh = Math.max(0.55, Math.min(1.28, qd.water ? 1 : 0.96 - qd.dz * 0.58));
       var rgb = 'rgb(' + Math.min(255, Math.round(col[0] * sh)) + ',' +
         Math.min(255, Math.round(col[1] * sh)) + ',' +
         Math.min(255, Math.round(col[2] * sh)) + ')';
@@ -888,7 +944,7 @@
     }
     ctx.restore();
     if (hudStats) {
-      hudStats.textContent = '🧊 3D 立體地形 (相容渲染模式) · 誇張 ' + state.exag + '×';
+      hudStats.textContent = '🧊 3D 立體地形 (相容渲染模式) · 垂直 ' + reliefFactor(region) + '×';
     }
   }
 
@@ -922,7 +978,7 @@
     }
 
     var tf = computeTerrainTransform(region);
-    var dist = 3.15 / Math.max(0.45, state.zoom);
+    var dist = 3.15 * Math.max(1, 1.48/aspect) / Math.max(0.45, state.zoom);
     var center = [state.panX, 0.0, state.panY];
     var cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
     var eye = [
@@ -970,8 +1026,8 @@
         gl.enable(gl.DEPTH_TEST);
         gl.disable(gl.CULL_FACE);
 
-        var sunRad = (state.sunDeg || 315) * Math.PI / 180.0;
-        var sunAlt = 42.0 * Math.PI / 180.0;
+        var sunRad = state.sunDeg * Math.PI / 180.0;
+        var sunAlt = 34.0 * Math.PI / 180.0;
         var sunDir = [
           Math.cos(sunAlt) * Math.sin(sunRad),
           Math.sin(sunAlt),
@@ -1014,7 +1070,7 @@
         if (hudStats) {
           var texNote = (uModeVal === 0 && !activeTex) ? ' · 載入貼圖中' : '';
           hudStats.textContent = '🧊 SRTM 3D 立體地形 (' + geomMeta.cols + '×' + geomMeta.rows + ' · ' +
-            Math.round(geomMeta.triangles / 1000) + 'K 三角面) · 誇張 ' + state.exag + '×' + texNote;
+            Math.round(geomMeta.triangles / 1000) + 'K 三角面) · 垂直 ' + reliefFactor(region) + '×' + texNote;
         }
       }
     } catch (glErr) {
@@ -1246,7 +1302,7 @@
       for (var c = 0; c < cols; c++) {
         var u = c / (cols - 1);
         var x = (u - 0.5) * widthKm * scaleKm;
-        var y = (demObj.elevs[r * cols + c] / 1000.0) * scaleKm * state.exag;
+        var y = (demObj.elevs[r * cols + c] / 1000.0) * scaleKm * reliefFactor(region);
         lines.push('v ' + x.toFixed(3) + ' ' + y.toFixed(3) + ' ' + z.toFixed(3));
         lines.push('vt ' + u.toFixed(4) + ' ' + (1.0 - v).toFixed(4));
       }
@@ -1281,7 +1337,7 @@
       ['clay_relief', '🪨 立體浮雕'],
       ['wire_3d', '🕸️ 三維網格']
     ];
-    var exags = [1.5, 3.0, 5.0, 7.0];
+    var exags = [0,-1,1,2,3,5,7,10,15,25,40,60].filter(function (v) { return v <= 15 || v === state.exag || region.bbox[3]-region.bbox[1]>2; });
     return '<div class="ga-3d-stage" id="ga3DStageBox" data-region="' + esc(region.id) + '">' +
       '<div class="ga-3d-toolbar ga-3d-mainbar">' +
         '<div class="ga-3d-ctl-group ga-seg-pill">' +
@@ -1297,7 +1353,7 @@
           '</select>' +
           '<select id="gaExagSelect" class="ga-3d-select ga-3d-select-sm" aria-label="高程誇張倍率" title="調整海拔立體起伏倍率">' +
             exags.map(function (v) {
-              return '<option value="' + v + '"' + (state.exag === v ? ' selected' : '') + '>⛰️ ' + v + '×</option>';
+              return '<option value="' + v + '"' + (state.exag === v ? ' selected' : '') + '>' + (v===0 ? '自動山勢' : v===-1 ? '強化山勢' : v===1 ? '原比例 1×' : '垂直 '+v+'×') + '</option>';
             }).join('') +
           '</select>' +
           '<select id="gaCamSelect" class="ga-3d-select ga-3d-select-sm" aria-label="相機預設視角" title="切換 3D 預設鏡頭視角">' +
@@ -2779,6 +2835,7 @@
       render3DSceneToCanvas(stageEl, region, activeScene, markers, renderOpts);
     }
     redraw();
+    upgradeRelief(region,stageEl,redraw);
 
     var pointers = {};
     var prevPinchDist = 0;
@@ -2989,7 +3046,7 @@
 
     function applyCamPreset(preset) {
       state.panX = 0; state.panY = 0;
-      if (preset === 'classic') { state.yaw = -0.56; state.pitch = 0.60; state.zoom = 1.12; }
+      if (preset === 'classic') { state.yaw = -0.56; state.pitch = 0.60; state.zoom = 0.93; }
       else if (preset === 'low') { state.yaw = -0.35; state.pitch = 0.25; state.zoom = 1.60; }
       else if (preset === 'east') { state.yaw = 1.48; state.pitch = 0.44; state.zoom = 1.25; }
       else if (preset === 'top') { state.yaw = 0.0; state.pitch = 1.46; state.zoom = 1.18; }
@@ -3006,7 +3063,7 @@
     var exagSel = stageEl.querySelector('#gaExagSelect');
     if (exagSel) {
       exagSel.addEventListener('change', function () {
-        state.exag = parseFloat(exagSel.value) || 3.0;
+        state.exag = Number(exagSel.value);
         redraw();
       });
     }
@@ -3177,10 +3234,11 @@
       scenes: ['經文與地景','從經文找出方向詞，再切換立體視角，觀察山脊、谷地如何限制視線和通行。'],
       era_economy: ['土地與生計','從一項產物追到市場。誰供應原料？誰控制道路、港口與稅收？'],
       framework: ['雨季與收成','把雨量曲線對照農曆。秋雨讓土地適合耕播，春雨則影響穀粒成熟前的水分。'],
-      dem_lab: ['立體地形','沿河谷轉動視角，再降低垂直放大倍率。誇張的山勢方便辨識分水嶺，實際坡度須看高差與水平距離。'],
+      dem_lab: ['立體地形','預設依圖幅放大山勢，左上角顯示垂直倍率。選「強化山勢」辨認稜線與河谷，切回「原比例 1×」比較實際坡度。海面已拉平，海拔數值不隨倍率改變。'],
       routes_places: ['道路與城鎮','找一座位於谷口的城，看看它連通哪些聚落，又能守住哪一段道路。']
     }[state.subTab];
-    container.innerHTML = navHtml + (lens ? '<header class="atlas-lens"><h2>' + lens[0] + '</h2><p>' + lens[1] + '</p></header>' : '') + bodyHtml;
+    var buildings = '<a class="ga-architecture-link" href="architecture.html">聖經建築圖集　·　七組 3D 模型與三視圖 ↗</a>';
+    container.innerHTML = navHtml + buildings + (lens ? '<header class="atlas-lens"><h2>' + lens[0] + '</h2><p>' + lens[1] + '</p></header>' : '') + bodyHtml;
 
     // 為 2D 底圖加上友善斷網重試保護，絕不出現無盡空白
     container.querySelectorAll('.ga-base-img, .ga-archival-img').forEach(function (img) {
