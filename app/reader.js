@@ -356,28 +356,28 @@ var BIBLIA = (function () {
   }
 
   /* ---------- 延後載入的大型參考資料（研經導讀、時間軸…）約 2 MB，進入「聖經補充資料」才抓 ---------- */
-  var RED_LETTER_SCRIPT = 'data/jesus_red_letter.js?v=61';
+  var RED_LETTER_SCRIPT = 'data/jesus_red_letter.js?v=62';
 
-  var JESUS_ROUTES_SCRIPT = 'data/jesus_footsteps_routes.js?v=61';
+  var JESUS_ROUTES_SCRIPT = 'data/jesus_footsteps_routes.js?v=62';
 
   var GEO_SCRIPTS = [
     JESUS_ROUTES_SCRIPT,
-    'data/trajectory_routes.js?v=61',
-    'data/bible_geography_dem.js?v=61',
-    'data/bible_geography_atlas.js?v=61',
-    'data/geography_atlas_renderer.js?v=61'
+    'data/trajectory_routes.js?v=62',
+    'data/bible_geography_dem.js?v=62',
+    'data/bible_geography_atlas.js?v=62',
+    'data/geography_atlas_renderer.js?v=62'
   ];
 
   var WORD_STUDY_SCRIPTS = [
-    'data/word_studies.js?v=61'
+    'data/word_studies.js?v=62'
   ];
 
   var JESUS_SCRIPTS = [
     RED_LETTER_SCRIPT,
     JESUS_ROUTES_SCRIPT,
-    'data/jesus_footsteps_data.js?v=61',
-    'data/jesus_footsteps_map.js?v=61',
-    'data/jesus_footsteps_renderer.js?v=61'
+    'data/jesus_footsteps_data.js?v=62',
+    'data/jesus_footsteps_map.js?v=62',
+    'data/jesus_footsteps_renderer.js?v=62'
   ];
 
   var REF_SCRIPTS = [
@@ -389,10 +389,10 @@ var BIBLIA = (function () {
     'data/book_studies_nt.js',
     'data/book_guide_renderer.js',
     'data/timeline_data.js',
-    'data/bible_chronology.js?v=61',
-    'data/ref_infographics.js?v=61',
+    'data/bible_chronology.js?v=62',
+    'data/ref_infographics.js?v=62',
     'data/reader_tutorial.js',
-    'data/knowledge_base.js?v=61',
+    'data/knowledge_base.js?v=62',
     'data/challenge_data.js',
     'data/hermeneutics_guide.js'
   ].concat(WORD_STUDY_SCRIPTS, GEO_SCRIPTS, JESUS_SCRIPTS);
@@ -5704,7 +5704,7 @@ var BIBLIA = (function () {
       '</div>';
 
       if (filtered.length) {
-        html += '<h3 class="ig-table-title" style="margin:12px 0 8px;">🚩 聖經七大歷史與宣教動線 (' + filtered.length + ')</h3><div class="geo-grid">';
+        html += '<h3 class="ig-table-title" style="margin:12px 0 8px;">🚩 聖經歷史與宣教動線 (' + filtered.length + ')</h3><div class="geo-grid">';
         filtered.forEach(function (g) {
           html += '<div class="geo-card">' +
             '<div class="geo-card-head">' +

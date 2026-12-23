@@ -380,3 +380,21 @@ if (errors.length) {
   process.exit(1);
 }
 console.log('\nALL GEOGRAPHY ATLAS CHECKS PASSED ✓');
+
+const assert = require('node:assert/strict');
+new Function('window', fs.readFileSync(path.join(DATA, 'bible_chronology.js'), 'utf8'))(win);
+for (const route of win.BIBLIA_CHRONOLOGY.routes) {
+  for (const leg of route.legs) {
+    const paths = RENDERER.overviewPaths(route.id, leg.tone);
+    assert.equal(paths.length > 0, !route.points, route.id);
+    for (const p of paths) assert(p.length > 2 && p.every(([a,b]) => Number.isFinite(a+b)), route.id);
+  }
+}
+const scenePaths = ATLAS.scenes.filter(s => s.pathCoords?.length);
+assert.equal(scenePaths.length, 13);
+assert.equal(new Set(ATLAS.scenes.map(s => s.routeGuide)).size, 36);
+const descent = scenePaths.find(s => s.id === 'sc30').pathCoords;
+assert(descent.every(([lat]) => lat > 31.7 && lat < 31.9));
+assert(descent.some(([lat,lon]) => Math.hypot(lat-31.866,lon-35.446) < .01));
+assert(descent.at(-1)[1] >= 35.53);
+console.log('✓ 36 則讀圖提示、13 條場景路徑與九組總覽驗證通過');

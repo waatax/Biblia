@@ -19839,3 +19839,56 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
     scroll-behavior: auto !important;
   }
 }
+
+/* Shared atlas and Gospel reading surfaces */
+.atlas-lens, .jf-hero {
+  border-radius: 16px;
+  padding: clamp(18px, 3vw, 34px);
+  background: linear-gradient(100deg, #102f32 5%, rgba(17,52,53,.92) 45%, rgba(20,56,56,.38)), url("assets/maps/footsteps/lake.jpg") center 48% / cover;
+  color: #fff9e9;
+  box-shadow: inset 0 0 0 1px #ffffff24;
+}
+.jf-hero {
+  background-image: linear-gradient(100deg,#382221 5%,rgba(70,39,32,.91) 45%,rgba(65,40,28,.31)), url("assets/maps/footsteps/judea.jpg");
+}
+.atlas-lens { margin: 0 0 18px }
+.atlas-lens h2, .jf-hero h2 {
+  color: inherit; margin: 0 0 8px; letter-spacing: .06em;
+  font: 700 clamp(1.45rem, 2.5vw, 2rem)/1.35 var(--font-serif);
+}
+.atlas-lens p, .jf-hero p {
+  margin: 0; max-width: 38em; font-size: .96rem; line-height: 1.8;
+  color: #fff9ed; text-shadow: 0 1px 4px #181511;
+}
+.ga-top-subtabs, .jf-sub-nav { gap: 6px; padding-block: 8px; }
+.ga-top-subtabs .ga-subtab-btn, .jf-sub-nav .jf-sub-tab {
+  min-height: 42px; border-radius: 10px; font-weight: 600; letter-spacing: .025em;
+}
+.ga-top-subtabs .ga-subtab-btn.active { background:#215a56; border-color:#215a56; color:white }
+.atlas-reading {
+  margin: 12px 0 0; padding: 10px 14px;
+  border-inline-start: 3px solid #ba9051;
+  background: color-mix(in srgb, #ba9051 9%, transparent);
+  line-height: 1.8; font-size: .94rem; color: var(--fg);
+}
+.atlas-reading b { margin-right: .75em; white-space: nowrap }
+.ga-scene-title, .jf-chap-header h3, .ga-fw-hero h3, .geo-card-title { font-family:var(--font-serif); text-wrap:balance; line-height:1.5 }
+.ga-scene-showcase, .ga-ind-card, .ga-hg-kpi-card, .geo-card, .ga-traj-hg-card, .ga-exeg-case-card {
+  border-radius: 14px; box-shadow: 0 4px 18px #13271d09;
+}
+.ga-scene-showcase p, .jf-body p, .geo-card p { text-wrap:pretty; overflow-wrap:anywhere }
+.jfm-scrub:not([hidden]) {
+  display:flex; align-items:center; gap:14px; padding:0 16px 10px;
+  color:var(--fg-dim); font-size:.83rem; font-variant-numeric:tabular-nums;
+}
+.jfm-seek { flex:1; min-width:60px; height:32px; cursor:ew-resize; accent-color:var(--jesus-red) }
+.jfm-scrub[hidden] { display:none }
+.jfm-prof:has(+ .jfm-scrub:not([hidden])) svg { cursor:crosshair }
+.jfm-hud, .jfm-panel dd { font-variant-numeric:tabular-nums }
+:is(.jf-container,#refPanelGeography) :is(button,input,a,[tabindex]):focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+@media(max-width:680px) {
+  .ga-top-subtabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+  .ga-top-subtabs .ga-subtab-btn { padding:6px 2px; font-size:.82rem; min-width:0; white-space:normal }
+  .atlas-lens p,.jf-hero p { font-size:.89rem; line-height:1.65 }
+  .atlas-lens,.jf-hero { background-position: 30% 50%; border-radius:12px }
+}

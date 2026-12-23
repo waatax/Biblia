@@ -438,7 +438,10 @@
     legsToShow.forEach(function (l) {
       var color = l.tone ? 'var(--ig-s' + TONES[l.tone] + ')' : 'var(--accent)';
       if (!route.points) {
-        s += '<polyline points="' + l.stops.map(function (st) { return X(st.p[1]).toFixed(1) + ',' + Y(st.p[0]).toFixed(1); }).join(' ') + '" class="ig-path" style="stroke:' + color + '"></polyline>';
+        var atlas = window.BibliaGeographyAtlas;
+        if (atlas && atlas.overviewPaths) atlas.overviewPaths(route.id, l.tone).forEach(function (path) {
+          if (path.length > 1) s += '<polyline points="' + path.map(function (p) { return X(p[1]).toFixed(1) + ',' + Y(p[0]).toFixed(1); }).join(' ') + '" class="ig-path" style="stroke:' + color + '"></polyline>';
+        });
       }
     });
 
@@ -564,7 +567,7 @@
       '<div class="ig-map-meta"><strong>' + esc(geo.title ? geo.title.split(' (')[0] : route.title) + '</strong><span>' + esc(geo.period || '') + '</span></div>' +
       (route.caveat ? '<p class="ig-detail-note">' + esc(route.caveat) + '</p>' : '') +
       lists + '</div></div>' +
-      '<p class="ig-note">示意圖：水域與河流為手繪簡化，地點依遺址或傳統位置標示。點右側地名可於地圖高亮標示位置，點「📖」直達該段經文。標「?」者位置仍有爭議。</p>' +
+      '<p class="ig-note">線條表示推測的通行走廊，僅標出部分地名。水域與河流為手繪簡化，地點依遺址或傳統位置標示。點右側地名可於地圖高亮標示位置，點「📖」直達該段經文。標「?」者位置仍有爭議。</p>' +
     '</div>';
   }
 

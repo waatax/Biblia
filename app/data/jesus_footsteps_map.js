@@ -83,7 +83,7 @@
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, i: i, boat: b.boat };
   }
 
-  function fmtKm(k) { return k < 1 ? Math.max(10, Math.round(k * 100) * 10) + ' 公尺' : (k < 10 ? k.toFixed(1) : Math.round(k)) + ' 公里'; }
+  function fmtKm(k) { return k === 0 ? '0 公尺' : k < 1 ? Math.max(10, Math.round(k * 100) * 10) + ' 公尺' : (k < 10 ? k.toFixed(1) : Math.round(k)) + ' 公里'; }
   function fmtTime(h) {
     if (h < 0.75) return '約 ' + Math.max(5, Math.round(h * 12) * 5) + ' 分鐘';
     if (h <= 9) return '約 ' + (h < 3 ? Math.round(h * 2) / 2 : Math.round(h)) + ' 小時';
@@ -388,7 +388,30 @@
       var e = r.prof.length ? r.prof[Math.round(t * (r.prof.length - 1))] : s.elev;
       hud.textContent = (at(geo[cur - 1], t).boat ? '乘船' : passed ? '過' + passed : '出發') + '，已行 ' + fmtKm(r.km * t) + '，' + elev(e);
     }
+    // Keep the native slider outside the SVG so resizing never drops keyboard focus.
+    var seek = document.createElement('input');
+    seek.type = 'range'; seek.min = 0; seek.max = 1000;
+    seek.className = 'jfm-seek'; seek.setAttribute('aria-label', '沿高程剖面移動');
+    var scrub = document.createElement('label');
+    scrub.className = 'jfm-scrub'; scrub.append('拖動查看沿途高度', seek);
+    prof.after(scrub);
+    function seekTo(f) {
+      if (overview || !geo[cur - 1].len) return;
+      playing = false; phase = null; t = Math.max(0, Math.min(1, f));
+      playBtn.textContent = t < 1 ? '繼續行走' : '沿路行走';
+      playBtn.setAttribute('aria-pressed', 'false');
+      hudText(); cursor(); request();
+    }
+    seek.addEventListener('input', function () { seekTo(seek.valueAsNumber / 1000); });
+    prof.addEventListener('click', function (event) {
+      var svg = q('.jfm-prof-svg'), c = q('.jfm-pc');
+      if (!svg || !c || overview) return;
+      var rect = svg.getBoundingClientRect();
+      seekTo(((event.clientX - rect.left) * svg.viewBox.baseVal.width / rect.width - Number(c.dataset.l)) / Number(c.dataset.w));
+    });
     function cursor() {
+      seek.value = Math.round(t * 1000);
+      seek.setAttribute('aria-valuetext', hud.textContent);
       var c = q('.jfm-pc'), r = d.routes[cur - 1]; if (!c) return;
       c.style.display = overview ? 'none' : '';
       var l = +c.getAttribute('data-l'), w = +c.getAttribute('data-w'), path = q('.jfm-pl').getAttribute('d').split(/[ML]/).slice(1);
@@ -427,17 +450,18 @@
       panel.innerHTML = panelHtml(cur, first, opts); panel.scrollTop = 0;
       profW = Math.max(300, Math.min(960, Math.round(prof.clientWidth - 24) || 760));
       var pr = profileSvg(d.routes[cur - 1], profW);
+      scrub.hidden = overview || !pr || !geo[cur - 1].len;
       prof.innerHTML = pr || '<p>這一段路很短，沒有明顯的高低起伏。</p>';
       box.classList.toggle('is-overview', overview);
       allBtn.disabled = overview;
       q('[data-jfm="prev"]').disabled = cur <= first && !overview; q('[data-jfm="next"]').disabled = cur >= last && !overview;
-      playBtn.textContent = playing ? '暫停' : '沿路行走'; playBtn.setAttribute('aria-pressed', playing);
+      playBtn.textContent = playing ? '暫停' : !overview && t < 1 ? '繼續行走' : '沿路行走'; playBtn.setAttribute('aria-pressed', playing);
       if (opts.onLinks) opts.onLinks(panel);
       hudText(); if (pr) cursor();
     }
     function begin() { overview = false; t = 0; phase = 'fly'; phaseStart = performance.now(); go(fit([cur])); syncUi(); request(); }
     function stop() { playing = false; phase = null; syncUi(); request(); }
-    function show(n, walk) { playing = false; overview = false; cur = Math.max(first, Math.min(last, n)); t = 1; if (walk && !reduce) { playing = false; } go(fit([cur])); syncUi(); }
+    function show(n) { playing = false; overview = false; cur = Math.max(first, Math.min(last, n)); t = 1; phase = null; go(fit([cur])); syncUi(); }
     function all() { playing = false; overview = true; t = 1; go(chapterView()); syncUi(); }
 
     box.addEventListener('click', function (e) {
@@ -448,7 +472,7 @@
       else if (a === 'play') {
         if (playing) { stop(); return; }
         playing = true;
-        if (t > 0 && t < 1) { phase = 'walk'; phaseStart = performance.now() - t * Math.min(11000, 2600 + d.routes[cur - 1].km * 45); syncUi(); request(); }
+        if (!overview && t < 1) { phase = 'walk'; phaseStart = performance.now() - t * Math.min(11000, 2600 + d.routes[cur - 1].km * 45); syncUi(); request(); }
         else { if (!overview && t >= 1 && cur === last) cur = first; begin(); }
       } else if (a === 'prev') show(overview ? first : cur - 1);
       else if (a === 'next') show(overview ? first : cur + 1);

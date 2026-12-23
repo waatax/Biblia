@@ -832,7 +832,7 @@
     var routes = window.BIBLIA_JESUS_ROUTES;
 
     var heroHtml = '<header class="jf-hero"><h2>耶穌腳蹤</h2>' +
-      '<p>依四福音的先後次序，從伯利恆走到橄欖山' + (routes ? '，共 ' + routes.stops.length + ' 站' : '') + '。每一段路都按當地的山勢、河谷與古道畫出。</p></header>';
+      '<p>綜合四福音的記述，從伯利恆走到橄欖山' + (routes ? '，共 ' + routes.stops.length + ' 站' : '') + '。行程採一種編年次序。站間路線依山勢、渡口與古道推估，距離和步行時間供比較。</p></header>';
 
     var navHtml = '<nav class="jf-sub-nav" role="tablist" aria-label="耶穌腳蹤分頁">' +
       tabs.map(function (t) {

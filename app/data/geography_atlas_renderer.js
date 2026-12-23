@@ -1035,7 +1035,7 @@
 
         if (scene && scene.pathCoords && scene.pathCoords.length > 1) {
           // 長線段（平原、海路）依圖幅比例內插，貼著地表走；足跡離開本區圖幅時斷開，不跨越空白相連
-          var runs = [[]], dense = !!opts.isTrajectory;
+          var runs = [[]], dense = true;
           for (var s = 0; s < scene.pathCoords.length - 1; s++) {
             var pA = scene.pathCoords[s], pB = scene.pathCoords[s + 1];
             var steps = dense ? Math.max(1, Math.ceil(80 * Math.max(Math.abs(pB[0] - pA[0]) / (tf.maxLat - tf.minLat), Math.abs(pB[1] - pA[1]) / (tf.maxLon - tf.minLon)))) : 12;
@@ -1377,7 +1377,7 @@
     '</defs>';
 
     if (scene.pathCoords && scene.pathCoords.length > 1) {
-      var pts = scene.pathCoords.filter(function (p) { return inBox(p[0], p[1]); }).map(function (p) {
+      var pts = scene.pathCoords.map(function (p) {
         return projX(p[1]).toFixed(1) + ',' + projY(p[0]).toFixed(1);
       }).join(' ');
       if (pts) {
@@ -1545,11 +1545,85 @@
   }
 
   /* 各段的地形路線（沿古道、河谷、湖海），回傳逐程點列 [緯度, 經度, 是否乘船]；路線資料未載入時回傳 null */
+  function prepareSceneRoutes(atlas) {
+    if (atlas.scenes.every(function (s) { return s.routeGuide; })) return;
+    var legs = {};
+    atlas.trajectories.forEach(function (tr) {
+      tr.legs.forEach(function (leg) { legs[leg.id] = [tr, leg]; });
+    });
+    // Zero-based departure and arrival stops. A blank path denotes related places, not a journey.
+    var plans = {
+      sc01: ['創 2 的河流和創 11 的示拿平原屬不同敘事。從沖積平原常見的泥土想想，燒磚為何適合當地？伊甸的位置仍未確定。'],
+      sc02: ['創 8:4 說的是亞拉臘「山」，所指可涵蓋整片山區。試沿高原邊沿找出流向兩河平原的河谷，別把單一峰頂當作方舟遺址。'],
+      sc04: ['先看約旦河流入死海的方向，再讀創 13 羅得所見的平原。今日鹽岸不能直接用來定位古城。'],
+      sc06: ['雅博河切入基列山地。創 32 描寫家人和牲畜先過河，雅各獨自留下。狹窄的渡口會怎樣影響隊伍先後？'],
+      sc07: ['看乾溪如何匯集上游雨水，再讀伯 6:15–20。商隊抵達時河床已乾，正是這段比喻的轉折。烏斯地位置未定。'],
+      sc08: ['申 11:10–11 把灌溉和靠雨水耕作並列。比較三角洲水道和迦南山坡，農戶各要在什麼時候預備水源？'],
+      sc10: ['從山腳向上看，找出可聚集人群的開闊谷地。出 19 反覆提到上山與下山，圖中山峰採傳統定位。'],
+      sc12: ['把視角從摩押高地轉向西面，依次找出河谷、耶利哥與遠方山脊。申 34 描述的全地，不能直接換算成單一觀景點的可見範圍。'],
+      sc15: ['示劍夾在南面的基利心山與北面的以巴路山之間。讀書 8:33 時，試按兩座山的方位分出兩組人。'],
+      sc16: ['從他泊山循坡下到平原，再找基順河。把士 4 的戰車與士 5 的水勢放在一起讀，河水上漲時哪裡最難通行？'],
+      sc18: ['伯利恆與摩押隔著死海。路得記沒有列明渡口，卻交代了抵達的時節。得 1:22 的大麥收割如何引出下一章的拾穗？'],
+      sc19: ['撒上 14:4–5 分別交代兩側峭壁的朝向。先辨認密抹與迦巴，再想像兩人攀爬時能否看見崖頂的守軍。'],
+      sc21: ['從死海西岸往上找隱基底的泉水與山洞。對躲避追兵的人來說，取水點既能維持生活，也可能暴露行蹤。'],
+      sc22: ['沿城東的汲淪谷找基訓泉，再找城內的西羅亞池。圍城時，城牆外的水源怎樣才能供應城裡的人？'],
+      sc24: ['先分清拉吉與迦巴魯河的時空背景。王下 18 的拉吉屬亞述戰事，結 1 則把讀者帶到巴比倫的被擄群體。'],
+      sc25: ['從狹窄谷口望向崖頂，再讀俄 3–4 對高處堡壘的描寫。西拉的古址有不同考證，不能只憑岩色認定。'],
+      sc26: ['在約帕面向地中海，再找東方的尼尼微。拿 1 用兩個相反方向展開故事，即使他施的位置仍有爭議，離岸的選擇也很清楚。'],
+      sc28: ['把湖面與東西兩岸高地放在同一視角。讀可 4:35–41 時，分辨岸上可見的山勢與船上實際經歷的風浪。'],
+      sc29: ['先找該撒利亞腓立比附近的山麓與泉源。太 17:1 只說高山，黑門山是候選地點之一。'],
+      sc32: ['該撒利亞面向海岸，安提阿則靠河道通往海港。讀徒 13:4 時，找出出海前先到西流基的原因。'],
+      sc03: ['沿幼發拉底河向西北，經哈蘭再南下，比橫穿乾旱地帶更容易找到水草。創 11–12 記下幾個停留地，中間的河谷走向為示意。',
+        [[30.962,46.103],[31.32,45.64],[31.98,44.96],[32.54,44.42],[33.3,43.8],[33.44,43.3],[34.03,42.38],[34.43,40.92],[35.33,40.15],[35.95,39.01],[36.865,39.031],[36.72,38.35],[36.53,38],[36.2,37.15],[35.94,36.64],[35.13,36.75],[34.73,36.71],[34.45,36.54],[34.03,36.16],[33.51,36.29],[33.28,35.82],[33.22,35.63],[32.91,35.57],[32.71,35.57],[32.5,35.5],[32.46,35.31],[32.32,35.2],[32.21,35.28]]],
+      sc05: ['從別是巴向北，先爬上希伯崙山地，再沿分水嶺往伯利恆。創 22 沒有逐站列出宿營地，圖示採山脊走廊。',
+        [[31.245,34.841],[31.29,34.86],[31.34,34.91],[31.37,34.99],[31.42,35.04],[31.47,35.065],[31.524,35.101],[31.56,35.097],[31.61,35.12],[31.65,35.135],[31.68,35.165],[31.704,35.202],[31.737,35.214],[31.76,35.217],[31.778,35.235]]],
+      sc09: ['出 13–15 強調繞道與缺水。試看三角洲東緣到曠野的水源間隔。圖採一種過海地點假說。','ex_1',1,8],
+      sc11: ['以東拒絕借道後，往南繞行意味著重新安排水源與補給。何珥山和沿途營地的位置仍有爭議。','ex_2',5,10],
+      sc13: ['亞當城是上游水流停止之處，不能當作百姓的渡口。圖線從吉甲經耶利哥向艾城爬升，可對讀書 3–4、7 章。','cq_1',2,4],
+      sc14: ['從基遍經伯和崙下到亞雅崙谷，追兵和退兵共用狹窄坡道。讀書 10 時，留意敘事何時從山地轉到低丘。','cq_2',0,3],
+      sc17: ['士 7 分別描述泉旁選兵、夜間突襲與逃軍去向。圖釘供比較兩營的位置，沒有足夠資料復原夜襲小徑。'],
+      sc20: ['以拉谷把沿海低地和猶大山地連起來。撒上 17 的兩軍隔谷列陣，試從兩面山坡辨認中間的溪床。圖釘代表相關地點。'],
+      sc23: ['從迦密山下到基順河，再往耶斯列。雨後的平原與山坡對車輪和步行者各有什麼影響？','el_1',4,6],
+      sc27: ['從書珊向西，河谷提供長程補給。此處採尼希米的行程示意，其他歸回隊伍未必走同一條路。','ne_1',0,4],
+      sc30: ['從耶路撒冷東下，亞都冥坡沿基利溪谷南側通往耶利哥。反向讀路 19，就能看見「上耶路撒冷」要攀升的坡度。','je_6',0,0],
+      sc31: ['從橄欖山下到汲淪谷，再上聖殿山。兩座高地隔谷相望，直線距離看不出先下後上的路程。','je_7',0,1],
+      sc33: ['從帕弗渡海至旁非利亞，離開別加後須越過山地進入內陸高原。比較海港與彼西底安提阿的高度。','pa_1',3,8],
+      sc34: ['從特羅亞經撒摩特喇登陸尼亞坡里，再經腓立比往西。徒 17 沒有逐站交代庇哩亞至雅典的走法。','pa_2',4,13],
+      sc35: ['徒 27–28 記下逆風、避風與漂流。高大島到馬耳他的線只表達漂流方向，無法還原風暴中的每日船位。','pa_4',0,11],
+      sc36: ['啟 1–3 的七城次序是書信的收信順序。比較港口、河谷和內陸城市的位置，經文沒有記載約翰逐城旅行。']
+    };
+    atlas.scenes.forEach(function (scene) {
+      var plan = plans[scene.id];
+      if (!plan) { scene.routeGuide = '先找水源與高地，再對照經文中的方位。圖釘表示相關地點，位置可能因考證而異。'; return; }
+      scene.routeGuide = plan[0];
+      scene.pathCoords = [];
+      if (Array.isArray(plan[1])) scene.pathCoords = plan[1];
+      else if (plan[1]) {
+        if (scene.id === 'sc30') {
+          // The first stop in period six includes the crossing from Jerusalem.
+          var route = routeTo(legs.je_6[0], legs.je_6[1], 0);
+          var path = decodeHop(route);
+          var ford = path.findIndex(function (p) { return p[1] >= 35.54; });
+          scene.pathCoords = ford < 0 ? path : path.slice(0, ford + 1);
+          return;
+        }
+        var hops = terrainHops.apply(null, legs[plan[1]]);
+        if (hops) scene.pathCoords = [].concat.apply([], hops.slice(plan[2], plan[3]));
+      }
+    });
+  }
+
   function terrainHops(traj, leg) {
     if (!leg || leg.stops.length < 2 || !routeTo(traj, leg, 1)) return null;
     return leg.stops.slice(1).map(function (st, k) {
+      return decodeHop(routeTo(traj, leg, k + 1));
+    });
+  }
+
+  function decodeHop(route) {
       var out = [];
-      routeTo(traj, leg, k + 1).segs.forEach(function (sg) {
+      if (!route) return out;
+      route.segs.forEach(function (sg) {
         var a = 0, b = 0;
         for (var j = 0; j < sg.p.length; j += 2) {
           a += sg.p[j]; b += sg.p[j + 1];
@@ -1557,7 +1631,6 @@
         }
       });
       return out;
-    });
   }
 
   /* 站點說明中的「怎麼走到這裡」 */
@@ -1674,19 +1747,10 @@
       lines.forEach(function (r) { svg += '<polyline points="' + str(r) + '" class="ga-traj-casing' + (r.boat ? ' ga-traj-sea' : '') + '"></polyline>'; });
       lines.forEach(function (r) { svg += '<polyline points="' + str(r) + '" class="ga-traj-line"' + (r.boat ? ' stroke-dasharray="2 9"' : '') + ' style="stroke:' + esc(routeCol) + '"></polyline>'; });
       svg += arrows;
-    } else if (rawPts.length > 1) {
-      var polyStr = rawPts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
-      svg += '<polyline points="' + polyStr + '" class="ga-traj-casing"></polyline>';
-      svg += '<polyline points="' + polyStr + '" class="ga-traj-line" style="stroke:' + esc(routeCol) + '"></polyline>';
-      for (var s = 0; s < rawPts.length - 1; s++) {
-        var pA = rawPts[s], pB = rawPts[s + 1];
-        var dx = pB.x - pA.x, dy = pB.y - pA.y;
-        var segLen = Math.hypot(dx, dy);
-        if (segLen < 32) continue;
-        var mx = (pA.x + pB.x) * 0.5, my = (pA.y + pB.y) * 0.5;
-        var ang = Math.atan2(dy, dx) * 180 / Math.PI;
-        svg += '<polygon points="-6,-4.5 7,0 -6,4.5" fill="' + esc(routeCol) + '" stroke="#fff" stroke-width="1.4" transform="translate(' +
-          mx.toFixed(1) + ',' + my.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"></polygon>';
+      var activeHop = hops[state.trajStopIdx - 1];
+      if (activeHop && activeHop.length > 1 && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var motion = activeHop.map(function (q) { return projX(q[1]).toFixed(1) + ',' + projY(q[0]).toFixed(1); }).join(' L');
+        svg += '<circle r="6" fill="#fff9df" stroke="#813910" stroke-width="2.5" pointer-events="none"><animateMotion dur="3s" fill="freeze" path="M' + motion + '"/></circle>';
       }
     }
 
@@ -2138,6 +2202,7 @@
           '<span class="ga-scene-order-badge">場景 ' + activeScene.order + ' / 36</span>' +
           '<h3 class="ga-scene-title">' + esc(activeScene.title) + '</h3>' +
           '<p class="ga-scene-subtitle">' + esc(activeScene.subtitle) + '</p>' +
+          '<p class="atlas-reading"><b>' + (activeScene.pathCoords && activeScene.pathCoords.length ? '推定走向' : '讀圖提示') + '</b>' + esc(activeScene.routeGuide) + '</p>' +
         '</div>' +
         '<div class="ga-scene-nav-btns">' +
           (prevOrder ? '<button type="button" class="kb-pill-btn" data-ga-scene="' + prevOrder + '">◀ 上一場景</button>' : '') +
@@ -2688,7 +2753,7 @@
         markers = activeLeg.stops;
         var hops3D = terrainHops(activeTraj, activeLeg);
         activeScene = {
-          pathCoords: hops3D ? [].concat.apply([], hops3D) : activeLeg.stops.map(function (st) { return [st.lat, st.lon]; })
+          pathCoords: hops3D ? [].concat.apply([], hops3D) : []
         };
         renderOpts = {
           isTrajectory: true,
@@ -3076,7 +3141,7 @@
       container.innerHTML = '<p class="placeholder">各時代政經與主要產業資料庫載入中...</p>';
       return;
     }
-    container.innerHTML = renderEraEconomyHtml(atlas);
+    container.innerHTML = '<header class="atlas-lens"><h2>土地與生計</h2><p>從一項產物追到市場。誰供應原料？誰控制道路、港口與稅收？</p></header>' + renderEraEconomyHtml(atlas);
     bindEraEconomyEvents(container, onReRender, onJumpScripture, onOpenGeoScene, onOpenGeoTraj);
   }
 
@@ -3089,13 +3154,14 @@
       return;
     }
 
+    prepareSceneRoutes(atlas);
     var navHtml = '<div class="ga-top-subtabs" role="tablist" aria-label="聖經地理子分頁">' +
-      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'trajectories' ? ' active' : '') + '" data-ga-subtab="trajectories">👣 六大聖經足跡與移動軌跡</button>' +
-      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'scenes' ? ' active' : '') + '" data-ga-subtab="scenes">🧊 創世至啟示 36 大地理場景</button>' +
-      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'era_economy' ? ' active' : '') + '" data-ga-subtab="era_economy">🏛️ 九大時代政經與主要產業</button>' +
-      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'framework' ? ' active' : '') + '" data-ga-subtab="framework">🌡️ 氣候農曆・五縱帶・地形剖面</button>' +
-      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'dem_lab' ? ' active' : '') + '" data-ga-subtab="dem_lab">🏔️ 3D 地形模型實驗室與古地圖</button>' +
-      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'routes_places' ? ' active' : '') + '" data-ga-subtab="routes_places">🚩 九大動線示意圖與百處地名百科</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'trajectories' ? ' active' : '') + '" data-ga-subtab="trajectories">六大足跡</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'scenes' ? ' active' : '') + '" data-ga-subtab="scenes">36 個場景</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'era_economy' ? ' active' : '') + '" data-ga-subtab="era_economy">時代與產業</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'framework' ? ' active' : '') + '" data-ga-subtab="framework">氣候與農曆</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'dem_lab' ? ' active' : '') + '" data-ga-subtab="dem_lab">3D 地形</button>' +
+      '<button type="button" class="ga-subtab-btn' + (state.subTab === 'routes_places' ? ' active' : '') + '" data-ga-subtab="routes_places">路線與地名</button>' +
     '</div>';
 
     var bodyHtml = '';
@@ -3106,7 +3172,15 @@
     else if (state.subTab === 'dem_lab') bodyHtml = renderDemLabTabHtml(dem, atlas);
     else bodyHtml = legacyRoutesAndPlacesHtmlFn ? legacyRoutesAndPlacesHtmlFn() : '';
 
-    container.innerHTML = navHtml + bodyHtml;
+    var lens = {
+      trajectories: ['人物行程','選一站，沿亮線回看來路。經文可確認部分停靠點，站間走法依地形與古道推估。'],
+      scenes: ['經文與地景','從經文找出方向詞，再切換立體視角，觀察山脊、谷地如何限制視線和通行。'],
+      era_economy: ['土地與生計','從一項產物追到市場。誰供應原料？誰控制道路、港口與稅收？'],
+      framework: ['雨季與收成','把雨量曲線對照農曆。秋雨讓土地適合耕播，春雨則影響穀粒成熟前的水分。'],
+      dem_lab: ['立體地形','沿河谷轉動視角，再降低垂直放大倍率。誇張的山勢方便辨識分水嶺，實際坡度須看高差與水平距離。'],
+      routes_places: ['道路與城鎮','找一座位於谷口的城，看看它連通哪些聚落，又能守住哪一段道路。']
+    }[state.subTab];
+    container.innerHTML = navHtml + (lens ? '<header class="atlas-lens"><h2>' + lens[0] + '</h2><p>' + lens[1] + '</p></header>' : '') + bodyHtml;
 
     // 為 2D 底圖加上友善斷網重試保護，絕不出現無盡空白
     container.querySelectorAll('.ga-base-img, .ga-archival-img').forEach(function (img) {
@@ -3408,7 +3482,48 @@
     if (viewMode) state.eraEconView = viewMode;
   }
 
+  // Overview pins are selective. Draw complete journeys independently so omitted stops
+  // and changes of transport never become shortcuts between the visible labels.
+  function overviewPaths(id, tone) {
+    var atlas = getAtlas();
+    if (!atlas) return [];
+    prepareSceneRoutes(atlas);
+    var paths = [];
+    function scenePath(key) { return atlas.scenes.find(function (s) { return s.id === key; }).pathCoords; }
+    if (id === 'geo01') {
+      paths.push(scenePath('sc03'), [[32.21,35.28],[32.15,35.26],[32.08,35.24],[32.03,35.24],[31.93,35.22],[31.89,35.19],[31.89,35.09],[31.84,34.99],[31.78,34.87],[31.68,34.66],[31.51,34.45],[31.29,34.25],[31.14,33.8],[31.03,33.1],[30.94,32.52],[30.77,32.2],[30.56,31.95],[30.4,31.4]]);
+      paths.push(paths[1].slice(4).reverse().concat([[31.78,35.23]], scenePath('sc05').slice(0,-1).reverse()));
+      return paths;
+    }
+    if (id === 'geo05' && tone === 'exile') {
+      var arc = scenePath('sc03');
+      return [[[31.78,35.23],[31.93,35.22],[32.08,35.24]].concat(arc.slice(2).reverse())];
+    }
+    var keys = {
+      geo02: [['ex_1'],['ex_2'],['ex_3']],
+      geo03: [['cq_1'],['cq_2'],['cq_3']],
+      geo05: [['ne_1']],
+      geo06: [['je_1','je_2'],['je_3'],['je_4'],['je_5','je_6','je_7','je_8']],
+      geo07: [['pa_1'],['pa_2'],['pa_3','pa_3b'],['pa_4']],
+      geo08: [['el_1'],['el_2'],['el_3','el_4']],
+      geo09: [['ne_3'],['ne_1']]
+    }[id];
+    if (!keys) return [];
+    var index = tone === 'return' && id === 'geo09' ? 1 : /^j[1-4]$/.test(tone) ? Number(tone.slice(1)) - 1 : 0;
+    var selected = keys[index] || [];
+    atlas.trajectories.forEach(function (tr) {
+      tr.legs.forEach(function (leg) {
+        if (selected.indexOf(leg.id) < 0) return;
+        var hops = terrainHops(tr, leg);
+        if (tr.id === 'tr_jesus') hops = [decodeHop(routeTo(tr, leg, 0))].concat(hops || []);
+        if (hops) paths.push([].concat.apply([], hops));
+      });
+    });
+    return paths;
+  }
+
   window.BibliaGeographyAtlas = {
+    overviewPaths: overviewPaths,
     state: state,
     renderPanel: renderPanel,
     renderEraEconomyPanel: renderEraEconomyPanel,
