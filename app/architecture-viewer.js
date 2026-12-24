@@ -1,6 +1,6 @@
 'use strict';
 // Orthographic projection of the same prisms written to the editable Blender file.
-function drawBuilding(canvas, [palette, solids],shell=[]) {
+function drawBuilding(canvas, [palette, solids, terrain=[]],shell=[]) {
   const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
   if(!gl) throw Error('WebGL unavailable');
   const vertices=[];
@@ -27,6 +27,15 @@ function drawBuilding(canvas, [palette, solids],shell=[]) {
       const light=.72+.21*(.8*dx+.6*dy)/(Math.hypot(dx,dy)||1);
       triangle(low[i],low[k],high[k],light);
       triangle(low[i],high[k],high[i],light);
+    }
+  }
+  for(const [key,mesh] of terrain){
+    for(let i=0;i<mesh.length;i+=3){
+      const [a,b,c]=mesh.slice(i,i+3);
+      const u=b.map((v,j)=>v-a[j]),v=c.map((x,j)=>x-a[j]);
+      const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+      const length=Math.hypot(...n)||1;
+      for(const pt of [a,b,c])vertices.push(...pt,...colors[key],...n.map(x=>x/length),0);
     }
   }
   const program=gl.createProgram();

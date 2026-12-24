@@ -33,6 +33,13 @@ for(const plate of ['plan','section','courts','bronze','materials'].map(x=>'solo
   const svg=read(assets+plate+'.svg');
   assert(svg.includes('</svg>')&&!/NaN|undefined/.test(svg),plate);
 }
+const relief=i=>JSON.parse(read(assets+i+'.json'))[2];
+assert.deepEqual(relief(2),relief(3));
+assert.equal(relief(2).filter(([m])=>m.startsWith('hill')).reduce((n,[m,v])=>n+v.length,0),104*104*6);
+for(const {id} of plates.slice(2)){
+  const svg=read(assets+id+'-terrain.svg');
+  assert(svg.includes('地表剖面') && !/NaN|undefined/.test(svg));
+}
 const temple=JSON.parse(read(assets+'1.json'))[1];
 // Inspect the exported mesh footprints rather than trusting the captions.
 function blocks(material,width,depth,height,z){

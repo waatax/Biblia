@@ -4,6 +4,7 @@ const nav=document.querySelector('nav');
 const views={view:'立體圖',top:'俯視圖',front:'正視圖',side:'側視圖',live:'旋轉模型'};
 const drawings={panorama:'曠野全景',court:'外院平面',interior:'帳幕內部',scale:'尺寸對照'};
 const drawingNotes={
+  terrain:'北上東右。虛線對應右側剖面，地表高度以公尺表示。點原圖放大。',
   panorama:'情境插畫，不能用來量距或數柱。請切換至「外院平面」「帳幕內部」和「尺寸對照」查看比例尺。',
   scale:'每條水平虛線相隔一肘。院門簾高五肘，正好是帳幕豎板高度的一半。',
   court:'北上東右。由東門向西讀圖，先見燔祭壇，再見洗濯盆。點「原圖」放大查看尺寸。',
@@ -16,11 +17,11 @@ let current,base,viewer,serial=0;
 const plans=[
   [[0,0,108,58],[50,0,'東門'],[24,0,'燔祭壇'],[5,0,'洗濯盆'],[-14,0,'聖所'],[-30,0,'至聖所']],
   [[9,0,132,76],[29,6,'銅柱'],[25,0,'前廊'],[0,0,'外殿'],[-30,0,'內殿'],[39,-23,'銅海（東南）'],[62,0,'銅壇（距廊 22 肘）'],[-6,-25,'盆座']],
-  [[0,0,104,108],[11,-36,'水池'],[24,-11,'門樓'],[30,8,'石料'],[10,25,'聖殿區']],
-  [[0,0,104,108],[10,25,'聖殿平臺'],[10,6,'南階'],[7,-19,'下城'],[-28,-13,'上城'],[-38,11,'宮殿區']],
+  [[0,0,104,104],[-2,-31,'水池'],[7,-12,'門樓'],[12,-6,'石料'],[6,15,'聖殿區']],
+  [[0,0,104,104],[6,15,'聖殿平臺'],[6,-2,'南階'],[1,-19,'下城'],[-22,-11,'上城'],[-36,9,'宮殿區']],
   [[0,0,112,90],[-41,-15,'防波堤'],[-33,19,'港口入口'],[-20,0,'外港'],[6,0,'內側泊位'],[29,0,'岸上高臺']],
   [[0,0,100,76],[0,-12,'廣場'],[0,8,'審判臺'],[11,8,'側階'],[0,29,'柱廊']],
-  [[0,7,110,84],[0,-28,'街道'],[0,-9,'舞臺'],[0,5,'表演區'],[0,27.5,'橫向走道'],[25,23,'觀眾席']]
+  [[0,7,110,84],[0,-28,'街道'],[0,-9,'舞臺'],[0,5,'表演區'],[0,22.5,'下走道'],[0,33.5,'上走道'],[25,23,'觀眾席']]
 ];
 function markPlan(stage,caption){
   const [[cx,cy,w,h],...features]=plans[plates.indexOf(current)];
@@ -107,13 +108,13 @@ const templeNotes={
 };
 function platesFor(i){
   if(!i)return drawings;
-  return i===1?templeViews:{study:'空間導讀'};
+  return i===1?templeViews:{study:'空間導讀',terrain:'等高線與剖面'};
 }
 function sourceFor(v){
-  if(v==='exterior')return base+'-exterior.jpg?v=69';
-  if(v==='cutaway')return base+'-view.jpg?v=69';
+  if(v==='exterior')return base+'-exterior.jpg?v=70';
+  if(v==='cutaway')return base+'-view.jpg?v=70';
   const suffix=v==='panorama'?'.png':'.svg';
-  return 'assets/architecture/'+current.id+'-'+v+suffix+(current.id==='solomon'?'?v=69':'');
+  return 'assets/architecture/'+current.id+'-'+v+suffix+'?v=70';
 }
 function courtStudy(){
   return `<section class="plate court-study" id="court-study">
@@ -179,22 +180,23 @@ function bindCourt(){
   draw(buttons[0]);
 }
 function atlasStudy(i){
-  const studies=i===1?['plan','section','courts','bronze','materials']:['study'];
+  const studies=i===1?['plan','section','courts','bronze','materials']:['study','terrain'];
   const titles=platesFor(i);
   return '<section class="plate"><h2>'+(i===1?'尺寸、材料與經文依據':'空間導讀')+'</h2>'+
     (i===1?'<p>圖尺沿用古時的肘。內院與大院的名稱見 <a href="index.html#read/11/6/36">王上 6:36</a> 和 <a href="index.html#read/14/4/9">代下 4:9</a>。<a href="index.html#read/11/8/64">王上 8:64</a> 提及殿前院子當中，未記殿門到銅壇的距離。院落圖只畫相對位置。</p>':'')+
-    '<div class="folio-plates">'+studies.map(v=>'<figure><a href="'+sourceFor(v)+'"><img loading="lazy" src="'+sourceFor(v)+'" alt="'+current.name+' · '+titles[v]+'"></a><figcaption><b>'+titles[v]+'</b>　'+(templeNotes[v]||'空間關係示意，點圖放大。')+'</figcaption></figure>').join('')+'</div></section>';
+    '<div class="folio-plates">'+studies.map(v=>'<figure><a href="'+sourceFor(v)+'"><img loading="lazy" src="'+sourceFor(v)+'" alt="'+current.name+' · '+titles[v]+'"></a><figcaption><b>'+titles[v]+'</b>　'+(drawingNotes[v]||templeNotes[v]||'空間關係示意，點圖放大。')+'</figcaption></figure>').join('')+'</div></section>';
 }
 function render(){
   const i=Math.max(0,plates.findIndex(p=>p.id===location.hash.slice(1).replace(/^solomon-court$/,'solomon')));
   current=plates[i];base='assets/architecture/'+i;
   document.title=current.name+' · Biblia 建築圖集';
   nav.innerHTML=plates.map((p,j)=>`<a href="#${p.id}" ${i===j?'aria-current="page"':''}>0${j+1}　${p.short}</a>`).join('');
-  const faces=i===4?['西','南']:i>=5?['展示正面','展示右側']:['東','南'];
+  views.front=i===2||i===3?'東側斜視':'正視圖';
+  const faces=i===2||i===3?['東側俯看','南']:i===4?['西','南']:i===5?['北','西']:i===6?['西','南']:['東','南'];
   const names=['上方',...faces];
   folio.innerHTML=`
     <div class="row"><div><div class="id">圖版 0${i+1}　／　${current.era}</div><h1>${current.name}</h1>
-    <p>${current.intro}</p></div><a download="${current.id}.blend" href="${base}.blend${i===1?'?v=69':''}">下載 Blender 模型 ↓</a></div>
+    <p>${current.intro}</p></div><a download="${current.id}.blend" href="${base}.blend?v=70">下載 Blender 模型 ↓</a></div>
     <div class="layout"><div><div class="stage"></div>
     ${i===1?'<div class="axis-note">廊外緣 → 銅壇西緣　<b>22 肘</b>（後期類比）　｜　銅海在殿前東南側 · <a href="index.html#read/11/7/39">王上 7:39</a></div>':''}
     <div class="tools">${Object.entries({...platesFor(i),...views}).map(([v,t])=>`<button data-view="${v}">${t}</button>`).join('')}<a id="full">原圖 ↗</a></div>
@@ -204,7 +206,8 @@ function render(){
     <article><h3>復原的限制</h3>${current.limit}${i===1?'<p><a href="#solomon-court">比較廊壇距離與第三聖殿選址說法 ↓</a></p>':''}</article></aside></div>
     ${i===1?courtStudy():''}
     ${i===0?tentStudy():atlasStudy(i)}
-    <section class="plate"><h2>三視圖</h2><div class="grid">${['top','front','side'].map((v,j)=>`<figure><a href="${base}-${v}.jpg${i===1?'?v=69':''}"><img src="${base}-${v}.jpg${i===1?'?v=69':''}" alt="${current.name} · ${views[v]}"></a><figcaption>${views[v]}　／　${names[j]}</figcaption></figure>`).join('')}</div></section>
+    <section class="plate"><h2>三視圖</h2><div class="grid">${['top','front','side'].map((v,j)=>`<figure><a href="${base}-${v}.jpg?v=70"><img src="${base}-${v}.jpg?v=70" alt="${current.name} · ${views[v]}"></a><figcaption>${views[v]}　／　${names[j]}</figcaption></figure>`).join('')}</div></section>
+    ${i>=2?`<section class="plate"><h2>現代地形與古代建築</h2><p>${i<4?'俯視圖與等高線圖採同一範圍。模型地勢垂直放大約 1.5 倍，建築另作放大。谷地填土、開挖及平臺改造會改變今日地表，不能由等高線判定古牆基址。':'等高線呈現遺址周邊的現代地勢。建築模型採局部示意比例，未按現代高程放樣。'}</p><p><a href="https://www.google.com/maps/@${current.map[2]},${current.map[3]},850m/data=!3m1!1e3" target="_blank" rel="noopener">放大衛星影像 ↗</a>　<a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen 高程資料與授權</a></p></section>`:''}
     <div class="context">${credit(current.photo)}${satellite(current.map)}</div>
     <div class="sources">研究與資料　${links(current.source)}</div>
     <div class="row"><a href="#${plates[(i+6)%7].id}">← ${plates[(i+6)%7].name}</a><a href="#${plates[(i+1)%7].id}">${plates[(i+1)%7].name} →</a></div>`;
@@ -265,7 +268,7 @@ async function show(v){
     return;
   }
   if(v!=='live'){
-    full.href=base+'-'+v+'.jpg'+(current.id==='solomon'?'?v=69':'');
+    full.href=base+'-'+v+'.jpg'+'?v=70';
     stage.innerHTML=`<img src="${full.href}" alt="${current.name} · ${views[v]}">`;
     caption.textContent='Blender · '+views[v]+'　／　'+(current.id==='solomon'&&v==='front'?'完整東立面':Number(base.split('/').pop())<2?'局部剖開的經文比例模型':'空間關係示意，非實測圖');
     if(v==='top')markPlan(stage,caption);
@@ -274,14 +277,14 @@ async function show(v){
   }
   caption.textContent='載入模型中…';
   try{
-    const response=await fetch(base+'.json'+(current.id==='solomon'?'?v=69':''));
+    const response=await fetch(base+'.json'+'?v=70');
     if(!response.ok)throw Error('Model unavailable');
     const data=await response.json();
     if(token!==serial)return;
     stage.innerHTML='<canvas tabindex="0" aria-label="三維模型，可用方向鍵旋轉，加減鍵縮放"></canvas>';
     let shell;
     if(current.id==='solomon'){
-      const extra=await fetch(base+'-shell.json?v=69');
+      const extra=await fetch(base+'-shell.json?v=70');
       if(token!==serial)return;
       if(extra.ok)shell=await extra.json();
     }

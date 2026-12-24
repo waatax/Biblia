@@ -331,78 +331,93 @@ def wall(pts,height=5,z=0):
         for side in [-1,1]:
             for t in [-1,1]:box(a[0]+side*1.55,a[1]+t*1.55,.96,.96,.84,'lime',z+height+2.5)
 def city(roman):
-    box(0,0,104,108,2,'earth',-2)
-    for bank in [-1,1]:
-        for i in range(6):
-            w=15-i*1.75
-            box(bank*(52-w/2),0,w,107,1.1,'sand' if i%2 else 'ashlar',i*1.1)
-    for i in range(45):
-        x=random.choice([32,-22,-33])+random.uniform(-2,2)
-        if x>0 or not roman:tree(x,random.uniform(-41,41))
-    for i in range(25):
-        box(8,-50+i*4,38,3.98,.1,'lime',0)
+    grid=json.loads((Path(__file__).parent/'jerusalem-dem.json').read_text())[4]
+    def z(x,y):return (grid[52-round(y)][52+round(x)]-600)/11
+    label('Modern terrain • Terrarium 13/4897/3332')
+    for i,col in enumerate(['809781','94a37b','acb181','c1ba87','d1c190','d9bd8c','dbb382','cda477','c49b70','b3906b']):
+        key=f'hill{i}'
+        palette[key]=col
+        mat=bpy.data.materials.new(key)
+        mat.diffuse_color=tuple((c/255)**2.2 for c in bytes.fromhex(col))+(1,)
+        mat.use_nodes=True
+        mat.node_tree.nodes.get("Principled BSDF").inputs[0].default_value=mat.diffuse_color
+        mats[key]=mat
+    def face(p,m):
+        verts,faces=batches.setdefault((group,m),([],[]))
+        faces.append(tuple(range(len(verts),len(verts)+3)))
+        verts.extend(p)
+    for x in range(-52,52):
+        for y in range(-52,52):
+            a,b,c,d=[(i,j,z(i,j)) for i,j in [(x,y),(x+1,y),(x+1,y+1),(x,y+1)]]
+            m='hill'+str(max(0,min(9,int((a[2]+c[2])*11/40)-1)))
+            face([a,b,c],m);face([a,c,d],m)
+            for u,v in [(a,b),(b,c),(c,d),(d,a)]:
+                if any(abs(u[k])==52 and u[k]==v[k] for k in [0,1]):
+                    l=(*u[:2],-1);r=(*v[:2],-1)
+                    face([u,l,r],'earth');face([u,r,v],'earth')
+    box(0,0,104,104,.3,'earth',-1.3)
     label('Eastern ridge')
-    for i in range(4):box(8,0,47-i*3,99-i*2,1,'sand',i)
-    houses(-1,-25,4,6,4)
-    houses(3,-33,1,1,4)
-    houses(-5,13,1,4,4)
-    wall([(-9,40),(-9,0),(-6,-28),(2,-43),(12,-43),(22,-29),(25,-8),(25,14),(25,40),(-9,40)],4,4)
+    def block(x,y):
+        base=z(x,y)+.15
+        box(x,y,2.6,2.6,3,'sand',base-3)
+        houses(x,y,1,1,base,.49)
+    for j in range(9):
+        for i in range(2 if j<7 else 1):block(4-j*.69+i*3,-3-j*3.25)
+    def circuit(path):
+        for a,b in zip(path,path[1:]):
+            n=round(hypot(a[0]-b[0],a[1]-b[1]))
+            for i in range(n):
+                u,v=[tuple(p+(q-p)*t/n for p,q in zip(a,b)) for t in [i,i+1]]
+                h=z(*u)
+                bar(u,v,.76,4.1,'stone',h-2.6)
+                box(*u,.81,.81,.37,'lime',h+1.5)
+            box(*a,1.6,1.6,5,'ashlar',z(*a)-2.5)
+    east=[(0,1),(0,17),(2,25),(12,25),(14,1),(9,-9),(4,-24),(0,-34),(-5,-34),(-4,-22),(0,1)]
+    circuit(east[1:9]+[(-17,-31),(-30,-18),(-39,3),(-39,19),(-20,19),east[1]] if roman else east)
     label('Temple precinct')
-    box(12,25,24,29,6,'stone',4)
-    box(12,25,24,29,.35,'white',10)
-    box(10,25,11,7,8,'white',10.35)
-    box(15,25,3,10,11,'stone',10.35)
-    box(16.6,25,.3,3,7,'gold',10.35)
-    box(10,25,12,8,.36,'gold',18.35)
+    h=14
+    w,d=(18,29) if roman else (11,14)
+    box(6,15,w,d,6,'ashlar',h-6)
+    box(6,15,w,d,.28,'white',h)
+    for y in [16-d/2,14+d/2]:
+        if roman:stoa(6,y,w,1.6,10,h+.28)
+    box(5,15,5,3,3,'white',h+.28)
+    box(7,15,1,4,4,'stone',h+.28)
+    box(7.55,15,.2,1.5,3,'gold',h+.28)
+    box(5,15,5.2,3.2,.25,'gold',h+3.28)
     if roman:
-        for y in [12,38]:stoa(12,y,24,3,12,10.35)
-        for i in range(10):box(10,9-i*.7,8,.72,6-i*.6,'white',4)
-        label('Upper city and palace')
-        box(-31,6,36,79,6,'sand')
-        houses(-43,-25,5,10,6)
-        wall([(-10,40),(-27,42),(-47,39),(-47,12),(-46,-22),(-32,-32),(-10,-32)],5,6)
-        for x in [-44,-38,-32]:box(x,15,5,5,12,'stone',6)
-        box(-38,5,16,14,8,'white',6);stoa(-38,0,16,7,6,6)
-        label('Courts and southern approach')
-        for yy in [19,31]:
-            for j in range(10):column(3+2*j,yy,2.2,10.35)
-            box(12,yy,21,1,.4,'lime',12.55)
-        box(20,25,3.6,4,2,'bronze',10.35)
-        for j in range(9):box(16.75,21+j,.5,.35,10,'white',10.35)
-        for j in range(7):box(12,10.44,24,.2,.11,'earth',4.5+j*.8)
-        for i in range(5):box(2+i*4.8,10.28,.11,.15,5.7,'sand',4)
-        for x in [0,4]:
-            for y in [36,40]:box(x,y,2.2,2.2,6,'stone',10)
-        for j in range(9):box(-2,10-j*.9,3,.92,5.8-j*.6,'lime',4)
-        box(-6,9,5,2,.5,'white',9.6)
-        for x in [-8,-4]:box(x,9,.8,2,5.6,'ashlar',4)
+        for j in range(9):box(6,.5-j*.53,5,.55,4.25-j*.28,'lime',10)
+        label('Western hill')
+        for x in range(-32,-9,4):
+            for y in range(-18,16,4):
+                if x+y>-47:block(x,y)
+        box(-36,9,5,13,4,'white',14)
+        for x in [-37,-34,-31]:box(x,16,2.5,2.5,7,'stone',14)
     else:
-        label('Gate study and work site')
-        for j in range(14):
-            for k in range(j%3+1):box(30,-27+j*3,2.65,1.8,.56,'stone',.58*k)
-        for i in range(6):box(27,-12.7+i*.47,.23,.41,4.15,'cedar',4)
-        for z in [5.3,7.4]:box(27.2,-11.5,.28,3,.26,'bronze',z)
-        for j in range(7):box(27.5+j*.65,-11.5,.7,3.6,4-j*.57,'lime')
-        for y in [-15,-8]:box(24,y,6,5,8,'stone',4)
-        box(25.6,-11.5,.35,3,4.2,'cedar',4)
-        box(24,-11.5,5,4,1,'white',8)
-        cyl(11,-36,3.6,.42,'white',4)
-        cyl(11,-36,3,.18,'sea',4.42)
-        for i in range(7):box(11,-32+i*.6,4,.6,.38-.05*i,'stone',4)
-    for y in range(-40,40,5):tree(37+random.uniform(-2,2),y)
+        label('Gate and pool • conjectural')
+        for y in [-14,-10]:box(7,y,2.6,2.6,6,'stone',z(7,y)-3)
+        box(7,-12,1,2,3,'cedar',z(7,-12)-1)
+        for y in range(-9,-2):box(12,y,1.4,.75,1.6,'lime',z(12,y)-1)
+        box(-2,-31,4,3,2.5,'stone',z(-2,-31)-2)
+        box(-2,-31,3.5,2.5,.2,'sea',z(-2,-31)+.5)
+    for i in range(120):
+        x=random.randint(21,49);y=random.randint(-42,42)
+        cyl(x,y,.12,1,'cedar',z(x,y)-.3,6)
+        cyl(x,y,.55,1,'olive',z(x,y)+.5,7)
 def port():
     box(0,0,112,90,2,'sea',-2)
     box(34,0,44,90,2,'sand')
     label('Harbour basins')
-    for path in [[(14,-28),(-20,-30),(-40,-23),(-44,-6),(-44,11),(-38,16)],[(12,29),(-11,29),(-28,21)],[(12,-10),(-1,-10),(-1,4)]]:
+    for path in [[(14,-28),(-20,-30),(-40,-23),(-44,-6),(-44,11),(-39,15)],[(12,29),(-30,21)],[(12,-10),(-1,-10),(-1,4)]]:
         for a,b in zip(path,path[1:]):bar(a,b,5,2,'stone')
         box(*path[-1],5,5,8,'white');box(*path[-1],6,6,.65,'clay',8)
+    for y in [-21,21]:bar((8,y),(-4,y*.68),2,1.45,"ashlar")
     for i in range(9):box(10,-24+i*6,5,5.8,1.2,'stone')
     label('Promontory and warehouses')
     houses(21,-35,6,3,2);houses(21,19,6,4,2)
     for y in [-16,15]:stoa(29,y,30,5,11,2)
     box(29,0,21,19,4,'stone',2);stoa(29,-5,21,8,8,6)
-    for x,y in [(-28,6),(-22,-12),(-9,12),(4,-18),(-34,27)]:
+    for x,y in [(-28,6),(-22,-12),(-9,12),(4,-18),(-41,32)]:
         solid([(x-6,y),(x-3,y-1.7),(x+4,y-1.7),(x+6,y),(x+4,y+1.7),(x-3,y+1.7)],0,1.5,'cedar')
         cyl(x,y,.2,10,'cedar')
         for i in range(8):box(x,y+.38*sin(i*pi/8),5.2+.8*i/8,.14,.64,'linen' if i!=3 else 'clay',4+.625*i,.6)
@@ -423,6 +438,12 @@ def forum():
     box(0,0,100,76,1,'sand',-1)
     for j in range(16):
         for i in range(20):box(i*4-38,j*3-25,3.95,2.95,.15,random.choice(['white','stone']))
+    for i in range(8):
+        box(0,-37+i,9,.96,.19,'lime')
+    for x in [-46,46]:
+        box(x,-7,5,37,.35,'ashlar')
+        box(x,-7,5,37,.55,'white',6.1)
+        for j in range(8):column(x,-23+j*4,6,.35)
     label('South terrace')
     box(0,23,90,25,2.3,'stone')
     stoa(0,29,88,8,24,2.3)
@@ -453,13 +474,13 @@ def theatre():
     label('Cavea • axial aisles')
     cyl(0,0,12,.18,'white')
     for j in range(25):
-        r=12+j*1.25+(j>=12)*2
+        r=12+j*1.25+(j>=8)*1+(j>=16)*1
         for i in range(48):
             a=i*pi/48+.002;b=(i+1)*pi/48-.002
             h=.74*(j+1)
             solid([(t*cos(k),t*sin(k)) for t,k in [(r,a),(r+1.26,a),(r+1.26,b),(r,b)]],0,h,'white' if i%6 else 'sand')
-        if j==11:
-            for i in range(48):bar((28*cos(i*pi/48),28*sin(i*pi/48)),(28*cos((i+1)*pi/48),28*sin((i+1)*pi/48)),2.4,h,'stone')
+        if j in (7,15):
+            for i in range(48):bar(((r+1.75)*cos(i*pi/48),(r+1.75)*sin(i*pi/48)),((r+1.75)*cos((i+1)*pi/48),(r+1.75)*sin((i+1)*pi/48)),1.05,h,'stone')
     label('Stage and city street')
     box(0,-7,52,10,1.65,'stone')
     box(0,-7,52,10,.35,'cedar',1.65)
@@ -470,7 +491,7 @@ def theatre():
     for j in range(9):
         a=(j*5.85+.6)*pi/48
         for i in range(50):
-            r=12+(i+.5)*.625+(i>=24)*2
+            r=12+(i+.5)*.625+(i>=16)*1+(i>=32)*1
             box(r*cos(a),r*sin(a),.64,1.05,.39,'sand',i*.37,a)
     for j in range(48):
         a=j*pi/48;b=(j+1)*pi/48
@@ -501,7 +522,10 @@ def render(idx):
         mats[key]=mat
     label('Ground')
     [tent,temple,lambda:city(False),lambda:city(True),port,forum,theatre][idx]()
+    terrain=[]
     for (collection,key),(vs,faces) in batches.items():
+        if collection.name.startswith("Modern terrain"):
+            terrain.append([key,[[round(v,3) for v in pt] for pt in vs]])
         mesh=bpy.data.meshes.new(key)
         mesh.from_pydata(vs,[],faces);mesh.update()
         obj=bpy.data.objects.new(key,mesh)
@@ -515,7 +539,7 @@ def render(idx):
         (root/'1-shell.json').write_text(json.dumps(shell,separators=(',',':')))
         cover=bpy.data.collections['Removable shell']
         cover.hide_render=True;cover.hide_viewport=True
-    (root/f'{idx}.json').write_text(json.dumps([palette,shapes],separators=(',',':')))
+    (root/f'{idx}.json').write_text(json.dumps([palette,shapes,terrain],separators=(',',':')))
     sc.render.engine='CYCLES';sc.cycles.samples=12 if idx==1 else 7;sc.cycles.use_denoising=True
     sc.render.use_persistent_data=True
     sc.cycles.max_bounces=3
@@ -540,7 +564,9 @@ def render(idx):
     sc.view_settings.view_transform='AgX'
     sc.view_settings.look='AgX - Medium High Contrast'
     pts=[Vector((x,y,z+k)) for m,z,h,p in shapes for x,y in p for k in (0,h)]
+    pts.extend(Vector(pt) for _,vs in terrain for pt in vs)
     front,side=((0,-1,0),(1,0,0)) if idx in (5,6) else ((1,0,0),(0,-1,0))
+    if idx in (2,3):front=(1,0,.38)
     if idx==4: front=(-1,0,0)
     for name,d in [('top',(0,0,1)),('side',side),('front',front),('view',(.88,-1.56,.93) if idx==1 else (-1.2,-1.3,1.4) if idx==4 else (1.05,-1.42,1.18) if idx!=6 else (.7,-1.65,1.38))]:
         if idx==1 and '--preview' in sys.argv and name!='view':continue

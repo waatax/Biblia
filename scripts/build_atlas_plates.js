@@ -134,53 +134,14 @@ const details=trim(78,165,607,'門洞與雕飾  ·  王上 6:31–35',[
 plate('solomon-materials','木、石、金與銅　／　材料圖錄','尺寸與經文分列，材質為復原色',details,'代下 4:7–8 列十個燈臺、十張桌子，左右各五。模型只概括浮雕和器物輪廓，沒有逐一復刻每粒石榴。');
 
 
-const cityBase=rect(70,149,746,666,'#eee0c5')+
- seq(9,i=>stroke('M'+(225+i*19)+' 154q-40 282 90 588q75 106 180 5Q'+(780-i*14)+' 450 '+(727-i*14)+' 155','#d6bb8e',2))+
- stroke('M752 150Q830 476 562 813','#5a9393',7)+north(124,182)+word(676,686,'汲淪谷',21);
-const walls='M370 211H625L630 421L574 646L495 737L421 709L355 461Z';
 function ward(x,y,n,k){
   return seq(n,i=>seq(k,j=>rect(x+i*32+4*(j%2),y+31*j,24,22,'#f8ebcd','#bc9261')));
 }
-plate('wall-study','尼希米　／　沿牆分段修築','尼 2:13–15、3:13–16、6:15',
- cityBase+ward(387,396,6,4)+ward(418,535,4,3)+rect(387,230,219,117,stone,ink)+word(493,296,'聖殿區',23)
- +stroke(walls,ink,6,'14 6')+stroke('M355 461L421 709',brass,10)
- +ring(355,461,9,ivory)+ring(421,709,9,ivory)+word(286,454,'谷門',22)+word(316,732,'糞廠門',22)
- +word(241,553,'一千肘',31,brass)+word(239,591,'谷門至糞廠門段',18)+stroke('M298 558h83')
- +ring(480,674,19,'#5b9197')+word(527,665,'池',18)+word(607,606,'泉門',19)
- +trim(850,158,516,'量的是一段牆',[
- '一千肘是谷門至糞廠門的修造段。',
- '它不能用來推算全城周長，也不能',
- '當作兩門之間的直線距離。'])
- +trim(850,407,516,'工地如何組織',[
- '從門扇、門閂到相鄰的牆段，經文',
- '以修造者和地標標出工作的交接。',
- '圖中採東南山脊範圍假說，門址',
- '與虛線牆路仍待考。'])
- +word(1100,763,'五十二天是工期，並非城牆尺寸。',21,brass),
- '圖上北、下南。門址和牆線僅示相對關係，無固定比例尺。考古爭議可對讀亞利桑那大學刊載的研究。');
-plate('jerusalem-study','耶穌時代　／　隔谷相望的兩座高地','可 13:1–4　·　約 10:22–23　·　路 19:37–44',
- cityBase+ward(167,330,5,8)+ward(436,422,5,5)+ward(436,592,3,3)
- +stroke('M365 152Q339 501 435 715','#b19264',13)
- +rect(407,187,231,212,stone,ink,4)+rect(433,210,176,163,ivory,brass)
- +rect(460,264,77,46,leaf,brass)+rect(544,270,30,30,metal)
- +seq(12,i=>ring(420+i*18,386,4,ivory))+seq(7,i=>rect(486,399+i*5,72,5,'#d0b487',brass))
- +word(518,243,'聖殿平臺')+word(523,355,'外院')+word(241,299,'西側上城')+word(510,585,'下城')
- +word(741,355,'往橄欖山',18)+stroke('M642 366h123l-18-8m18 8-18 8',ink,3)
- +trim(850,154,516,'由南面進入',[
- '寬階通往平臺南緣。西南角另有',
- '跨越街道的拱券與階道。兩個入口',
- '的位置和結構應分開看。'])
- +trim(850,415,516,'換到橄欖山的視角',[
- '從東面隔谷向西看，殿區立在高處。',
- '馬可福音把談論巨石的場景轉到',
- '對面的橄欖山，視角也從近處細部',
- '拉遠到整個建築群。']),
- '只表示核心城區與方位，街廓和地勢經簡化。第二聖殿與所羅門聖殿分屬不同時期，尺寸不能沿用。');
 plate('port-study','該撒利亞　／　穿過防波堤','徒 21:7–9、23:31–35、27:1–2',
  rect(70,149,758,668,'#8ebcbe')+rect(565,149,263,668,'#efe0c1')+north(765,180)
  +seq(12,i=>stroke('M102 '+(230+i*44)+'q30 -9 60 0','#cce4dd',3))
- +stroke('M565 678L300 683L185 596L183 391L235 346M565 255L428 253L315 294M570 542H473V437','#d7bc90',36)
- +stroke('M565 678L300 683L185 596L183 391L235 346M565 255L428 253L315 294M570 542H473V437',ink,2)
+ +stroke('M565 678L300 683L185 596L183 391L242 338M565 255L302 296M570 542H473V437','#d7bc90',36)
+ +stroke('M565 678L300 683L185 596L183 391L242 338M565 255L302 296M570 542H473V437',ink,2)
  +ward(606,551,5,6)+ward(610,282,4,3)
  +rect(597,410,154,94,stone,ink)+word(672,464,'岸上高臺')
  +stroke('M128 204Q370 316 305 420T457 493',ivory,6,'12 10')
@@ -194,13 +155,13 @@ plate('port-study','該撒利亞　／　穿過防波堤','徒 21:7–9、23:31�
  '模型中的倉房和岸上高臺用來說明',
  '岸線功能，沒有標定被囚的房間。']),
  '依塞巴斯托斯港水下考古圖概括古岸線。今日海岸、十字軍城牆與羅馬港工分屬不同階段。');
-plate('corinth-study','哥林多　／　廣場與高臺','徒 18:12–17　·　展示面朝下',
+plate('corinth-study','哥林多　／　廣場與高臺','徒 18:12–17　·　北方朝下',
  rect(80,160,734,644,stone)+rect(104,182,686,211,'#ceb58d')+
  seq(16,i=>ring(125+i*43,218,10,ivory))
  +word(446,278,'上層露臺與柱廊')
  +seq(2,s=>seq(4,i=>rect(110+471*s+i*53,303,48,81,ivory,brass))
  +seq(9,i=>rect(330+s*172,366+i*10,59,10,'#ead2a2',brass)))
- +rect(395,333,102,145,'#fff9ea',ink,3)+word(445,421,'高臺',23)+word(445,562,'下層廣場',28)
+ +rect(395,333,102,145,'#fff9ea',ink,3)+word(445,421,'高臺',23)+word(445,562,'下層廣場',28)+word(445,784,'↓ 北側街道',19,brass)
  +stroke('M447 700V496l-11 21m11-21 11 21',brass,4)+word(446,742,'從廣場望向審判臺',21)
  +trim(842,160,530,'抬高的發言位置',[
  '臺基向下層廣場突出，背後連著',
@@ -213,10 +174,10 @@ plate('corinth-study','哥林多　／　廣場與高臺','徒 18:12–17　·�
  '店鋪只能作廣場演變的比較。']),
  '按哥林多電腦復原計畫的廣場研究繪製關係圖，未按考古測繪比例。');
 const arc=(r)=>'M'+(442-r)+' 528A'+r+' '+r+' 0 0 1 '+(442+r)+' 528';
-plate('ephesus-study','以弗所　／　劇場的通道與座席','徒 19:23–41　·　展示面朝下',
- rect(70,152,746,656,'#ede2cc')+seq(24,i=>stroke(arc(110+i*10+(i>=12?15:0)),i%2?'#ae8b60':'#cfb38b',9))
+plate('ephesus-study','以弗所　／　劇場的通道與座席','徒 19:23–41　·　西方朝下',
+ rect(70,152,746,656,'#ede2cc')+seq(24,i=>stroke(arc(110+i*9+(i>=8?16:0)+(i>=16?16:0)),i%2?'#ae8b60':'#cfb38b',9))
  +seq(9,i=>{const a=(i+.5)*Math.PI/9;return stroke('M'+(442-110*Math.cos(a))+' '+(528-110*Math.sin(a))+'L'+(442-356*Math.cos(a))+' '+(528-356*Math.sin(a)),ivory,8)})
- +stroke(arc(234),ink,7)+word(442,496,'表演區')+rect(206,549,472,80,metal)+word(442,599,'舞臺',24,ivory)
+ +stroke(arc(186),ink,7)+stroke(arc(274),ink,7)+word(442,496,'表演區')+rect(206,549,472,80,metal)+word(442,599,'舞臺',24,ivory)
  +seq(12,i=>ring(226+i*39,652,9,ivory))+word(443,737,'臨街入口與柱廊',22)
  +trim(840,158,530,'看臺沿坡抬升',[
  '白色通道呈放射狀，綠色弧線是',
@@ -228,3 +189,79 @@ plate('ephesus-study','以弗所　／　劇場的通道與座席','徒 19:23–
  '臺上演說。現存劇場經歷多期改建，',
  '不能直接按今天的座位推算當時人數。']),
  '座席分區和排數僅示結構。圖面參考奧地利科學院的劇場建築史調查。');
+
+// DEM samples are pixel centres, north first. Reproduce each crop from AWS
+// elevation-tiles-prod/terrarium/13/{x}/{y}.png at (u,v) +/- grid radius.
+// Height in metres = 256*R + G + B/256 - 32768, rounded to 0.1 m.
+for(const [id,name,step,dx,dy,notes] of [
+ ['wall','尼希米城牆',10,-1,19,['沿東丘向南走，山脊逐漸降低。','池與門樓表示敘事中的空間關係，','位置尚無定論。']],
+ ['jerusalem','耶穌時代的耶路撒冷',10,6,-15,['從西丘跨越中央谷，到達殿區。','向東越過汲淪谷，地勢再度爬升，','通往橄欖山。']],
+ ['port','該撒利亞',5,1,-8,['西面臨地中海，向東進入低平海岸。','近零高程也可包含陸地。現代地表','無法顯示古防波堤或港池水深。']],
+ ['corinth','哥林多',10,-6,4,['廣場位在山麓，南往衛城方向。','柱廊、商鋪及臺階的局部落差，','小於區域高程網格可分辨的尺度。']],
+ ['ephesus','以弗所',20,11,-7,['由西側平地向東進入山坡。','劇場座席順坡上升，舞臺在西側。','今日平原已受長期沖積影響。']]
+]){
+ const city=['wall','jerusalem'].includes(id);
+ const [tx,ty,u,v,g]=require('./'+(city?'jerusalem':id)+'-dem.json');
+ const n=g.length-1,r=n/2,k=650/n,X=i=>95+k*i,Y=j=>151+k*j;
+ const meters=40075017/2097152/Math.cosh(Math.PI*(1-2*(ty+(v+.5)/256)/8192));
+ const min=Math.min(...g.flat()),max=Math.max(...g.flat()),bands={},lines={};
+ const fmt=x=>+x.toFixed(1);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const a=[i,j,g[j][i]],b=[i+1,j,g[j][i+1]],c=[i+1,j+1,g[j+1][i+1]],d=[i,j+1,g[j+1][i]];
+   const mean=(a[2]+b[2]+c[2]+d[2])/4;
+   const level=Math.floor((mean-min)*12/(max-min));
+   bands[level]=(bands[level]||'')+'M'+fmt(X(i))+' '+fmt(Y(j))+'h'+fmt(k+.25)+'v'+fmt(k+.25)+'h-'+fmt(k+.25)+'Z';
+   for(const tri of [[a,b,d],[d,b,c]]){
+     const heights=tri.map(p=>p[2]);
+     for(let h=(Math.floor(Math.min(...heights)/step)+1)*step;h<=Math.max(...heights);h+=step){
+       if(h<=0)continue;
+       const pts=[];
+       tri.forEach(([x,y,z],t)=>{
+         const [l,m,w]=tri[(t+1)%3];
+         if((z<h)!==(w<h)){
+           const f=(h-z)/(w-z);
+           pts.push(fmt(X(x+f*(l-x)))+' '+fmt(Y(y+f*(m-y))));
+         }
+       });
+       if(pts.length===2)lines[h]=(lines[h]||'')+'M'+pts.join('L');
+     }
+   }
+ }
+ let map=Object.entries(bands).map(([l,path])=>'<path fill="hsl('+(161-11*l)+',32%,'+(76+1*l)+'%)" d="'+path+'"/>').join('');
+ map+=Object.entries(lines).map(([h,path])=>stroke(path,h%(5*step)?'#78826a':'#495e4f',h%(5*step)?.75:1.7)).join('');
+ const tag=(x,y,t)=>rect(x-t.length*11-6,y-21,t.length*22+12,30,ivory)+word(x,y,t,20);
+ map+=rect(95,151,650,650,'none',ink)+north(125,181);
+ const dist=city?250:id==='port'?100:200;
+ map+=stroke('M105 822h'+fmt(dist*k/meters),ink,5)+word(120+dist*k/meters,830,dist+' m',18,ink,'start');
+ if(city){
+   const path=[[0,17],[2,25],[12,25],[14,1],[9,-9],[4,-24],[0,-34],[-5,-34],...(id==='wall'?[[-4,-22],[0,1]]:[[-17,-31],[-30,-18],[-39,3],[-39,19],[-20,19]])];
+   const trace='M'+path.map(([x,y])=>[fmt(X(r+x)),fmt(Y(r-y))].join(' ')).join('L')+'Z';
+   const overlay=stroke(trace,plum,4,'9 6')+rect(X(r+(id==='wall'?.5:-3)),Y(r-(id==='wall'?22:29.5)),k*(id==='wall'?11:18),k*(id==='wall'?14:29),'#f5dfad',brass,3)
+    +tag(457,384,'殿區')+tag(260,452,id==='wall'?'西丘':'上城')+tag(353,550,'中央谷')+tag(529,568,'汲淪谷')+tag(635,374,'橄欖山坡')+tag(334,759,'欣嫩谷')+tag(419,612,'東丘');
+   plate(id+'-study',name+'　／　山脊與城界',id==='wall'?'尼 2–3 章':'可 13:1–4',map+overlay+
+    trim(786,166,575,'讀圖方向',notes)+trim(786,447,575,'紫色虛線　／　推測城界',id==='wall'?['採緊湊城區假說。由南端往北，','沿狹長山脊上行至殿區。','圖中未逐一定位經文所列城門。']:['西丘街區與東丘共用一道外圍城防。','北段僅作示意，未畫後期第三牆。','土黃色為擴建後的聖殿平臺。']),
+    '北上東右　·　現代地表每 10 公尺一線。城界和殿區沿用模型座標，不能當作考古測量線。');
+ }
+ const row=r+dy,profile=g[row],low=Math.floor(min/step)*step,high=Math.ceil(max/step)*step;
+ const py=h=>460-228*(h-low)/(high-low);
+ map+=stroke('M95 '+Y(row)+'H745',plum,2.5,'8 5')+ring(X(r+dx),Y(row),7,ivory,plum);
+ // Label index contours on the unobstructed terrain sheet.
+ const used=[];
+ for(const [h,path] of Object.entries(lines)){
+   if(h%(step*(city?5:2)))continue;
+   for(const [,sx,sy] of path.matchAll(/M([0-9.]+) ([0-9.]+)/g)){
+     const x=+sx,y=+sy;
+     if(x<163||x>705||y<190||y>762||Math.abs(y-Y(row))<27||used.some(([a,b])=>Math.hypot(a-x,b-y)<92))continue;
+     used.push([x,y]);
+     map+=rect(x-19,y-11,38,22,ivory)+word(x,y+6,h,16,ink,'middle',700);
+     break;
+   }
+ }
+ const graph=word(815,181,'西 → 東　／　地表剖面（公尺）',25,ink,'start',700)+
+ seq(3,i=>{const h=low+(high-low)*i/2;return stroke('M865 '+py(h)+'H1350','#c3b59a')+word(852,py(h)+6,h,17,ink,'end')})+
+ stroke('M'+profile.map((h,i)=>fmt(865+485*i/n)+' '+fmt(py(h))).join('L'),plum,3)+ring(865+485*(r+dx)/n,py(profile[r+dx]),6,ivory,plum)+
+ word(1100,505,'西　←　約 '+Math.round(n*meters)+' m　→　東',19)+
+ trim(788,550,579,'圓點　／　'+({wall:'大衛城',jerusalem:'聖殿山',port:'港岸',corinth:'廣場',ephesus:'劇場'})[id]+'附近',notes);
+ plate(id+'-terrain',name+'　／　現代等高線','等高距 '+step+' m　·　綠低褐高　·　虛線為剖面位置',map+graph,
+ 'Mapzen Terrain Tiles　·　z13 / '+tx+' / '+ty+'　·　網格間距約 '+meters.toFixed(1)+' m，原始解析度可能較粗。剖面縱軸放大，非古代地面。');
+}
