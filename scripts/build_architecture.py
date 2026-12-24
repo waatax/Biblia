@@ -105,9 +105,37 @@ def ox(x,y,a):
 def basin(x,y,r,z,h):
     for i in range(9):
         t=(i+1)/9
-        cyl(x,y,r*(.51+.49*(2*t-t*t)),h/9,'bronze',z+i*h/9,32)
-    cyl(x,y,r,.14,'brass',z+h-.14,40)
-    cyl(x,y,r-.14,.02,'sea',z+h,40)
+        cyl(x,y,r*(.51+.49*(2*t-t*t)),h/9-(.12 if i==8 else 0),'bronze',z+i*h/9,32)
+    cyl(x,y,r,.08,'brass',z+h-.16,40)
+    cyl(x,y,r-.18,.02,'sea',z+h-.07,40)
+    for k in range(48):
+        a=2*pi*k/48
+        box(x+(r-.09)*cos(a),y+(r-.09)*sin(a),.18,r*.132,.12,'gold',z+h-.12,a)
+def finish(mat,key,bs):
+    # Object-space grain stays at a constant scale across the whole building.
+    metal=key in ('gold','brass','bronze')
+    if not metal and key not in ('cedar','ashlar','lime','stone','sea','sand'):return
+    nodes=mat.node_tree.nodes;connect=mat.node_tree.links.new
+    def node(kind,x,y):
+        n=nodes.new('ShaderNode'+kind);n.location=(x,y);return n
+    tex=node('TexCoord',-1160,150)
+    noise=node('TexNoise',-940,150)
+    noise.inputs['Scale'].default_value=3 if metal else 1.6
+    noise.inputs['Detail'].default_value=5
+    connect(tex.outputs['Object'],noise.inputs['Vector'])
+    ramp=node('ValToRGB',-690,220)
+    for stop,k,t in zip(ramp.color_ramp.elements,[.54,1.32],[.24,.76]):
+        stop.position=t;stop.color=tuple(min(1,c*k) for c in mat.diffuse_color[:3])+(1,)
+    connect(noise.outputs['Fac'],ramp.inputs[0])
+    connect(ramp.outputs[0],bs.inputs['Base Color'])
+    bump=node('Bump',-360,-120)
+    bump.inputs['Strength'].default_value=.23
+    bump.inputs['Distance'].default_value=.036 if metal else .105
+    connect(noise.outputs['Fac'],bump.inputs['Height'])
+    connect(bump.outputs[0],bs.inputs['Normal'])
+    bs.inputs['Metallic'].default_value=.78 if metal else 0
+    bs.inputs['Roughness'].default_value=.32 if metal else .12 if key=='sea' else .7
+
 def temple():
     box(5,0,124,76,.87,'sand',-1)
     paving(5,0,31,19,4,4,0)
@@ -116,9 +144,17 @@ def temple():
 
     box(-10,0,60,20,.03,'gold',2)
     for j in range(19):box(-10,j-9,60,.025,.016,'brass',2.031)
-    for i in range(10):box(35+i*.7,0,.71,19,2-i*.2,'lime')
-    box(27.5,0,15,21,2,'lime')
+    for i in range(10):box(32.35+i*.7,0,.7,19,2-i*.2,'lime')
+    box(25,0,10,20,2,'lime')
+    box(31,0,2,20,2,'ashlar')
     box(-40.55,0,1.1,20,30,'stone',2)
+    box(-39.94,0,.12,20,20,'gold',2)
+    for j in range(-9,10,2):
+        box(-39.8,j,.15,.15,19,'brass',2)
+        for z in [5,16]:
+            for i in range(8):
+                box(-39.66,j+1+.48*cos(i*pi/4),.16,.24,.24,'brass',z+.5*sin(i*pi/4))
+    for z in [3,7,14,18,20]:box(-39.72,0,.27,20,.28,'brass',z)
     box(-10,10.55,60,1.1,30,'stone',2)
     box(-10,9.92,60,.16,30,'gold',2)
     for i in range(12):
@@ -126,14 +162,21 @@ def temple():
         for z in [3,6,17,20,30]:box(x,9.72,4.96,.28,.32,'brass',z)
         box(x-2.39,9.67,.22,.27,26,'brass',4)
         box(x,9.54,.32,.23,7,'brass',7)
-        for j in range(5):
-            for sign in (-1,1):box(x+sign*(.4+.26*j),9.45,.62,.32,.44,'brass',14+.24*j)
+        for tier in range(3):
+            for j in range(12):
+                t=j/11
+                for sign in (-1,1):
+                    box(x+sign*(.12+t*(2-.35*tier)),9.43,.26,.25,.17+.16*sin(pi*t),'brass',14+1.1*sin(pi*t)+tier*t)
+        for z in (5,18.5):
+            for j in range(8):
+                box(x+.52*cos(j*pi/4),9.41,.32,.23,.32,'brass',z+.52*sin(j*pi/4))
         box(x,9.67,1.8,.25,4,'cedar',23)
         for j in [-.55,0,.55]:box(x+j,9.48,.09,.12,4,'brass',23)
         for j in [23,25,27]:box(x,9.42,2,.19,.13,'brass',j)
         box(x,7.5,.45,5,.7,'cedar',31.3)
     for x,opening in [(-20,4),(20,5)]:
         for sign in [-1,1]:
+            if sign<0:continue  # Near jamb belongs to the removable section.
             side=10-opening/2
             box(x,sign*(5+opening/4),.6,side,30,'gold',2)
             for j in range(4):box(x+.34,sign*(opening/2+.25+j*.38),.23,.19,14+j*.35,'brass',2)
@@ -141,8 +184,8 @@ def temple():
         box(x,0,.6,opening,17,'gold',15)
     for k in [-1,1]:
         for i in range(4):box(-19.58,k*(1.05+.23*i),.19,.23,12.9,['purple','blue','red','linen'][i],2)
-    box(-30,0,20,20,.55,'cedar',22.15)
-    box(-30,0,20,20,.16,'gold',21.99)
+    box(-30,0,20,20,.55,'lime',22.16)
+    box(-30,0,20,20,.16,'gold',22)
     label('Oracle · paired ten-cubit wingspans')
     box(-30,0,2.5,1.5,1.5,'gold',2.04)
     box(-30,0,2.5,1.5,.18,'brass',3.54)
@@ -151,7 +194,7 @@ def temple():
         for a in [-1,1]:
             for b in [-1,1]:cyl(-30+a*1.35,y+b*.62,.28,2.8,'brass',2,8)
             for i in range(10):
-                box(-30,y+a*(i+.5)*.5,.75,.5,3.35-i*.24,'gold' if i%2 else 'brass',6+.54*i)
+                box(-30,y+a*(i+.5)*.5,.75,.5,3.3-i*.2,'gold' if i%2 else 'brass',6+.5*i)
         cyl(-28.5,y,.7,2.2,'brass',6)
         cyl(-28.48,y,.9,1.35,'gold',8)
         cyl(-28.48,y,1,.35,'brass',9.35)
@@ -170,12 +213,13 @@ def temple():
         for x in [-15,-8,-1,6,13]:
             y=sign*7
             cyl(x,y,.8,.25,'brass',2.03)
-            cyl(x,y,.18,3.6,'gold',2.2)
+            cyl(x,y,.22,3.6,'bronze',2.2)
             for j in range(4):cyl(x,y,.38,.18,'brass',2.6+j*.8)
             for j in range(-3,4):
                 box(x+j*.38,y,.13,.16,1.25-abs(j)*.22,'brass',4.65+abs(j)*.22)
                 box(x+j*.19,y,abs(j)*.38+.13,.15,.15,'gold',4.65+abs(j)*.22)
-                cyl(x+j*.38,y,.19,.25,'gold',5.9,8)
+                cyl(x+j*.38,y,.19,.32,'bronze',5.9,8)
+                cyl(x+j*.38,y,.11,.28,'white',6.22,8)
     box(-14,0,2.3,2.3,3,'gold',2)
     for z in [2,4.7]:box(-14,0,2.65,2.65,.32,'brass',z)
     label('Storage galleries · stepped widths')
@@ -186,17 +230,20 @@ def temple():
         box(-10,18-w/2,60,w,.25,'lime',z+4.75)
         box(-10,18,60,.5,5,'stone',z)
         box(-48+w/2,0,w,36,.25,'white',z+4.75)
-        box(-48,0,.5,36,5,'stone',z)
+        for row in range(3):
+            for col in range(8):
+                box(-48,-15.75+col*4.5,.5,4.45,1.63,random.choice(['ashlar','lime','stone']),z+row*5/3)
         for i in range(6):
             box(-48+w/2,-17.8+i*6,w,.38,5,'stone',z)
             cyl(-45,-15+i*6,1,1.65,'clay',z,10)
             cyl(-45,-15+i*6,.63,.5,'cedar',z+1.65,10)
     for i in range(10):box(-37+6*i,-14,.45,7,1,'ashlar',2)
     box(-10,-14,60,7,2,'stone')
-    box(-10,-17.6,60,.6,1,'stone',2)
+    for j in range(3):
+        for i in range(15):box(-38+4*i,-17.6,3.96,.62,.97,random.choice(['stone','ashlar','lime']),j)
     label('Portico · 20 x 10, roof aligned by convention')
     for side in [-1,1]:
-        for j in range(15):
+        for j in range(15 if side>0 else 1):
             for i in range(3):box(21.67+3.33*i,side*10.68,3.31,1.36,1.98,random.choice(['lime','stone','ashlar']),2+j*2)
         y=side*6
         cyl(29,y,6/pi,18,'bronze',2,36)
@@ -206,10 +253,20 @@ def temple():
             a=2*pi*j/16
             cyl(29+1.84*cos(a),y+1.84*sin(a),.17,1.2,'brass',23.8,6)
         for j in range(7):cyl(29,y,1.96,.09,'gold',20.8+j*.32,32)
+        for j in range(100):
+            a=2*pi*j/100
+            for z in (20.45,23.3):
+                cyl(29+1.97*cos(a),y+1.97*sin(a),.058,.18,'gold',z,6)
+        for j in range(16):
+            a=j*pi/8
+            for i in range(6):
+                r=1.78+.024*i*i
+                box(29+r*cos(a),y+r*sin(a),.32,.62-.085*i,.21,'gold',23.74+.21*i,a)
     for z,w in [(25,10),(31.4,10.8),(32,11.6)]:box(25,0,w,23,.6,'lime',z)
     box(29.6,0,1,21,6,'ashlar',25.5)
     for j in range(4):box(30.18,0,.34,22,.3,'stone',25.5+j*1.8)
-    box(-10,7.5,60,6,.6,'lime',32)
+    box(-10,7.5,60,6,.61,'lime',32)
+    for j in range(12):box(-37.5+j*5,10.2,4.97,.6,.66,'stone',32.61)
     label('Sea · twelve oxen')
     for i in range(4):
         a=i*pi/2
@@ -219,22 +276,40 @@ def temple():
     for sign in [-1,1]:
         for x in [-32,-19,-6,7,20]:
             y=sign*25
-            box(x,y,4,4,2.1,'bronze',.9)
-            for z in [1.1,2.85]:box(x,y,4.06,4.06,.15,'brass',z)
+            box(x,y,4,4,1.95,'bronze',.9)
+            for side in [-1,1]:
+                for j in range(-2,3):
+                    cyl(x+.68*j,y+side*2,.12,1.55,'gold',1.3,8)
+                for j in [-1,1]:
+                    for i in range(10):
+                        t=(i+.5)*pi/10
+                        box(x+j*1.25,y+side*2.05,1.5*sin(t),.21,.15,'brass',i*.15)
+                    box(x+j*1.25,y+side*2.17,.34,.12,.34,'gold',.58)
+            for z in [1.1,2.85]:box(x,y,4,4,.15,'brass',z)
             for a in [-1,1]:
                 for b in [-1,1]:
-                    for j in range(6):box(x+a*1.3,y+b*1.94,1.5*sin((j+.5)*pi/6),.26,.25,'cedar',.25*j)
+                    box(x+a*1.3,y+b*1.76,.26,.26,1,'brass',.6)
             cyl(x,y,.75,1,'brass',3)
             basin(x,y,2,3.5,1.4)
     label('Bronze altar · 2 Chronicles 4:1')
     box(54,0,20,20,10,'bronze')
     for z in [.1,2,7.8,9.6]:box(54,0,20,20,.32,'brass',z)
+    for k in range(10):
+        for x,y in [(45+2*k,-10),(64,-9+2*k)]:
+            cyl(x,y,.16,5.5,'brass',2.32)
+    for j in range(17):box(54,-8+j,18,.12,.13,'bronze',10.13)
     box(54,0,18,18,.12,'dark',10)
     for j in range(17):box(46+j,0,.13,18,.14,'brass',10.12)
     for a in [-1,1]:
         for b in [-1,1]:box(54+a*9.5,b*9.5,1,1,1.15,'brass',10)
-    for j in range(12):box(54,-10.5-j,10,1,10-j*.79,'ashlar')
+    for j in range(12):
+        box(54,-10.5-j,10,1,10-j*.79,'ashlar')
+        box(54,-10.5-j,10.1,1.06,.1,'lime',9.91-j*.79)
     label('Removable shell')
+    for x,opening in [(-20,4),(20,5)]:
+        box(x,-(5+opening/4),.6,10-opening/2,30,'gold',2)
+    for j in range(1,15):
+        for i in range(3):box(21.67+3.33*i,-10.68,3.31,1.36,1.98,'stone',2+j*2)
     box(-10,-10.5,60,1,30,'stone',2)
     box(-10,0,61,22,.85,'lime',32.6)
     for j in range(3):
@@ -421,6 +496,7 @@ def render(idx):
         bs.inputs['Base Color'].default_value=mat.diffuse_color
         bs.inputs['Roughness'].default_value=.75
         if key in ('bronze','gold'):bs.inputs['Metallic'].default_value=.45
+        if idx==1:finish(mat,key,bs)
         mats[key]=mat
     label('Ground')
     [tent,temple,lambda:city(False),lambda:city(True),port,forum,theatre][idx]()
@@ -433,6 +509,8 @@ def render(idx):
             mod=obj.modifiers.new('Dressed edges','BEVEL')
             mod.width=.046;mod.segments=2;mod.limit_method='ANGLE'
     if shell:
+        assert sum(m=='bronze' and h==18 for m,z,h,p in shapes)==2
+        assert max(v[2] for (g,m),(vs,_) in batches.items() if g.name.startswith('Oracle') for v in vs)==12
         (root/'1-shell.json').write_text(json.dumps(shell,separators=(',',':')))
         cover=bpy.data.collections['Removable shell']
         cover.hide_render=True;cover.hide_viewport=True
@@ -451,6 +529,10 @@ def render(idx):
     bpy.ops.object.light_add(type='SUN',location=(45,-40,80))
     sun=bpy.context.object;sun.data.energy=3.5;sun.data.angle=.13
     sun.rotation_euler=Vector((-.57,.79,-1)).to_track_quat('-Z','Y').to_euler()
+    if idx==1:
+        bpy.ops.object.light_add(type='AREA',location=(0,-31,36))
+        fill=bpy.context.object;fill.data.energy=17500;fill.data.shape='DISK';fill.data.size=38
+        fill.rotation_euler=Vector((0,1,-.66)).to_track_quat('-Z','Y').to_euler()
     bpy.ops.object.camera_add();cam=sc.camera=bpy.context.object;cam.data.type='ORTHO'
     sc.render.resolution_percentage=100;sc.render.resolution_x=1440;sc.render.resolution_y=1000
     sc.render.image_settings.file_format='JPEG';sc.render.image_settings.quality=91
@@ -460,6 +542,7 @@ def render(idx):
     front,side=((0,-1,0),(1,0,0)) if idx in (5,6) else ((1,0,0),(0,-1,0))
     if idx==4: front=(-1,0,0)
     for name,d in [('top',(0,0,1)),('side',side),('front',front),('view',(.88,-1.56,.93) if idx==1 else (-1.2,-1.3,1.4) if idx==4 else (1.05,-1.42,1.18) if idx!=6 else (.7,-1.65,1.38))]:
+        if idx==1 and '--preview' in sys.argv and name!='view':continue
         if shell:
             cover.hide_render=name!='front'
             cover.hide_viewport=cover.hide_render
@@ -471,6 +554,18 @@ def render(idx):
         sc.render.resolution_y=1000 if name in ('top','view') else max(320,round(1440*(hi.y-lo.y)/(hi.x-lo.x))+60)
         cam.data.ortho_scale=max(hi.x-lo.x,(hi.y-lo.y)*1440/sc.render.resolution_y)*1.09
         sc.render.filepath=str(root/f'{idx}-{name}.jpg')
+        if idx==1 and name=='view':
+            q=Vector((.52,-1,.48)).to_track_quat('Z','Y')
+            cam.rotation_euler=q.to_euler()
+            cam.location=Vector((6,-3,11))+q@Vector((0,0,300))
+            cam.data.ortho_scale=123
+            sc.render.resolution_x=2400;sc.render.resolution_y=1440
+            sc.cycles.samples=24
+            if '--preview' in sys.argv:
+                sc.render.resolution_percentage=40;sc.cycles.samples=3
+                sc.render.filepath=str(root.parents[2]/'proof.jpg')
+                bpy.ops.render.render(write_still=True)
+                return
         if name=='view':
             bpy.context.view_layer.update()
             bpy.ops.wm.save_as_mainfile(filepath=str(root/f'{idx}.blend'),compress=True)
@@ -479,4 +574,6 @@ def render(idx):
             cover.hide_render=False
             sc.render.filepath=str(root/'1-exterior.jpg')
             bpy.ops.render.render(write_still=True)
-for i in (map(int,sys.argv[sys.argv.index('--')+1:]) if '--' in sys.argv else range(7)):render(i)
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else range(7)
+for i in args:
+    if i!='--preview':render(int(i))

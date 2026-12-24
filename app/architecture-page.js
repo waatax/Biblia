@@ -60,20 +60,20 @@ function credit([title,file,author,license]){
   return `<figure><h2>實景對照</h2><a class="photo" href="${base}-site.jpg"><img src="${base}-site.jpg" alt="${title}"></a>
    <figcaption>${title}<br><a href="${url}">${author} · Wikimedia Commons</a> · ${rights} · 縮圖轉檔</figcaption></figure>`;
 }
-const templeViews={plan:'尺寸平面',section:'縱剖',courts:'兩院與異文',bronze:'銅器',materials:'木石彩飾',exterior:'完整外觀'};
-// Positions are percentages of the supplied illustration, not surveyed coordinates.
+const templeViews={cutaway:'剖視尺寸',plan:'尺寸平面',section:'縱剖',courts:'兩院與異文',bronze:'銅器',materials:'木石彩飾',exterior:'完整外觀'};
+// Label centres in percent of the 2400 x 1440 Blender camera frame.
 const parts=[
-  [38,9,'殿身','60 × 20 × 30','長六十、寬二十、高三十肘。長度包括外殿與內殿，前廊另計。','王上 6:2–3','11/6/2'],
-  [68,16,'前廊','寬 20 深 10','廊橫跨殿寬，向外伸十肘。代下 3:4 記高一百二十肘，圖中廊高只作示意。','王上 6:3','11/6/3','代下 3:4','14/3/4'],
-  [75,44,'銅柱','高 18 ＋ 頂 5','雅斤、波阿斯各圍十二肘，柱頂飾網、石榴與百合花。代下另記三十五肘。','王上 7:15–22','11/7/15','代下 3:15','14/3/15'],
-  [46,31,'外殿','長 40','香柏木雕飾包金。金燈臺左右各五，插畫只示意造型，數量以經文為準。','王上 6:17–18','11/6/17','王上 7:49','11/7/49'],
-  [25,24,'內殿','20 × 20 × 20','至聖所長、寬、高各二十肘，內貼精金。圖中抬高的地坪與階數是復原推想。','王上 6:19–22','11/6/19'],
-  [24,40,'基路伯','翼展 10','兩座橄欖木基路伯包金，各高十肘，每翅五肘。兩座展翅相接，合計二十肘。','王上 6:23–28','11/6/23','代下 3:11–13','14/3/11'],
-  [9,33,'旁屋','寬 5／6／7','由下往上逐層加寬，每層高五肘。殿牆外有收進的臺階，用來承托屋梁。','王上 6:5–10','11/6/5'],
-  [91,52,'銅壇','20 × 20 × 10','長、寬各二十肘，高十肘。插畫中的壇面和階梯經過縮繪，壇到廊的距離未載。','代下 4:1','14/4/1'],
-  [28,69,'盆座','4 × 4 × 3','銅座十具，南北各五。每座四輪，輪高一肘半。盆徑四肘，每盆容四十罷特。','王上 7:27–39','11/7/27'],
-  [60,78,'銅海','徑 10 高 5','口沿厚一掌，周圍三十肘。十二頭銅牛分向四方，每方三頭。兩卷分記二千與三千罷特。','王上 7:23–26','11/7/23','代下 4:2–5','14/4/2'],
-  [81,72,'院落','間距未載','內院用三層鑿石和一層香柏木。祭司院、大院及包銅的院門有記載，兩院長寬未載。','王上 6:36','11/6/36','代下 4:9','14/4/9']
+  [40,11,'殿身','60 × 20 × 30','長六十、寬二十、高三十肘。長度包括外殿與內殿，前廊另計。','王上 6:2–3','11/6/2'],
+  [65,28,'前廊','寬 20 深 10','廊橫跨殿寬，向外伸十肘。代下 3:4 記高一百二十肘，圖中廊高只作示意。','王上 6:3','11/6/3','代下 3:4','14/3/4'],
+  [68,53,'銅柱','高 18 ＋ 頂 5','雅斤、波阿斯各圍十二肘，柱頂飾網、石榴與百合花。代下另記三十五肘。','王上 7:15–22','11/7/15','代下 3:15','14/3/15'],
+  [47,37,'外殿','長 40','香柏木雕飾包金。金燈臺左右各五，模型示意造型，數量以經文為準。','王上 6:17–18','11/6/17','王上 7:49','11/7/49'],
+  [22,25,'內殿','20 × 20 × 20','至聖所長、寬、高各二十肘，內貼精金。模型採內外殿同一地坪，內殿上方留出十肘，經文未詳述這段空間的用途。','王上 6:19–22','11/6/19'],
+  [24,53,'基路伯','翼展 10','兩座橄欖木基路伯包金，各高十肘，每翅五肘。兩座展翅相接，合計二十肘。','王上 6:23–28','11/6/23','代下 3:11–13','14/3/11'],
+  [9,44,'旁屋','寬 5／6／7','由下往上逐層加寬，每層高五肘。殿牆外有收進的臺階，用來承托屋梁。','王上 6:5–10','11/6/5'],
+  [88,62,'銅壇','20 × 20 × 10','長、寬各二十肘，高十肘。模型以壇身為量度範圍，階梯為推想，壇到廊的距離未載。','代下 4:1','14/4/1'],
+  [33,73,'盆座','4 × 4 × 3','銅座十具，南北各五。每座四輪，輪高一肘半。盆徑四肘，每盆容四十罷特。','王上 7:27–39','11/7/27'],
+  [66,82,'銅海','徑 10 高 5','口沿厚一掌，周圍三十肘。十二頭銅牛分向四方，每方三頭。兩卷分記二千與三千罷特。','王上 7:23–26','11/7/23','代下 4:2–5','14/4/2'],
+  [83,83,'院落','間距未載','內院用三層鑿石和一層香柏木。祭司院、大院及包銅的院門有記載，兩院長寬未載。','王上 6:36','11/6/36','代下 4:9','14/4/9']
 ];
 function annotateTemple(stage){
   const panel=document.createElement('div');
@@ -98,7 +98,6 @@ function annotateTemple(stage){
   select(0);
 }
 const templeNotes={
-  cutaway:'復原插畫著重貼金木雕與採光。燈臺數量、內殿高差及院距以尺寸圖與經文為準。',
   plan:'圖上方為北。廊深十肘另計，殿身六十肘由內殿二十肘和外殿四十肘組成。',
   section:'剖面採同一地坪，內殿上方的十肘高差有其他復原方案。圖中旁屋移至殿身內作比較。',
   courts:'院牆採虛擬範圍，不能據圖量距。右側分列兩卷記載。',
@@ -111,8 +110,9 @@ function platesFor(i){
   return i===1?templeViews:{study:'空間導讀'};
 }
 function sourceFor(v){
-  if(v==='exterior')return base+'-exterior.jpg';
-  const suffix=v==='cutaway'||v==='panorama'?'.png':'.svg';
+  if(v==='exterior')return base+'-exterior.jpg?v=68';
+  if(v==='cutaway')return base+'-view.jpg?v=68';
+  const suffix=v==='panorama'?'.png':'.svg';
   return 'assets/architecture/'+current.id+'-'+v+suffix;
 }
 function atlasStudy(i){
@@ -131,7 +131,7 @@ function render(){
   const names=['上方',...faces];
   folio.innerHTML=`
     <div class="row"><div><div class="id">圖版 0${i+1}　／　${current.era}</div><h1>${current.name}</h1>
-    <p>${current.intro}</p></div><a download="${current.id}.blend" href="${base}.blend">下載 Blender 模型 ↓</a></div>
+    <p>${current.intro}</p></div><a download="${current.id}.blend" href="${base}.blend${i===1?'?v=68':''}">下載 Blender 模型 ↓</a></div>
     <div class="layout"><div><div class="stage"></div>
     <div class="tools">${Object.entries({...platesFor(i),...views}).map(([v,t])=>`<button data-view="${v}">${t}</button>`).join('')}<a id="full">原圖 ↗</a></div>
     <div class="controls"></div><div class="caption" role="status"></div></div>
@@ -139,7 +139,7 @@ function render(){
     <article><h3>模型如何呈現</h3>${current.model}</article>
     <article><h3>復原的限制</h3>${current.limit}</article></aside></div>
     ${i===0?tentStudy():atlasStudy(i)}
-    <section class="plate"><h2>三視圖</h2><div class="grid">${['top','front','side'].map((v,j)=>`<figure><a href="${base}-${v}.jpg"><img src="${base}-${v}.jpg" alt="${current.name} · ${views[v]}"></a><figcaption>${views[v]}　／　${names[j]}</figcaption></figure>`).join('')}</div></section>
+    <section class="plate"><h2>三視圖</h2><div class="grid">${['top','front','side'].map((v,j)=>`<figure><a href="${base}-${v}.jpg${i===1?'?v=68':''}"><img src="${base}-${v}.jpg${i===1?'?v=68':''}" alt="${current.name} · ${views[v]}"></a><figcaption>${views[v]}　／　${names[j]}</figcaption></figure>`).join('')}</div></section>
     <div class="context">${credit(current.photo)}${satellite(current.map)}</div>
     <div class="sources">研究與資料　${links(current.source)}</div>
     <div class="row"><a href="#${plates[(i+6)%7].id}">← ${plates[(i+6)%7].name}</a><a href="#${plates[(i+1)%7].id}">${plates[(i+1)%7].name} →</a></div>`;
@@ -151,7 +151,7 @@ function render(){
   };
   img.onload=fit;if(img.naturalWidth)fit();
   window.onresize=fit;
-  show(i===0?'panorama':'view');
+  show(i===0?'panorama':i===1?'cutaway':'view');
   window.scrollTo(0,0);
 }
 function tentStudy(){
@@ -181,6 +181,7 @@ async function show(v){
   viewer?.destroy();viewer=null;
   const stage=folio.querySelector('.stage'),controls=folio.querySelector('.controls'),caption=folio.querySelector('.caption'),full=folio.querySelector('#full');
   folio.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+  stage.classList.toggle('temple-frame',current.id==='solomon'&&['cutaway','view','exterior'].includes(v));
   controls.replaceChildren();
   folio.querySelector('.part-note')?.remove();
   full.hidden=v==='live';
@@ -192,12 +193,12 @@ async function show(v){
     caption.textContent=drawingNotes[v]||templeNotes[v]||'按經文與研究資料呈現空間關係。點原圖放大。';
     if(v==='cutaway'){
       annotateTemple(stage);
-      caption.textContent='點選圖中標記查經文，尺寸以肘計。透視插畫不能量距，請用「尺寸平面」與「縱剖」核對比例。點「原圖」看無標記插畫。';
+      caption.textContent='Blender 正交剖視圖 · 點選標記讀經文，單位為肘。斜視會使長度縮短，量距請用「尺寸平面」和「縱剖」。點「立體圖」隱藏標記。';
     }
     return;
   }
   if(v!=='live'){
-    full.href=base+'-'+v+'.jpg';
+    full.href=base+'-'+v+'.jpg'+(current.id==='solomon'?'?v=68':'');
     stage.innerHTML=`<img src="${full.href}" alt="${current.name} · ${views[v]}">`;
     caption.textContent='Blender · '+views[v]+'　／　'+(current.id==='solomon'&&v==='front'?'完整東立面':Number(base.split('/').pop())<2?'局部剖開的經文比例模型':'空間關係示意，非實測圖');
     if(v==='top')markPlan(stage,caption);
@@ -205,14 +206,14 @@ async function show(v){
   }
   caption.textContent='載入模型中…';
   try{
-    const response=await fetch(base+'.json');
+    const response=await fetch(base+'.json'+(current.id==='solomon'?'?v=68':''));
     if(!response.ok)throw Error('Model unavailable');
     const data=await response.json();
     if(token!==serial)return;
     stage.innerHTML='<canvas tabindex="0" aria-label="三維模型，可用方向鍵旋轉，加減鍵縮放"></canvas>';
     let shell;
     if(current.id==='solomon'){
-      const extra=await fetch(base+'-shell.json');
+      const extra=await fetch(base+'-shell.json?v=68');
       if(token!==serial)return;
       if(extra.ok)shell=await extra.json();
     }

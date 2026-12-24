@@ -34,6 +34,25 @@ for(const plate of ['plan','section','courts','bronze','materials'].map(x=>'solo
   assert(svg.includes('</svg>')&&!/NaN|undefined/.test(svg),plate);
 }
 const temple=JSON.parse(read(assets+'1.json'))[1];
+// Inspect the exported mesh footprints rather than trusting the captions.
+function blocks(material,width,depth,height,z){
+  return temple.filter(([m,b,h,xy])=>{
+    const span=i=>Math.max(...xy.map(p=>p[i]))-Math.min(...xy.map(p=>p[i]));
+    return m===material && b===z && h===height &&
+      Math.abs(span(0)-width)<.001 && Math.abs(span(1)-depth)<.001;
+  });
+}
+assert.equal(blocks('cedar',60,20,2,0).length,1);
+assert.equal(blocks('stone',60,1.1,30,2).length,1);
+assert.equal(blocks('lime',10,20,2,0).length,1);
+assert.equal(blocks('gold',20,20,.16,22).length,1);
+assert.equal(blocks('bronze',12/Math.PI,12/Math.PI,18,2).length,2);
+assert.equal(blocks('brass',10,10,.08,7.49).length,1);
+assert.equal(blocks('brass',4,4,.15,2.85).length,10);
+assert.equal(blocks('brass',1.8,.9,.22,3.55).length,10);
+assert.equal(blocks('brass',1.6,1.6,.25,2.03).length,10);
+for(let j=0;j<3;j++)assert.equal(blocks('lime',60,5+j,.25,6.75+j*5).length,1);
+assert(!fs.existsSync(path.join(app,assets+'solomon-cutaway.png')));
 assert.equal(temple.filter(([k,z,h])=>k==='bronze'&&h===18).length,2);
 assert(temple.some(([k,z,h,v])=>k==='bronze'&&h===10&&JSON.stringify(v)==='[[44,-10],[64,-10],[64,10],[44,10]]'));
 assert(JSON.parse(read(assets+'1-shell.json')).length);
