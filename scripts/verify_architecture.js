@@ -54,7 +54,13 @@ assert.equal(blocks('brass',1.6,1.6,.25,2.03).length,10);
 for(let j=0;j<3;j++)assert.equal(blocks('lime',60,5+j,.25,6.75+j*5).length,1);
 assert(!fs.existsSync(path.join(app,assets+'solomon-cutaway.png')));
 assert.equal(temple.filter(([k,z,h])=>k==='bronze'&&h===18).length,2);
-assert(temple.some(([k,z,h,v])=>k==='bronze'&&h===10&&JSON.stringify(v)==='[[44,-10],[64,-10],[64,10],[44,10]]'));
+const porchEast=Math.max(...blocks('lime',10,20,2,0)[0][3].map(p=>p[0]));
+const altarWest=Math.min(...blocks('bronze',20,20,10,0)[0][3].map(p=>p[0]));
+assert.equal(altarWest-porchEast,22);
+const sea=blocks('brass',10,10,.08,7.49)[0][3];
+assert.equal(Math.min(...sea.map(p=>p[0]))+5,porchEast+9);
+assert.equal(Math.min(...sea.map(p=>p[1]))+5,-23);
+assert(read(assets+'solomon-plan.svg').includes('廊至壇 22 肘'));
 assert(JSON.parse(read(assets+'1-shell.json')).length);
 const win={};
 for(const f of ['bible_geography_dem','geography_atlas_renderer']){

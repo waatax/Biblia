@@ -15,7 +15,7 @@ let current,base,viewer,serial=0;
 // Same XY model coordinates and orthographic framing as build_architecture.py.
 const plans=[
   [[0,0,108,58],[50,0,'東門'],[24,0,'燔祭壇'],[5,0,'洗濯盆'],[-14,0,'聖所'],[-30,0,'至聖所']],
-  [[5,0,124,76],[29,6,'銅柱'],[25,0,'前廊'],[0,0,'外殿'],[-30,0,'內殿'],[39,-23,'銅海'],[54,0,'銅壇'],[-6,-25,'盆座']],
+  [[9,0,132,76],[29,6,'銅柱'],[25,0,'前廊'],[0,0,'外殿'],[-30,0,'內殿'],[39,-23,'銅海（東南）'],[62,0,'銅壇（距廊 22 肘）'],[-6,-25,'盆座']],
   [[0,0,104,108],[11,-36,'水池'],[24,-11,'門樓'],[30,8,'石料'],[10,25,'聖殿區']],
   [[0,0,104,108],[10,25,'聖殿平臺'],[10,6,'南階'],[7,-19,'下城'],[-28,-13,'上城'],[-38,11,'宮殿區']],
   [[0,0,112,90],[-41,-15,'防波堤'],[-33,19,'港口入口'],[-20,0,'外港'],[6,0,'內側泊位'],[29,0,'岸上高臺']],
@@ -70,10 +70,10 @@ const parts=[
   [22,25,'內殿','20 × 20 × 20','至聖所長、寬、高各二十肘，內貼精金。模型採內外殿同一地坪，內殿上方留出十肘，經文未詳述這段空間的用途。','王上 6:19–22','11/6/19'],
   [24,53,'基路伯','翼展 10','兩座橄欖木基路伯包金，各高十肘，每翅五肘。兩座展翅相接，合計二十肘。','王上 6:23–28','11/6/23','代下 3:11–13','14/3/11'],
   [9,44,'旁屋','寬 5／6／7','由下往上逐層加寬，每層高五肘。殿牆外有收進的臺階，用來承托屋梁。','王上 6:5–10','11/6/5'],
-  [88,62,'銅壇','20 × 20 × 10','長、寬各二十肘，高十肘。模型以壇身為量度範圍，階梯為推想，壇到廊的距離未載。','代下 4:1','14/4/1'],
+  [88,62,'銅壇','距廊 22 肘','長、寬各二十肘，高十肘。廊外緣至壇西緣採 22 肘，為後期類比。','代下 4:1','14/4/1'],
   [33,73,'盆座','4 × 4 × 3','銅座十具，南北各五。每座四輪，輪高一肘半。盆徑四肘，每盆容四十罷特。','王上 7:27–39','11/7/27'],
-  [66,82,'銅海','徑 10 高 5','口沿厚一掌，周圍三十肘。十二頭銅牛分向四方，每方三頭。兩卷分記二千與三千罷特。','王上 7:23–26','11/7/23','代下 4:2–5','14/4/2'],
-  [83,83,'院落','間距未載','內院用三層鑿石和一層香柏木。祭司院、大院及包銅的院門有記載，兩院長寬未載。','王上 6:36','11/6/36','代下 4:9','14/4/9']
+  [62,81,'銅海','東南 · 徑 10','殿前南側，高五肘。海心在廊外緣以東九肘、中軸以南二十三肘，為模型推定。口沿厚一掌，周圍三十肘。十二頭銅牛分向四方，每方三頭。兩卷分記二千與三千罷特。','王上 7:39','11/7/39','王上 7:23–26','11/7/23','代下 4:2–5','14/4/2'],
+  [81,85,'院落','院界未載','內院用三層鑿石和一層香柏木。祭司院、大院及包銅的院門有記載，兩院長寬未載。','王上 6:36','11/6/36','代下 4:9','14/4/9']
 ];
 function annotateTemple(stage){
   const panel=document.createElement('div');
@@ -93,12 +93,12 @@ function annotateTemple(stage){
   function select(i){
     pins.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
     const [,,name,size,note,...refs]=parts[i];
-    panel.innerHTML='<strong>'+(i+1)+'　'+name+'　'+size+(i===10?'':' 肘')+'</strong>　'+links(refs,true)+'<br>'+note;
+    panel.innerHTML='<strong>'+(i+1)+'　'+name+'　'+size+(i===10||size.endsWith('肘')?'':' 肘')+'</strong>　'+links(refs,true)+'<br>'+note;
   }
   select(0);
 }
 const templeNotes={
-  plan:'圖上方為北。廊深十肘另計，殿身六十肘由內殿二十肘和外殿四十肘組成。',
+  plan:'圖上方為北。銅海在殿前東南側，廊至壇採 22 肘。廊深十肘另計，殿身六十肘由內殿二十肘和外殿四十肘組成。',
   section:'剖面採同一地坪，內殿上方的十肘高差有其他復原方案。圖中旁屋移至殿身內作比較。',
   courts:'院牆採虛擬範圍，不能據圖量距。右側分列兩卷記載。',
   bronze:'左圖與右圖用不同肘尺。容量分別按兩卷列出，沒有推算成公升。',
@@ -110,10 +110,73 @@ function platesFor(i){
   return i===1?templeViews:{study:'空間導讀'};
 }
 function sourceFor(v){
-  if(v==='exterior')return base+'-exterior.jpg?v=68';
-  if(v==='cutaway')return base+'-view.jpg?v=68';
+  if(v==='exterior')return base+'-exterior.jpg?v=69';
+  if(v==='cutaway')return base+'-view.jpg?v=69';
   const suffix=v==='panorama'?'.png':'.svg';
-  return 'assets/architecture/'+current.id+'-'+v+suffix;
+  return 'assets/architecture/'+current.id+'-'+v+suffix+(current.id==='solomon'?'?v=69':'');
+}
+function courtStudy(){
+  return `<section class="plate court-study" id="court-study">
+    <h2>從殿門到銅壇，途中有多遠？</h2>
+    <p><a href="index.html#read/14/8/12">代下 8:12</a> 把壇定位在廊前，<a href="index.html#read/29/2/17">珥 2:17</a> 提到祭司在廊與壇之間。下圖沿東西軸比較水平距離，從廊外緣量到壇身近緣，包含踏步所佔的空間。</p>
+    <div class="court-box">
+      <div role="group" aria-label="切換廊壇距離假設">
+        <button data-gap="22" aria-pressed="true">現有模型 · 22 肘</button>
+        <button data-gap="13.75">按壇寬換算</button>
+        <button data-gap="14">舊版配置 · 14 肘</button>
+      </div>
+      <svg viewBox="0 0 600 192" role="img" aria-label="殿門、廊、柱軸與壇身的軸向距離，單位為肘">
+        <rect x="28" y="58" width="100" height="72" fill="#e8c78c"/>
+        <path d="M28 44V142M118 43V142" stroke="#613c27" stroke-width="3"/>
+        <path d="M128 48V149" stroke="#784628" stroke-dasharray="4 3"/>
+        <g text-anchor="middle" font-size="17" fill="#213e39">
+          <text x="28" y="30">殿門</text><text x="118" y="30">柱軸</text>
+          <text x="74" y="90">前廊</text><text x="74" y="113">10 肘</text>
+          <text x="128" y="172">廊外緣</text>
+          <path id="gap-line" stroke="#1f645c" stroke-width="2"/>
+          <text id="gap-value" y="85" font-size="21" font-weight="bold"></text>
+          <g id="gap-altar"><rect y="58" width="200" height="72" fill="#88451e"/>
+            <text x="100" y="101" fill="#fff9ed">銅壇　20 肘</text></g>
+          <path d="M445 153v10m0-5h100m0-5v10" stroke="currentColor" stroke-width="2"/>
+          <text x="495" y="184">10 肘</text>
+        </g>
+      </svg>
+      <div role="status" id="gap-result"></div>
+      <p>切換只調整這張比較圖。3D 與平面圖固定採 22 肘。前廊深 10 肘、壇寬 20 肘來自 <a href="index.html#read/11/6/3">王上 6:3</a>、<a href="index.html#read/14/4/1">代下 4:1</a>。柱軸退入廊內 1 肘是模型假設。圖中殿門指殿身入口，外院大門的位置仍未知。</p>
+    </div>
+    <div class="court-evidence">
+      <article><h3>第一聖殿時期｜耶路撒冷的實物證據</h3>
+      <p>聖殿山以南的俄斐勒（Ophel）發掘出兩座塔樓、一道門及相鄰的王室建築。這些遺構可供研究當時的城防與建築技術。發掘報告中的門沒有被確認為聖殿院門，不能用它與山頂的距離反推院深。</p>
+      <p>即使知道外牆全長，仍須定位殿身、內院界線及祭壇，才能求出其中一段距離。模型地板的邊緣只界定展示範圍。</p>
+      <a href="https://heb.archaeology.huji.ac.il/sites/default/files/archaeology/files/qedem29.pdf">希伯來大學《Qedem》29，俄斐勒發掘摘要 ↗</a></article>
+      <article><h3>第二聖殿｜可計算的比較資料</h3>
+      <p>《米示拿》記院長 187、寬 135 肘。由東向西依序是以色列人區 11、祭司區 11、壇 32、廊壇之間 22、殿 100、殿後 11 肘，合計 187。這組資料描述後期院落，不能當作所羅門外院的測量結果。</p>
+      <p>假設兩代的廊壇距離與壇寬保持同一比例，可試算 22 × 20 ÷ 32 ＝ 13.75 肘。若保留相同的活動空間，則可試放 22 肘。兩種算法都缺少第一聖殿現場測量驗證，兩值也不代表上下限。</p>
+      <a href="https://www.sefaria.org/Mishnah_Middot.5.1?lang=bi">《米示拿》Middot 5:1 ↗</a></article>
+    </div>
+    <h2>第三聖殿與古殿定位</h2>
+    <p>古殿位置的研究、宗教團體的重建倡議和政府核准的工程，分屬不同問題。聖殿山也是穆斯林尊崇的尊貴禁地（Haram al-Sharif）。以下比較古址假說，沒有把現代宗教建築標成預定工地。</p>
+    <div class="court-evidence">
+      <article><h3>兩種古址假說</h3><p>Leen Ritmeyer 把至聖所定位在圓頂清真寺下的露出基岩。Asher Kaufman 則主張往西北移，在內平台西北部的靈魂圓頂附近。兩說採用不同的定位基準，均不能單獨證明所羅門銅壇的位置。</p>
+      <a href="https://library.biblicalarchaeology.org/sidebar/where-was-the-temple/">《聖經考古評論》古址比較圖 ↗</a></article>
+      <article><h3>誰在準備重建？</h3><p>聖殿研究所（Temple Institute）公開說明在場外準備祭壇的構想。這是宗教團體的計畫。以色列總理辦公室在 2024 年 7 月 24 日聲明維持聖殿山現狀。本次查閱的公開資料中，未找到政府核定的第三聖殿地塊或施工圖。</p>
+      <a href="https://templeinstitute.org/frequently-asked-questions/">研究所自述 ↗</a>　<a href="https://www.gov.il/en/pages/spoke-updating240724">總理辦公室聲明 ↗</a></article>
+    </div>
+  </section>`;
+}
+function bindCourt(){
+  const buttons=folio.querySelectorAll('[data-gap]');
+  function draw(button){
+    const d=Number(button.dataset.gap),x=128+10*d;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    folio.querySelector('#gap-altar').setAttribute('transform','translate('+x+' 0)');
+    folio.querySelector('#gap-line').setAttribute('d','M128 99v12m0-6H'+x+'m0-6v12');
+    const value=folio.querySelector('#gap-value');
+    value.setAttribute('x',(128+x)/2);value.textContent=d+' 肘';
+    folio.querySelector('#gap-result').textContent='量至壇身近緣　｜　從殿門 '+(d+10)+' 肘　·　從柱軸 '+(d+1)+' 肘　·　從廊外緣 '+d+' 肘';
+  }
+  buttons.forEach(b=>b.onclick=()=>draw(b));
+  draw(buttons[0]);
 }
 function atlasStudy(i){
   const studies=i===1?['plan','section','courts','bronze','materials']:['study'];
@@ -123,7 +186,7 @@ function atlasStudy(i){
     '<div class="folio-plates">'+studies.map(v=>'<figure><a href="'+sourceFor(v)+'"><img loading="lazy" src="'+sourceFor(v)+'" alt="'+current.name+' · '+titles[v]+'"></a><figcaption><b>'+titles[v]+'</b>　'+(templeNotes[v]||'空間關係示意，點圖放大。')+'</figcaption></figure>').join('')+'</div></section>';
 }
 function render(){
-  const i=Math.max(0,plates.findIndex(p=>p.id===location.hash.slice(1)));
+  const i=Math.max(0,plates.findIndex(p=>p.id===location.hash.slice(1).replace(/^solomon-court$/,'solomon')));
   current=plates[i];base='assets/architecture/'+i;
   document.title=current.name+' · Biblia 建築圖集';
   nav.innerHTML=plates.map((p,j)=>`<a href="#${p.id}" ${i===j?'aria-current="page"':''}>0${j+1}　${p.short}</a>`).join('');
@@ -131,15 +194,17 @@ function render(){
   const names=['上方',...faces];
   folio.innerHTML=`
     <div class="row"><div><div class="id">圖版 0${i+1}　／　${current.era}</div><h1>${current.name}</h1>
-    <p>${current.intro}</p></div><a download="${current.id}.blend" href="${base}.blend${i===1?'?v=68':''}">下載 Blender 模型 ↓</a></div>
+    <p>${current.intro}</p></div><a download="${current.id}.blend" href="${base}.blend${i===1?'?v=69':''}">下載 Blender 模型 ↓</a></div>
     <div class="layout"><div><div class="stage"></div>
+    ${i===1?'<div class="axis-note">廊外緣 → 銅壇西緣　<b>22 肘</b>（後期類比）　｜　銅海在殿前東南側 · <a href="index.html#read/11/7/39">王上 7:39</a></div>':''}
     <div class="tools">${Object.entries({...platesFor(i),...views}).map(([v,t])=>`<button data-view="${v}">${t}</button>`).join('')}<a id="full">原圖 ↗</a></div>
     <div class="controls"></div><div class="caption" role="status"></div></div>
     <aside><article><h2>循經文讀圖</h2><p>${current.read}</p>${links(current.ref,true)}</article>
     <article><h3>模型如何呈現</h3>${current.model}</article>
-    <article><h3>復原的限制</h3>${current.limit}</article></aside></div>
+    <article><h3>復原的限制</h3>${current.limit}${i===1?'<p><a href="#solomon-court">比較廊壇距離與第三聖殿選址說法 ↓</a></p>':''}</article></aside></div>
+    ${i===1?courtStudy():''}
     ${i===0?tentStudy():atlasStudy(i)}
-    <section class="plate"><h2>三視圖</h2><div class="grid">${['top','front','side'].map((v,j)=>`<figure><a href="${base}-${v}.jpg${i===1?'?v=68':''}"><img src="${base}-${v}.jpg${i===1?'?v=68':''}" alt="${current.name} · ${views[v]}"></a><figcaption>${views[v]}　／　${names[j]}</figcaption></figure>`).join('')}</div></section>
+    <section class="plate"><h2>三視圖</h2><div class="grid">${['top','front','side'].map((v,j)=>`<figure><a href="${base}-${v}.jpg${i===1?'?v=69':''}"><img src="${base}-${v}.jpg${i===1?'?v=69':''}" alt="${current.name} · ${views[v]}"></a><figcaption>${views[v]}　／　${names[j]}</figcaption></figure>`).join('')}</div></section>
     <div class="context">${credit(current.photo)}${satellite(current.map)}</div>
     <div class="sources">研究與資料　${links(current.source)}</div>
     <div class="row"><a href="#${plates[(i+6)%7].id}">← ${plates[(i+6)%7].name}</a><a href="#${plates[(i+1)%7].id}">${plates[(i+1)%7].name} →</a></div>`;
@@ -151,8 +216,10 @@ function render(){
   };
   img.onload=fit;if(img.naturalWidth)fit();
   window.onresize=fit;
+  if(i===1)bindCourt();
   show(i===0?'panorama':i===1?'cutaway':'view');
-  window.scrollTo(0,0);
+  if(location.hash==='#solomon-court')folio.querySelector('#court-study').scrollIntoView();
+  else window.scrollTo(0,0);
 }
 function tentStudy(){
   return `<section class="plate"><h2>從外院到幔子內</h2>
@@ -198,22 +265,23 @@ async function show(v){
     return;
   }
   if(v!=='live'){
-    full.href=base+'-'+v+'.jpg'+(current.id==='solomon'?'?v=68':'');
+    full.href=base+'-'+v+'.jpg'+(current.id==='solomon'?'?v=69':'');
     stage.innerHTML=`<img src="${full.href}" alt="${current.name} · ${views[v]}">`;
     caption.textContent='Blender · '+views[v]+'　／　'+(current.id==='solomon'&&v==='front'?'完整東立面':Number(base.split('/').pop())<2?'局部剖開的經文比例模型':'空間關係示意，非實測圖');
     if(v==='top')markPlan(stage,caption);
+    if(current.id==='solomon'&&v==='top')stage.insertAdjacentHTML('beforeend','<span class="altar-span">22 肘</span>');
     return;
   }
   caption.textContent='載入模型中…';
   try{
-    const response=await fetch(base+'.json'+(current.id==='solomon'?'?v=68':''));
+    const response=await fetch(base+'.json'+(current.id==='solomon'?'?v=69':''));
     if(!response.ok)throw Error('Model unavailable');
     const data=await response.json();
     if(token!==serial)return;
     stage.innerHTML='<canvas tabindex="0" aria-label="三維模型，可用方向鍵旋轉，加減鍵縮放"></canvas>';
     let shell;
     if(current.id==='solomon'){
-      const extra=await fetch(base+'-shell.json?v=68');
+      const extra=await fetch(base+'-shell.json?v=69');
       if(token!==serial)return;
       if(extra.ok)shell=await extra.json();
     }

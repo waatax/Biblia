@@ -137,8 +137,8 @@ def finish(mat,key,bs):
     bs.inputs['Roughness'].default_value=.32 if metal else .12 if key=='sea' else .7
 
 def temple():
-    box(5,0,124,76,.87,'sand',-1)
-    paving(5,0,31,19,4,4,0)
+    box(9,0,132,76,.87,'sand',-1)
+    paving(9,0,33,19,4,4,0)
     label('House · 60 x 20 x 30 cubits')
     box(-10,0,60,20,2,'cedar')
 
@@ -292,19 +292,20 @@ def temple():
             cyl(x,y,.75,1,'brass',3)
             basin(x,y,2,3.5,1.4)
     label('Bronze altar · 2 Chronicles 4:1')
-    box(54,0,20,20,10,'bronze')
-    for z in [.1,2,7.8,9.6]:box(54,0,20,20,.32,'brass',z)
+    altar_x=30+22+10  # porch edge + adopted Middot gap + half the altar
+    box(altar_x,0,20,20,10,'bronze')
+    for z in [.1,2,7.8,9.6]:box(altar_x,0,20,20,.32,'brass',z)
     for k in range(10):
-        for x,y in [(45+2*k,-10),(64,-9+2*k)]:
+        for x,y in [(altar_x-9+2*k,-10),(altar_x+10,-9+2*k)]:
             cyl(x,y,.16,5.5,'brass',2.32)
-    for j in range(17):box(54,-8+j,18,.12,.13,'bronze',10.13)
-    box(54,0,18,18,.12,'dark',10)
-    for j in range(17):box(46+j,0,.13,18,.14,'brass',10.12)
+    for j in range(17):box(altar_x,-8+j,18,.12,.13,'bronze',10.13)
+    box(altar_x,0,18,18,.12,'dark',10)
+    for j in range(17):box(altar_x-8+j,0,.13,18,.14,'brass',10.12)
     for a in [-1,1]:
-        for b in [-1,1]:box(54+a*9.5,b*9.5,1,1,1.15,'brass',10)
+        for b in [-1,1]:box(altar_x+a*9.5,b*9.5,1,1,1.15,'brass',10)
     for j in range(12):
-        box(54,-10.5-j,10,1,10-j*.79,'ashlar')
-        box(54,-10.5-j,10.1,1.06,.1,'lime',9.91-j*.79)
+        box(altar_x,-10.5-j,10,1,10-j*.79,'ashlar')
+        box(altar_x,-10.5-j,10.1,1.06,.1,'lime',9.91-j*.79)
     label('Removable shell')
     for x,opening in [(-20,4),(20,5)]:
         box(x,-(5+opening/4),.6,10-opening/2,30,'gold',2)
@@ -557,8 +558,8 @@ def render(idx):
         if idx==1 and name=='view':
             q=Vector((.52,-1,.48)).to_track_quat('Z','Y')
             cam.rotation_euler=q.to_euler()
-            cam.location=Vector((6,-3,11))+q@Vector((0,0,300))
-            cam.data.ortho_scale=123
+            cam.location=Vector((10,-3,11))+q@Vector((0,0,300))
+            cam.data.ortho_scale=131
             sc.render.resolution_x=2400;sc.render.resolution_y=1440
             sc.cycles.samples=24
             if '--preview' in sys.argv:
