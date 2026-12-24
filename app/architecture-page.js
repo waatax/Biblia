@@ -60,7 +60,7 @@ function credit([title,file,author,license]){
   return `<figure><h2>實景對照</h2><a class="photo" href="${base}-site.jpg"><img src="${base}-site.jpg" alt="${title}"></a>
    <figcaption>${title}<br><a href="${url}">${author} · Wikimedia Commons</a> · ${rights} · 縮圖轉檔</figcaption></figure>`;
 }
-const templeViews={cutaway:'剖視標尺',plan:'尺寸平面',section:'縱剖',courts:'兩院與異文',bronze:'銅器',materials:'木石彩飾',exterior:'完整外觀'};
+const templeViews={plan:'尺寸平面',section:'縱剖',courts:'兩院與異文',bronze:'銅器',materials:'木石彩飾',exterior:'完整外觀'};
 // Positions are percentages of the supplied illustration, not surveyed coordinates.
 const parts=[
   [38,9,'殿身','60 × 20 × 30','長六十、寬二十、高三十肘。長度包括外殿與內殿，前廊另計。','王上 6:2–3','11/6/2'],
@@ -151,7 +151,7 @@ function render(){
   };
   img.onload=fit;if(img.naturalWidth)fit();
   window.onresize=fit;
-  show(i===0?'panorama':i===1?'cutaway':'view');
+  show(i===0?'panorama':'view');
   window.scrollTo(0,0);
 }
 function tentStudy(){
