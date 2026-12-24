@@ -1,15 +1,22 @@
 'use strict';
 // Orthographic projection of the same prisms written to the editable Blender file.
-function drawBuilding(canvas, [palette, solids]) {
+function drawBuilding(canvas, [palette, solids],shell=[]) {
   const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
   if(!gl) throw Error('WebGL unavailable');
   const vertices=[];
   const colors=Object.fromEntries(Object.entries(palette).map(([m,col])=>[m,col.match(/../g).map(v=>parseInt(v,16)/255)]));
-  for(const [material,z,h,points] of solids){
+  let count=0,closed=false;
+  let index=0;
+  for(const [material,z,h,points] of solids.concat(shell)){
+    if(index++===solids.length)count=vertices.length/10;
+    const shine=['gold','bronze','brass'].includes(material)?1:0;
     const low=points.map(([x,y])=>[x,y,z]),high=points.map(([x,y])=>[x,y,z+h]);
     function triangle(a,b,c,light){
       const color=colors[material].map(v=>v*light);
-      for(const p of [a,b,c]) vertices.push(...p,...color);
+      const u=b.map((v,i)=>v-a[i]),w=c.map((v,i)=>v-a[i]);
+      const normal=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+      const len=Math.hypot(...normal)||1;
+      for(const p of [a,b,c]) vertices.push(...p,...color,...normal.map(v=>v/len),shine);
     }
     for(let i=1;i<points.length-1;i++){
       triangle(high[0],high[i],high[i+1],1);
@@ -30,14 +37,17 @@ function drawBuilding(canvas, [palette, solids]) {
     gl.attachShader(program,sh);gl.deleteShader(sh);
   }
   shader(gl.VERTEX_SHADER,`
-    attribute vec3 pos,paint;
+    attribute vec3 pos,paint,normal;
+    attribute float metal;
     uniform vec3 right,up,eye;
     uniform float scale;
     varying vec3 color;
     void main(){
       vec3 p=pos-vec3(0.,0.,6.);
       gl_Position=vec4(dot(p,right)*scale,dot(p,up)*scale*1.44,-dot(p,eye)*.008,1.);
-      color=paint;
+      vec3 l=normalize(vec3(.42,-.6,1.));
+      float spec=pow(max(dot(normal,normalize(l+eye)),0.),18.);
+      color=paint*(.87+.18*max(dot(normal,l),0.))+vec3(1.,.88,.62)*metal*(.05+.4*spec);
     }`);
   shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 color; void main(){gl_FragColor=vec4(color,1.);}');
   gl.linkProgram(program);
@@ -46,13 +56,13 @@ function drawBuilding(canvas, [palette, solids]) {
   const buffer=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
-  ['pos','paint'].forEach((name,i)=>{
+  ['pos','paint','normal','metal'].forEach((name,i)=>{
     const a=gl.getAttribLocation(program,name);
-    gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,12*i);gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a,i===3?1:3,gl.FLOAT,false,40,12*i);gl.enableVertexAttribArray(a);
   });
   canvas.width=1440;canvas.height=1000;
   gl.viewport(0,0,1440,1000);gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(.74,.8,.83,1);
+  gl.clearColor(.94,.918,.86,1);
   let yaw=.58,pitch=.58,zoom=1,drag;
   const loc=name=>gl.getUniformLocation(program,name);
   function paint(){
@@ -62,7 +72,7 @@ function drawBuilding(canvas, [palette, solids]) {
     gl.uniform3f(loc('up'),-s*p,c*p,q);
     gl.uniform3f(loc('eye'),s*q,-c*q,p);
     gl.uniform1f(loc('scale'),zoom/81);
-    gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);
+    gl.drawArrays(gl.TRIANGLES,0,closed||!count?vertices.length/10:count);
   }
   function move(dx,dy,factor=1){
     yaw+=dx;pitch=Math.max(.025,Math.min(1.571,pitch+dy));
@@ -81,5 +91,5 @@ function drawBuilding(canvas, [palette, solids]) {
   }
   canvas.onkeydown=e=>{if(e.key==='Home'||actions[e.key]){e.preventDefault();control(e.key);}};
   paint();
-  return {control,destroy(){gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}};
+  return {control,toggle(){closed=!closed;paint();return closed;},destroy(){gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}};
 }

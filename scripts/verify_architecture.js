@@ -27,6 +27,16 @@ for(const [i,p] of plates.entries()){
   assert(fs.existsSync(path.join(app,'assets/maps/sat',p.map[0]+'_sat.jpg')));
   console.log(p.name,solids.length,'件');
 }
+const assets='assets/architecture/';
+for(const plate of ['plan','section','courts','bronze','materials'].map(x=>'solomon-'+x)
+  .concat(['wall','jerusalem','port','corinth','ephesus'].map(x=>x+'-study'))){
+  const svg=read(assets+plate+'.svg');
+  assert(svg.includes('</svg>')&&!/NaN|undefined/.test(svg),plate);
+}
+const temple=JSON.parse(read(assets+'1.json'))[1];
+assert.equal(temple.filter(([k,z,h])=>k==='bronze'&&h===18).length,2);
+assert(temple.some(([k,z,h,v])=>k==='bronze'&&h===10&&JSON.stringify(v)==='[[44,-10],[64,-10],[64,10],[44,10]]'));
+assert(JSON.parse(read(assets+'1-shell.json')).length);
 const win={};
 for(const f of ['bible_geography_dem','geography_atlas_renderer']){
   new Function('window','document',read('data/'+f+'.js').replace('window.BibliaGeographyAtlas = {','window.BibliaGeographyAtlas = { reliefFactor, surface, computeTerrainTransform,'))(win,{});

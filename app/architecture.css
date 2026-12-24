@@ -66,3 +66,12 @@ footer{margin:24px 0 50px;border-top:1px solid var(--edge)}
 .measure tbody tr:nth-child(even){background:#eeeae0}
 .sources p+p{margin-top:10px}
 @media(max-width:480px){.measure{font-size:.85rem}}
+
+.folio-plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:20px 0}
+.folio-plates figure:only-child,.folio-plates figure:first-child:nth-last-child(5){grid-column:1/-1;width:min(100%,1060px);margin:auto}
+.folio-plates img{width:100%;height:auto;display:block;border:1px solid var(--edge);border-radius:10px}
+.folio-plates a,.stage img{cursor:zoom-in}
+.stage:has(img[src$=".svg"]:not([src*="tent-"])),.stage:has(img[src$="cutaway.png"]){aspect-ratio:1.5;background:#fcf8ee}
+.tools button{min-height:42px}
+.tools a[hidden]{display:none}
+@media(max-width:760px){.folio-plates{grid-template-columns:1fr;gap:12px}}

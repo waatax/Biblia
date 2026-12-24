@@ -15,12 +15,12 @@ let current,base,viewer,serial=0;
 // Same XY model coordinates and orthographic framing as build_architecture.py.
 const plans=[
   [[0,0,108,58],[50,0,'東門'],[24,0,'燔祭壇'],[5,0,'洗濯盆'],[-14,0,'聖所'],[-30,0,'至聖所']],
-  [[5,0,111,66],[29,6,'銅柱'],[25,0,'前廊'],[0,0,'外殿'],[-30,0,'內殿'],[44,-16,'銅海']],
+  [[5,0,124,76],[29,6,'銅柱'],[25,0,'前廊'],[0,0,'外殿'],[-30,0,'內殿'],[39,-23,'銅海'],[54,0,'銅壇'],[-6,-25,'盆座']],
   [[0,0,104,108],[11,-36,'水池'],[24,-11,'門樓'],[30,8,'石料'],[10,25,'聖殿區']],
   [[0,0,104,108],[10,25,'聖殿平臺'],[10,6,'南階'],[7,-19,'下城'],[-28,-13,'上城'],[-38,11,'宮殿區']],
   [[0,0,112,90],[-41,-15,'防波堤'],[-33,19,'港口入口'],[-20,0,'外港'],[6,0,'內側泊位'],[29,0,'岸上高臺']],
   [[0,0,100,76],[0,-12,'廣場'],[0,8,'審判臺'],[11,8,'側階'],[0,29,'柱廊']],
-  [[0,4,110,77],[0,-28,'街道'],[0,-9,'舞臺'],[0,5,'表演區'],[0,27.5,'橫向走道'],[25,23,'觀眾席']]
+  [[0,7,110,84],[0,-28,'街道'],[0,-9,'舞臺'],[0,5,'表演區'],[0,27.5,'橫向走道'],[25,23,'觀眾席']]
 ];
 function markPlan(stage,caption){
   const [[cx,cy,w,h],...features]=plans[plates.indexOf(current)];
@@ -60,6 +60,32 @@ function credit([title,file,author,license]){
   return `<figure><h2>實景對照</h2><a class="photo" href="${base}-site.jpg"><img src="${base}-site.jpg" alt="${title}"></a>
    <figcaption>${title}<br><a href="${url}">${author} · Wikimedia Commons</a> · ${rights} · 縮圖轉檔</figcaption></figure>`;
 }
+const templeViews={cutaway:'復原插畫',plan:'尺寸平面',section:'縱剖',courts:'兩院與異文',bronze:'銅器',materials:'木石彩飾',exterior:'完整外觀'};
+const templeNotes={
+  cutaway:'復原插畫著重貼金木雕與採光。燈臺數量、內殿高差及院距以尺寸圖與經文為準。',
+  plan:'圖上方為北。廊深十肘另計，殿身六十肘由內殿二十肘和外殿四十肘組成。',
+  section:'剖面採同一地坪，內殿上方的十肘高差有其他復原方案。圖中旁屋移至殿身內作比較。',
+  courts:'院牆採虛擬範圍，不能據圖量距。右側分列兩卷記載。',
+  bronze:'左圖與右圖用不同肘尺。容量分別按兩卷列出，沒有推算成公升。',
+  materials:'材質按經文列出，色票與雕飾樣式為設計詮釋。',
+  exterior:'閉合南牆及屋面。立體圖、俯視圖與側視圖採剖開狀態，方便讀取內部。'
+};
+function platesFor(i){
+  if(!i)return drawings;
+  return i===1?templeViews:{study:'空間導讀'};
+}
+function sourceFor(v){
+  if(v==='exterior')return base+'-exterior.jpg';
+  const suffix=v==='cutaway'||v==='panorama'?'.png':'.svg';
+  return 'assets/architecture/'+current.id+'-'+v+suffix;
+}
+function atlasStudy(i){
+  const studies=i===1?['plan','section','courts','bronze','materials']:['study'];
+  const titles=platesFor(i);
+  return '<section class="plate"><h2>'+(i===1?'尺寸、材料與經文依據':'空間導讀')+'</h2>'+
+    (i===1?'<p>圖尺沿用古時的肘。內院與大院的名稱見 <a href="index.html#read/11/6/36">王上 6:36</a> 和 <a href="index.html#read/14/4/9">代下 4:9</a>。<a href="index.html#read/11/8/64">王上 8:64</a> 提及殿前院子當中，未記殿門到銅壇的距離。院落圖只畫相對位置。</p>':'')+
+    '<div class="folio-plates">'+studies.map(v=>'<figure><a href="'+sourceFor(v)+'"><img loading="lazy" src="'+sourceFor(v)+'" alt="'+current.name+' · '+titles[v]+'"></a><figcaption><b>'+titles[v]+'</b>　'+(templeNotes[v]||'空間關係示意，點圖放大。')+'</figcaption></figure>').join('')+'</div></section>';
+}
 function render(){
   const i=Math.max(0,plates.findIndex(p=>p.id===location.hash.slice(1)));
   current=plates[i];base='assets/architecture/'+i;
@@ -71,12 +97,12 @@ function render(){
     <div class="row"><div><div class="id">圖版 0${i+1}　／　${current.era}</div><h1>${current.name}</h1>
     <p>${current.intro}</p></div><a download="${current.id}.blend" href="${base}.blend">下載 Blender 模型 ↓</a></div>
     <div class="layout"><div><div class="stage"></div>
-    <div class="tools">${Object.entries(i===0?{...drawings,...views}:views).map(([v,t])=>`<button data-view="${v}">${t}</button>`).join('')}<a id="full">原圖 ↗</a></div>
+    <div class="tools">${Object.entries({...platesFor(i),...views}).map(([v,t])=>`<button data-view="${v}">${t}</button>`).join('')}<a id="full">原圖 ↗</a></div>
     <div class="controls"></div><div class="caption" role="status"></div></div>
     <aside><article><h2>循經文讀圖</h2><p>${current.read}</p>${links(current.ref,true)}</article>
     <article><h3>模型如何呈現</h3>${current.model}</article>
     <article><h3>復原的限制</h3>${current.limit}</article></aside></div>
-    ${i===0?tentStudy():''}
+    ${i===0?tentStudy():atlasStudy(i)}
     <section class="plate"><h2>三視圖</h2><div class="grid">${['top','front','side'].map((v,j)=>`<figure><a href="${base}-${v}.jpg"><img src="${base}-${v}.jpg" alt="${current.name} · ${views[v]}"></a><figcaption>${views[v]}　／　${names[j]}</figcaption></figure>`).join('')}</div></section>
     <div class="context">${credit(current.photo)}${satellite(current.map)}</div>
     <div class="sources">研究與資料　${links(current.source)}</div>
@@ -89,7 +115,7 @@ function render(){
   };
   img.onload=fit;if(img.naturalWidth)fit();
   window.onresize=fit;
-  show(i===0?'panorama':'view');
+  show(i===0?'panorama':i===1?'cutaway':'view');
   window.scrollTo(0,0);
 }
 function tentStudy(){
@@ -121,16 +147,18 @@ async function show(v){
   folio.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
   controls.replaceChildren();
   full.hidden=v==='live';
-  if(v in drawings){
-    full.href='assets/architecture/tent-'+v+(v==='panorama'?'.png':'.svg');
-    stage.innerHTML=`<img src="${full.href}" alt="會幕 · ${drawings[v]}">`;
-    caption.textContent=drawingNotes[v];
+  stage.onclick=v==='live'?null:()=>full.click();
+  const special=platesFor(plates.indexOf(current));
+  if(v in special){
+    full.href=sourceFor(v);
+    stage.innerHTML=`<img src="${full.href}" alt="${current.name} · ${special[v]}">`;
+    caption.textContent=drawingNotes[v]||templeNotes[v]||'按經文與研究資料呈現空間關係。點原圖放大。';
     return;
   }
   if(v!=='live'){
     full.href=base+'-'+v+'.jpg';
     stage.innerHTML=`<img src="${full.href}" alt="${current.name} · ${views[v]}">`;
-    caption.textContent='Blender · '+views[v]+'　／　'+(Number(base.split('/').pop())<2?'局部剖開的經文比例模型':'空間關係示意，非實測圖');
+    caption.textContent='Blender · '+views[v]+'　／　'+(current.id==='solomon'&&v==='front'?'完整東立面':Number(base.split('/').pop())<2?'局部剖開的經文比例模型':'空間關係示意，非實測圖');
     if(v==='top')markPlan(stage,caption);
     return;
   }
@@ -141,8 +169,21 @@ async function show(v){
     const data=await response.json();
     if(token!==serial)return;
     stage.innerHTML='<canvas tabindex="0" aria-label="三維模型，可用方向鍵旋轉，加減鍵縮放"></canvas>';
-    viewer=drawBuilding(stage.firstChild,data);
+    let shell;
+    if(current.id==='solomon'){
+      const extra=await fetch(base+'-shell.json');
+      if(token!==serial)return;
+      if(extra.ok)shell=await extra.json();
+    }
+    if(token!==serial)return;
+    viewer=drawBuilding(stage.firstChild,data,shell);
     controls.innerHTML=Object.entries(labels).map(([key,l])=>`<button data-control="${key}">${l}</button>`).join('');
+    if(shell){
+      const button=document.createElement('button');
+      button.textContent='合上屋面與南牆';
+      button.onclick=()=>{button.textContent=viewer.toggle()?'剖開聖殿':'合上屋面與南牆';};
+      controls.prepend(button);
+    }
     caption.textContent='拖動旋轉，也可用方向鍵調整視角。互動版採簡化材質。';
   }catch(error){
     if(token!==serial)return;
