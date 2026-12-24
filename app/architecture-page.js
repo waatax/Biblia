@@ -60,7 +60,43 @@ function credit([title,file,author,license]){
   return `<figure><h2>實景對照</h2><a class="photo" href="${base}-site.jpg"><img src="${base}-site.jpg" alt="${title}"></a>
    <figcaption>${title}<br><a href="${url}">${author} · Wikimedia Commons</a> · ${rights} · 縮圖轉檔</figcaption></figure>`;
 }
-const templeViews={cutaway:'復原插畫',plan:'尺寸平面',section:'縱剖',courts:'兩院與異文',bronze:'銅器',materials:'木石彩飾',exterior:'完整外觀'};
+const templeViews={cutaway:'剖視標尺',plan:'尺寸平面',section:'縱剖',courts:'兩院與異文',bronze:'銅器',materials:'木石彩飾',exterior:'完整外觀'};
+// Positions are percentages of the supplied illustration, not surveyed coordinates.
+const parts=[
+  [38,9,'殿身','60 × 20 × 30','長六十、寬二十、高三十肘。長度包括外殿與內殿，前廊另計。','王上 6:2–3','11/6/2'],
+  [68,16,'前廊','寬 20 深 10','廊橫跨殿寬，向外伸十肘。代下 3:4 記高一百二十肘，圖中廊高只作示意。','王上 6:3','11/6/3','代下 3:4','14/3/4'],
+  [75,44,'銅柱','高 18 ＋ 頂 5','雅斤、波阿斯各圍十二肘，柱頂飾網、石榴與百合花。代下另記三十五肘。','王上 7:15–22','11/7/15','代下 3:15','14/3/15'],
+  [46,31,'外殿','長 40','香柏木雕飾包金。金燈臺左右各五，插畫只示意造型，數量以經文為準。','王上 6:17–18','11/6/17','王上 7:49','11/7/49'],
+  [25,24,'內殿','20 × 20 × 20','至聖所長、寬、高各二十肘，內貼精金。圖中抬高的地坪與階數是復原推想。','王上 6:19–22','11/6/19'],
+  [24,40,'基路伯','翼展 10','兩座橄欖木基路伯包金，各高十肘，每翅五肘。兩座展翅相接，合計二十肘。','王上 6:23–28','11/6/23','代下 3:11–13','14/3/11'],
+  [9,33,'旁屋','寬 5／6／7','由下往上逐層加寬，每層高五肘。殿牆外有收進的臺階，用來承托屋梁。','王上 6:5–10','11/6/5'],
+  [91,52,'銅壇','20 × 20 × 10','長、寬各二十肘，高十肘。插畫中的壇面和階梯經過縮繪，壇到廊的距離未載。','代下 4:1','14/4/1'],
+  [28,69,'盆座','4 × 4 × 3','銅座十具，南北各五。每座四輪，輪高一肘半。盆徑四肘，每盆容四十罷特。','王上 7:27–39','11/7/27'],
+  [60,78,'銅海','徑 10 高 5','口沿厚一掌，周圍三十肘。十二頭銅牛分向四方，每方三頭。兩卷分記二千與三千罷特。','王上 7:23–26','11/7/23','代下 4:2–5','14/4/2'],
+  [81,72,'院落','間距未載','內院用三層鑿石和一層香柏木。祭司院、大院及包銅的院門有記載，兩院長寬未載。','王上 6:36','11/6/36','代下 4:9','14/4/9']
+];
+function annotateTemple(stage){
+  const panel=document.createElement('div');
+  panel.className='part-note';
+  panel.setAttribute('aria-live','polite');
+  stage.after(panel);
+  const pins=parts.map(([x,y,name,size],i)=>{
+    const b=document.createElement('button');
+    b.className='part-pin';
+    b.style.left=x+'%';b.style.top=y+'%';
+    b.innerHTML=(i+1)+'<span> '+name+' · '+size+'</span>';
+    b.setAttribute('aria-label',(i+1)+' '+name+' '+size);
+    b.onclick=e=>{e.stopPropagation();select(i)};
+    stage.append(b);
+    return b;
+  });
+  function select(i){
+    pins.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    const [,,name,size,note,...refs]=parts[i];
+    panel.innerHTML='<strong>'+(i+1)+'　'+name+'　'+size+(i===10?'':' 肘')+'</strong>　'+links(refs,true)+'<br>'+note;
+  }
+  select(0);
+}
 const templeNotes={
   cutaway:'復原插畫著重貼金木雕與採光。燈臺數量、內殿高差及院距以尺寸圖與經文為準。',
   plan:'圖上方為北。廊深十肘另計，殿身六十肘由內殿二十肘和外殿四十肘組成。',
@@ -146,6 +182,7 @@ async function show(v){
   const stage=folio.querySelector('.stage'),controls=folio.querySelector('.controls'),caption=folio.querySelector('.caption'),full=folio.querySelector('#full');
   folio.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
   controls.replaceChildren();
+  folio.querySelector('.part-note')?.remove();
   full.hidden=v==='live';
   stage.onclick=v==='live'?null:()=>full.click();
   const special=platesFor(plates.indexOf(current));
@@ -153,6 +190,10 @@ async function show(v){
     full.href=sourceFor(v);
     stage.innerHTML=`<img src="${full.href}" alt="${current.name} · ${special[v]}">`;
     caption.textContent=drawingNotes[v]||templeNotes[v]||'按經文與研究資料呈現空間關係。點原圖放大。';
+    if(v==='cutaway'){
+      annotateTemple(stage);
+      caption.textContent='點選圖中標記查經文，尺寸以肘計。透視插畫不能量距，請用「尺寸平面」與「縱剖」核對比例。點「原圖」看無標記插畫。';
+    }
     return;
   }
   if(v!=='live'){
