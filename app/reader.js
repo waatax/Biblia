@@ -365,7 +365,7 @@ var BIBLIA = (function () {
     'data/trajectory_routes.js?v=67',
     'data/bible_geography_dem.js?v=67',
     'data/bible_geography_atlas.js?v=67',
-    'data/geography_atlas_renderer.js?v=67'
+    'data/geography_atlas_renderer.js?v=71'
   ];
 
   var WORD_STUDY_SCRIPTS = [
@@ -376,7 +376,7 @@ var BIBLIA = (function () {
     RED_LETTER_SCRIPT,
     JESUS_ROUTES_SCRIPT,
     'data/jesus_footsteps_data.js?v=67',
-    'data/jesus_footsteps_map.js?v=67',
+    'data/jesus_footsteps_map.js?v=71',
     'data/jesus_footsteps_renderer.js?v=67'
   ];
 

@@ -1404,8 +1404,8 @@
         '</div>' +
         '<div id="ga3DHudHelp" class="ga-3d-hud-help">' +
           (isPan
-            ? '✋ 左鍵／單指拖曳移動地形 · 右鍵／Shift+拖曳 360°旋轉 · 滾輪／雙指縮放平移 · 方向鍵微移'
-            : '🔄 左鍵／單指 360°旋轉 · 右鍵／Shift+拖曳／雙指移動地形 · 滾輪縮放 · 方向鍵微移') +
+            ? '✋ 左鍵／單指拖曳移動地形 · 右鍵／Shift+拖曳 360°旋轉 · Ctrl／⌘＋滾輪／雙指縮放平移 · 方向鍵微移'
+            : '🔄 左鍵／單指 360°旋轉 · 右鍵／Shift+拖曳／雙指移動地形 · Ctrl／⌘＋滾輪縮放 · 方向鍵微移') +
         '</div>' +
       '</div>' +
     '</div>';
@@ -2272,10 +2272,10 @@
       '</div>' +
 
       '<div class="ga-layer-switcher" role="tablist" aria-label="切換地圖與 3D 模型圖層">' +
-        '<button type="button" class="ga-layer-btn' + (state.layerMode === '3d' ? ' active' : '') + '" data-ga-layer="3d">🧊 3D 立體地形模型</button>' +
-        '<button type="button" class="ga-layer-btn' + (state.layerMode === 'topo' ? ' active' : '') + '" data-ga-layer="topo">🏔️ 等高暈渲地形圖</button>' +
-        '<button type="button" class="ga-layer-btn' + (state.layerMode === 'sat' ? ' active' : '') + '" data-ga-layer="sat">🛰️ 真實無雲衛星圖</button>' +
-        '<button type="button" class="ga-layer-btn' + (state.layerMode === 'archival' ? ' active' : '') + '" data-ga-layer="archival">📜 歷史古地圖／太空實拍</button>' +
+        '<button type="button" class="ga-layer-btn' + (state.layerMode === '3d' ? ' active' : '') + '" data-ga-layer="3d">3D 地形</button>' +
+        '<button type="button" class="ga-layer-btn' + (state.layerMode === 'topo' ? ' active' : '') + '" data-ga-layer="topo">等高地形</button>' +
+        '<button type="button" class="ga-layer-btn' + (state.layerMode === 'sat' ? ' active' : '') + '" data-ga-layer="sat">衛星影像</button>' +
+        '<button type="button" class="ga-layer-btn' + (state.layerMode === 'archival' ? ' active' : '') + '" data-ga-layer="archival">古圖與實拍</button>' +
         (state.layerMode !== 'archival'
           ? '<button type="button" class="ga-layer-btn ga-focus-toggle' + (state.showClimateHud ? ' active' : '') + '" data-ga-togglehud="1" title="在地圖畫面顯示或隱藏均溫、雨量與農作物浮動圖層">🌡️ 氣候農產圖層</button>'
           : '') +
@@ -2836,6 +2836,13 @@
     }
     redraw();
     upgradeRelief(region,stageEl,redraw);
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => {
+        if (!stageEl.isConnected) observer.disconnect();
+        else if (canvas.clientWidth) redraw();
+      });
+      observer.observe(canvas);
+    }
 
     var pointers = {};
     var prevPinchDist = 0;
@@ -2863,8 +2870,8 @@
       var helpEl = stageEl.querySelector('#ga3DHudHelp');
       if (helpEl) {
         helpEl.textContent = isPan
-          ? '✋ 左鍵／單指拖曳移動地形 · 右鍵／Shift+拖曳 360°旋轉 · 滾輪／雙指縮放平移 · 方向鍵微移'
-          : '🔄 左鍵／單指 360°旋轉 · 右鍵／Shift+拖曳／雙指移動地形 · 滾輪縮放 · 方向鍵微移';
+          ? '✋ 左鍵／單指拖曳移動地形 · 右鍵／Shift+拖曳 360°旋轉 · Ctrl／⌘＋滾輪／雙指縮放平移 · 方向鍵微移'
+          : '🔄 左鍵／單指 360°旋轉 · 右鍵／Shift+拖曳／雙指移動地形 · Ctrl／⌘＋滾輪縮放 · 方向鍵微移';
       }
     }
 
@@ -2948,6 +2955,7 @@
     });
 
     canvas.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       var stepPx = 42;
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); applyScreenPan(0, stepPx); redraw(); }
       else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); applyScreenPan(0, -stepPx); redraw(); }
@@ -3003,6 +3011,7 @@
     });
 
     viewport.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && !e.metaKey && document.fullscreenElement !== stageEl && !stageEl.classList.contains('ga-3d-theater')) return;
       e.preventDefault();
       var factor = e.deltaY < 0 ? 1.13 : 0.885;
       state.zoom = Math.max(0.55, Math.min(4.8, state.zoom * factor));
@@ -3083,7 +3092,7 @@
     stageEl.querySelectorAll('[data-ga-zoom]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var f = parseFloat(btn.getAttribute('data-ga-zoom')) || 1;
-        state.zoom = Math.max(0.55, Math.min(4.5, state.zoom * f));
+        state.zoom = Math.max(0.55, Math.min(4.8, state.zoom * f));
         redraw();
       });
     });
@@ -3238,7 +3247,47 @@
       routes_places: ['道路與城鎮','找一座位於谷口的城，看看它連通哪些聚落，又能守住哪一段道路。']
     }[state.subTab];
     var buildings = '<a class="ga-architecture-link" href="architecture.html">聖經建築圖集　·　七組 3D 模型與三視圖 ↗</a>';
+    const focused = document.activeElement;
+    const focusAttr = container.contains(focused) && ['data-ga-trajstep','data-ga-layer','data-ga-trajlayer','data-ga-trajleg'].find(a => focused.hasAttribute(a));
     container.innerHTML = navHtml + buildings + (lens ? '<header class="atlas-lens"><h2>' + lens[0] + '</h2><p>' + lens[1] + '</p></header>' : '') + bodyHtml;
+
+    if (focusAttr) {
+      const replacement = container.querySelector('[' + focusAttr + '="' + focused.getAttribute(focusAttr) + '"]:enabled')
+        || container.querySelector('[' + focusAttr + ']:enabled');
+      if (replacement) replacement.focus({preventScroll:true});
+    }
+    const frame = container.querySelector('.ga-map-canvas-wrap, .ga-archival-wrap');
+    if (frame && window.BibliaMapView) {
+      const key = frame.classList.contains('ga-traj-map-wrap')
+        ? state.trajId + '/' + state.trajLegIdx + '/' + state.trajZoomFocus
+        : state.sceneId + '/' + frame.classList.contains('ga-archival-wrap');
+      if (container.mapKey !== key) {
+        container.mapKey = key;
+        container.mapView = { k:1, x:0, y:0 };
+      }
+      const layers = frame.querySelectorAll(':scope > :is(.ga-base-img,.ga-overlay-svg,.ga-traj-svg,a)');
+      const vector = frame.querySelector('.ga-traj-svg,.ga-overlay-svg');
+      if (vector) {
+        const bounds = vector.viewBox.baseVal;
+        const ratio = bounds.width / bounds.height;
+        frame.style.maxWidth = 'max(300px, ' + (76 * ratio) + 'vh)';
+        frame.style.marginInline = 'auto';
+        const base = frame.querySelector('.ga-base-img');
+        if (base) base.style.aspectRatio = 'auto ' + ratio;
+      }
+      frame.reveal = window.BibliaMapView(frame, layers, container.mapView);
+      if (frame.querySelector('.ga-traj-svg')) frame.reveal(frame.querySelector('.ga-traj-pin.active'));
+    }
+    container.querySelectorAll('.ga-layer-switcher').forEach(group => {
+      group.setAttribute('role','group');
+      group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('active')));
+    });
+    container.onkeydown = function(e) {
+      if (!['Enter',' '].includes(e.key) || !e.target.matches('.ga-pin-group,.ga-mk-item')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.target.dispatchEvent(new MouseEvent('click', { bubbles:true }));
+    };
 
     // 為 2D 底圖加上友善斷網重試保護，絕不出現無盡空白
     container.querySelectorAll('.ga-base-img, .ga-archival-img').forEach(function (img) {
@@ -3304,6 +3353,7 @@
           var oldSvg = wrap2d.querySelector('.ga-overlay-svg');
           if (oldSvg) {
             oldSvg.outerHTML = buildGeoOverlaySvg(scObj, regObj);
+            if (wrap2d.reveal) wrap2d.reveal(wrap2d.querySelector('.ga-pin-group.active'));
             wrap2d.querySelectorAll('[data-ga-scenemk]').forEach(function (g) {
               g.addEventListener('click', function () {
                 var gi = parseInt(g.getAttribute('data-ga-scenemk'), 10) || 0;

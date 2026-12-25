@@ -7,7 +7,7 @@
  *                採 cache-first、永不背景重抓，且外殼改版時「不」清除，
  *                讀過的書卷與預存的和合本一直留著。經文資料真的重建時才改它的版號。
  */
-const SHELL_CACHE = 'biblia-shell-v70';
+const SHELL_CACHE = 'biblia-shell-v71';
 const DATA_CACHE = 'biblia-data-v1';
 const MAPS_CACHE = 'biblia-maps-v55';
 const FONT_CACHE = 'biblia-fonts-v1';
@@ -16,7 +16,11 @@ const KEEP = [SHELL_CACHE, DATA_CACHE, MAPS_CACHE, FONT_CACHE];
 // 只預存首屏必要的小檔；研經導讀等大型參考資料改為用到時才進快取
 // 頁面以 ?v=NN 引用的檔案要以「同一網址」預存，否則 staleWhileRevalidate 的精確比對永遠不命中
 const ASSET_V = '67';
+const MAP_UI = ['./map-view.js','./map-view.css','./style.css','./reader.js','./architecture-page.js',
+  './data/geography_atlas_renderer.js','./data/jesus_footsteps_map.js'];
 const VERSIONED = [
+  './map-view.js',
+  './map-view.css',
   './style.css',
   './architecture.css',
   './architecture.js',
@@ -60,7 +64,7 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icons/icon.svg',
   './data/hermeneutics_guide.js'
-].concat(VERSIONED.map((u) => u + '?v=' + (u.startsWith('./architecture') ? '70' : ASSET_V)));
+].concat(VERSIONED.map((u) => u + '?v=' + (MAP_UI.includes(u) ? '71' : u.startsWith('./architecture') ? '70' : ASSET_V)));
 
 const DATA_PATH = /\/data\/(text|words)\/|\/data\/strong_(index|dict)_/;
 const MAPS_PATH = /\/assets\/maps\//;

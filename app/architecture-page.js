@@ -212,10 +212,15 @@ function render(){
     <div class="sources">研究與資料　${links(current.source)}</div>
     <div class="row"><a href="#${plates[(i+6)%7].id}">← ${plates[(i+6)%7].name}</a><a href="#${plates[(i+1)%7].id}">${plates[(i+1)%7].name} →</a></div>`;
   const map=folio.querySelector('.map'),img=map.querySelector('img');
+  const photo=map.parentElement;
+  window.BibliaMapView(photo,[map]);
+  folio.querySelectorAll('.folio-plates img[src*="-terrain"]').forEach(image=>{
+    window.BibliaMapView(image.parentElement,[image]);
+  });
   const fit=()=>{
     const ratio=img.naturalWidth/img.naturalHeight;
     map.style.aspectRatio=String(ratio);
-    map.style.width=Math.min(map.parentElement.clientWidth,map.parentElement.clientHeight*ratio)+'px';
+    map.style.width=Math.min(photo.clientWidth,photo.clientHeight*ratio,430*ratio)+'px';
   };
   img.onload=fit;if(img.naturalWidth)fit();
   window.onresize=fit;

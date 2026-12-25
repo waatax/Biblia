@@ -19899,3 +19899,30 @@ html.dark .ga-econ-books-pill, html.oled .ga-econ-books-pill { color: #5eead4; b
   color:var(--fg); font-weight:600; text-decoration:none;
 }
 .ga-architecture-link:hover { text-decoration:underline; text-underline-offset:4px }
+
+/* Atlas controls and route navigation */
+.ga-stage-main,.ga-stage-side,.ga-3d-ctl-group,.jfm-main { min-width:0 }
+.ga-layer-switcher { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:6px }
+.ga-layer-switcher .ga-layer-btn { min-height:44px;padding:7px 5px;line-height:1.4 }
+.ga-layer-btn.active { box-shadow:inset 0 -3px 0 #0003 }
+.ga-stage-main :is(button,select):focus-visible,.ga-mk-item:focus-visible,.jfm button:focus-visible { outline:3px solid var(--accent);outline-offset:2px }
+.ga-3d-stage :is(.ga-mini-btn,.ga-3d-select) { min-height:36px;max-width:100% }
+.ga-spot-nav .kb-pill-btn,.jfm .jfm-btn { min-height:42px }
+.jfm-zoom button { width:44px;height:44px }
+.ga-map-caption { flex-wrap:wrap;gap:4px;overflow-wrap:anywhere;line-height:1.65 }
+.ga-archival-wrap .ga-archival-img { display:block;margin:auto }
+@media(max-width:650px) {
+  .ga-layer-switcher { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ga-layer-switcher .ga-layer-btn:last-child:nth-child(odd) { grid-column:1/-1 }
+  .ga-3d-stage :is(.ga-mini-btn,.ga-3d-select) { min-height:42px;font-size:.84rem }
+  .ga-3d-toolbar .ga-3d-ctl-group { max-width:100%;flex:1 1 auto }
+  .ga-3d-ctl-group .ga-3d-select { flex:1;min-width:0 }
+  .ga-3d-stage .ga-3d-canvas { height:clamp(300px,52svh,440px) }
+  .ga-3d-stage:is(:fullscreen,.ga-3d-theater) { overflow:auto }
+  .ga-3d-stage:is(:fullscreen,.ga-3d-theater) .ga-3d-viewport { min-height:250px }
+  .ga-spot-nav { display:flex;flex-wrap:wrap;gap:6px }
+  .ga-spot-nav [data-ga-trajstep] { flex:1;justify-content:center }
+}
+.jfm-zoom .jfm-pan { font:600 13px/1.2 var(--font-ui);padding:0 }
+.jfm-zoom .jfm-pan[aria-pressed=true] { background:var(--accent);color:white }
+@media (hover:hover) and (pointer:fine) { .jfm-zoom .jfm-pan { display:none } }

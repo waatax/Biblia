@@ -129,9 +129,9 @@
     return '<section class="jfm" data-jfm-chap="' + chap + '" aria-label="本章行程地圖">' +
       '<header class="jfm-head"><h4>本章行程</h4><p>' + st.length + ' 站，沿路約 ' + esc(fmtKm(km)) + '，累計爬升約 ' + Math.round(up / 10) * 10 + ' 公尺</p></header>' +
       '<div class="jfm-grid"><div class="jfm-main">' +
-        '<div class="jfm-stage"><canvas tabindex="0" aria-label="行程地圖，可拖曳與縮放；左右方向鍵切換站點"></canvas>' +
+        '<div class="jfm-stage"><canvas tabindex="0" aria-label="行程地圖，可拖曳與縮放；左右方向鍵切換站點，0 看全章路線"></canvas>' +
           '<div class="jfm-hud" aria-hidden="true"></div>' +
-          '<div class="jfm-zoom"><button type="button" data-jfm="in" aria-label="放大">＋</button><button type="button" data-jfm="out" aria-label="縮小">－</button></div>' +
+          '<div class="jfm-zoom"><button type="button" data-jfm="in" aria-label="放大">＋</button><button type="button" data-jfm="out" aria-label="縮小">－</button><button type="button" class="jfm-pan" data-jfm="pan" aria-pressed="false" aria-label="單指拖曳地圖">拖曳</button></div>' +
         '</div>' +
         '<div class="jfm-bar"><button type="button" class="jfm-btn" data-jfm="prev">上一站</button>' +
           '<button type="button" class="jfm-btn jfm-play" data-jfm="play">沿路行走</button>' +
@@ -477,10 +477,18 @@
       } else if (a === 'prev') show(overview ? first : cur - 1);
       else if (a === 'next') show(overview ? first : cur + 1);
       else if (a === 'all') all();
+      else if (a === 'pan') {
+        var enabled = el.getAttribute('aria-pressed') !== 'true';
+        el.setAttribute('aria-pressed', String(enabled));
+        el.textContent = enabled ? '完成' : '拖曳';
+        canvas.style.touchAction = enabled ? 'none' : '';
+      }
       else if (a === 'in' || a === 'out') zoom(a === 'in' ? 1.6 : 1 / 1.6, W / 2, H / 2, true);
     });
     canvas.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); show(overview ? first : cur + 1); }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '0') { e.preventDefault(); all(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(overview ? first : cur + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); show(overview ? first : cur - 1); }
       else if (e.key === '+' || e.key === '=') zoom(1.4, W / 2, H / 2, true); else if (e.key === '-') zoom(1 / 1.4, W / 2, H / 2, true);
       else if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
@@ -498,7 +506,7 @@
       var p = ptr[e.pointerId], ids = Object.keys(ptr);
       if (!p) { canvas.style.cursor = near(e.offsetX, e.offsetY) ? 'pointer' : 'grab'; return; }
       var dx = e.offsetX - p[0], dy = e.offsetY - p[1];
-      if (ids.length === 1 && e.pointerType === 'mouse') { moved += Math.abs(dx) + Math.abs(dy); if (moved > 3) { target = null; cam = clampCam({ k: cam.k, x: cam.x - dx / cam.k, y: cam.y - dy / cam.k }); request(); } }
+      if (ids.length === 1 && (e.pointerType !== 'touch' || canvas.style.touchAction === 'none')) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 3) { target = null; cam = clampCam({ k: cam.k, x: cam.x - dx / cam.k, y: cam.y - dy / cam.k }); request(); } }
       ptr[e.pointerId] = [e.offsetX, e.offsetY];
     });
     var pinch = null;

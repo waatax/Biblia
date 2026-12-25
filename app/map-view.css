@@ -1,0 +1,15 @@
+.map-tools {display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0;color:var(--fg, #173837);font:600 14px/1.3 system-ui}
+.map-tools button {background:var(--bg-alt,white);color:inherit;border:1px solid var(--line,#bbc9c6);border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;font:inherit;cursor:pointer}
+.map-tools button:disabled {opacity:.52;cursor:default}
+.map-tools button:enabled:hover {background:var(--accent,#175852);color:white}
+.map-tools output {min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
+.map-tools small {margin-inline-start:auto;font-weight:400}
+.map-frame {overflow:hidden;line-height:0;user-select:none;position:relative}
+.folio-plates a.map-frame {display:block}
+.photo.map-frame {grid-template-columns:100%}
+.map-plane {position:relative;width:100%}
+.map-detail {cursor:grab;touch-action:pinch-zoom}
+.map-detail:active {cursor:grabbing}
+.map-frame:focus-visible,.map-tools button:focus-visible {outline:3px solid #089faf;outline-offset:2px}
+.map-frame .ga-pin-group:focus-visible {outline:4px solid #ffda65}
+@media(max-width:540px){.map-tools small{width:100%;margin:2px 0}}
